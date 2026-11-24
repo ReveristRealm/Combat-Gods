@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 7559383369284716981}
   - component: {fileID: 174070218021868217}
   - component: {fileID: 5580476605744354898}
+  - component: {fileID: 4759319832659451835}
+  - component: {fileID: 4134656876549206179}
   m_Layer: 0
   m_Name: ExplorerPlayer
   m_TagString: Untagged
@@ -80,6 +82,33 @@ MonoBehaviour:
   viewCamera: {fileID: 0}
   distance: 4
   sensitivity: 0.12
+--- !u!114 &4759319832659451835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5514152997900916185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
+  maxHealth: 100
+  current: 0
+--- !u!114 &4134656876549206179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5514152997900916185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77323d7c1ff1446c6abd6213a6e5786a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.PlayerRespawn
+  respawnDelay: 2.5
 --- !u!1001 &7196060845306085531
 PrefabInstance:
   m_ObjectHideFlags: 0
