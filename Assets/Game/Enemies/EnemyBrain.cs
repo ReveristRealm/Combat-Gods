@@ -64,7 +64,8 @@ namespace CombatGods
         Health health;
         Transform target;
         Health targetHealth;
-        float stateTimer, cooldownTimer, lostSightTimer;
+        float stateTimer, cooldownTimer, lostSightTimer, retargetTimer;
+        ExplorerPlayer player;
         Vector3 home, lastKnown;
         Quaternion homeRotation;
         bool damageDealt, heavy;
@@ -131,16 +132,47 @@ namespace CombatGods
             if (animator) animator.SetFloat(SpeedHash, agent.velocity.magnitude, 0.1f, Time.deltaTime);
         }
 
+        // Targets are the player and any player dummies. A dummy in view acts as a lure and wins over the
+        // player (it's there for testing). Otherwise stick with the current target while fighting.
         void FindTarget()
         {
-            if (target && targetHealth && targetHealth.IsDead) { target = null; targetHealth = null; }
-            if (target) return;
-            var player = FindAnyObjectByType<ExplorerPlayer>();
-            if (!player) return;
-            var playerHealth = player.GetComponent<Health>();
-            if (playerHealth && playerHealth.IsDead) return; // don't keep fighting a dead player
-            target = player.transform;
-            targetHealth = playerHealth;
+            if (!target || (targetHealth && targetHealth.IsDead)) { target = null; targetHealth = null; }
+            bool engaged = State == EnemyState.Chase || State == EnemyState.Attack || State == EnemyState.Hurt;
+            if (target && engaged && (IsDummy(target) || State != EnemyState.Chase)) return;
+            retargetTimer -= Time.deltaTime;
+            if (target && retargetTimer > 0) return;
+            retargetTimer = 0.2f;
+
+            Transform best = null; Health bestHealth = null; int bestScore = -1; float bestDistance = float.MaxValue;
+            foreach (var (candidate, candidateHealth) in Candidates())
+            {
+                bool seen = CanSee(candidate, false);
+                int score = seen ? (IsDummy(candidate) ? 2 : 1) : 0;
+                float distance = FlatDistance(candidate.position);
+                if (score > bestScore || (score == bestScore && distance < bestDistance))
+                { best = candidate; bestHealth = candidateHealth; bestScore = score; bestDistance = distance; }
+            }
+            if (engaged && target && bestScore < 2) return;   // mid-chase, only a visible dummy pulls us away
+            target = best; targetHealth = bestHealth;
+        }
+
+        static bool IsDummy(Transform t) => t.TryGetComponent<TrainingDummy>(out var d) && d.isPlayerDummy;
+
+        System.Collections.Generic.IEnumerable<(Transform, Health)> Candidates()
+        {
+            if (!player) player = FindAnyObjectByType<ExplorerPlayer>();
+            if (player)
+            {
+                var h = player.GetComponent<Health>();
+                if (!h || !h.IsDead) yield return (player.transform, h); // don't keep fighting a dead player
+            }
+            foreach (var dummy in TrainingDummy.All)
+                if (dummy.isPlayerDummy && !dummy.Health.IsDead) yield return (dummy.transform, dummy.Health);
+        }
+
+        float FlatDistance(Vector3 point)
+        {
+            var d = point - transform.position; d.y = 0; return d.magnitude;
         }
 
         float DistanceToTarget()
@@ -149,24 +181,25 @@ namespace CombatGods
         }
 
         /// <summary>Vision: range, forward cone (or very close), and nothing solid in the way.</summary>
-        bool CanSee(bool alreadyChasing)
+        bool CanSee(bool alreadyChasing) => target && CanSee(target, alreadyChasing);
+
+        bool CanSee(Transform subject, bool alreadyChasing)
         {
-            if (!target) return false;
-            float dist = DistanceToTarget();
+            float dist = FlatDistance(subject.position);
             if (dist > (alreadyChasing ? loseSightRange : sightRange)) return false;
 
             var eye = transform.position + Vector3.up * eyeHeight;
-            var aim = target.position + Vector3.up * 1f;
+            var aim = subject.position + Vector3.up * 1f;
             var toAim = aim - eye;
 
-            if (!alreadyChasing && dist > awarenessRadius)
+            if (!alreadyChasing && dist > awarenessRadius && !IsDummy(subject)) // dummies are noticed from any side
             {
-                var flat = target.position - transform.position; flat.y = 0;
+                var flat = subject.position - transform.position; flat.y = 0;
                 if (Vector3.Angle(transform.forward, flat) > sightAngle * 0.5f) return false; // outside the cone
             }
-            // Line of sight: the first solid thing hit must be the player (or us).
+            // Line of sight: the first solid thing hit must be the target (or us).
             if (Physics.Raycast(eye, toAim.normalized, out var hit, toAim.magnitude, ~0, QueryTriggerInteraction.Ignore))
-                return hit.transform.IsChildOf(target) || hit.transform.IsChildOf(transform);
+                return hit.transform.IsChildOf(subject) || hit.transform.IsChildOf(transform);
             return true;
         }
 
@@ -292,6 +325,8 @@ namespace CombatGods
             if (State == EnemyState.Dead || health.IsDead) return; // killing blow goes straight to OnDied
             if (animator) { animator.ResetTrigger(AttackHash); animator.ResetTrigger(Attack2Hash); animator.SetTrigger(HitHash); }
             lastKnown = from; lostSightTimer = 0;   // being hit reveals where the attacker is
+            foreach (var (candidate, candidateHealth) in Candidates())   // turn on whoever hit us
+                if ((candidate.position - from).sqrMagnitude < 1f) { target = candidate; targetHealth = candidateHealth; break; }
             SetState(EnemyState.Hurt);
         }
 

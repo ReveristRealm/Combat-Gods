@@ -368,7 +368,6 @@ namespace CombatGods.EditorTools
             PrefabUtility.SaveAsPrefabAsset(pr, playerPath);
             PrefabUtility.UnloadPrefabContents(pr);
 
-            new GameObject("Debug Player Attack (press F)").AddComponent<DebugPlayerAttack>();
             EditorSceneManager.SaveScene(scene);
             Debug.Log($"Enemy level built: {placed}/{plan.Length} enemies placed in {LevelCopy}");
         }
@@ -387,7 +386,6 @@ namespace CombatGods.EditorTools
             var point = spawn.GetComponent<PlayerSpawnPoint>();
             point.playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Player/ExplorerPlayer.prefab").GetComponent<ExplorerPlayer>();
             point.sceneCamera = Camera.main;
-            new GameObject("Debug Player Attack (press F)").AddComponent<DebugPlayerAttack>();
 
             // Enemies need a Health component on the player to damage it.
             var playerPath = "Assets/Game/Player/ExplorerPlayer.prefab";
