@@ -42,6 +42,8 @@ namespace CombatGods
                 return;
 
             isComplete = true;
+            if (entranceGrille)
+                entranceGrille.SetActive(false);
             mountainPassGate.SetActive(false);
             passGrille.SetActive(false);
         }
