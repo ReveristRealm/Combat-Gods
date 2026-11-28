@@ -3208,6 +3208,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 264381030}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &265723206
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 265723207}
+  - component: {fileID: 265723208}
+  m_Layer: 0
+  m_Name: Waterwheel Blocker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &265723207
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265723206}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0.24500422, z: -0.054986995}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 381390436}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &265723208
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 265723206}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.05, y: 1.0500002, z: 0.42000008}
+  m_Center: {x: -0.00001886487, y: -0.000004261732, z: 0}
 --- !u!1 &283508462
 GameObject:
   m_ObjectHideFlags: 0
@@ -3835,7 +3888,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 771254af932134ef78150f322fb9f3b0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 265723207}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 771254af932134ef78150f322fb9f3b0, type: 3}
       insertIndex: -1
@@ -3843,6 +3899,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8685066967014656488, guid: 771254af932134ef78150f322fb9f3b0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 381390439}
+    - targetCorrespondingSourceObject: {fileID: 8685066967014656488, guid: 771254af932134ef78150f322fb9f3b0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 381390441}
   m_SourcePrefab: {fileID: 100100000, guid: 771254af932134ef78150f322fb9f3b0, type: 3}
 --- !u!4 &381390436 stripped
 Transform:
@@ -3876,7 +3935,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -3903,6 +3962,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -826294255386625863, guid: 771254af932134ef78150f322fb9f3b0, type: 3}
+--- !u!114 &381390441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381390437}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d09488d94d59b47afbcd864f8a5c06b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.WaterwheelSpin
+  degreesPerSecond: 24
 --- !u!1 &396876169
 GameObject:
   m_ObjectHideFlags: 0
