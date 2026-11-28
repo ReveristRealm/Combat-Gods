@@ -3612,8 +3612,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 14.3, y: 9, z: 0.65}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 14.3, y: 21.5, z: 0.65}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &375907302
 GameObject:
   m_ObjectHideFlags: 0
@@ -8762,8 +8762,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.7, y: 9, z: 47}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.7, y: 21.5, z: 47}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &915625097
 GameObject:
   m_ObjectHideFlags: 0
@@ -10273,8 +10273,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 31, y: 9, z: 0.65}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 31, y: 21.5, z: 0.65}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &1063767530
 GameObject:
   m_ObjectHideFlags: 0
@@ -11573,8 +11573,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.7, y: 9, z: 47}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.7, y: 21.5, z: 47}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &1188444433
 GameObject:
   m_ObjectHideFlags: 0
@@ -12519,8 +12519,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 11.3, y: 9, z: 0.65}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 11.3, y: 21.5, z: 0.65}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &1275448802
 GameObject:
   m_ObjectHideFlags: 0
@@ -13160,8 +13160,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.8, y: 9, z: 5.6}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.8, y: 21.5, z: 5.6}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &1403883283
 GameObject:
   m_ObjectHideFlags: 0
@@ -15387,8 +15387,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.8, y: 9, z: 5.6}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.8, y: 21.5, z: 5.6}
+  m_Center: {x: 0, y: 6.25, z: 0}
 --- !u!1 &1650400438
 GameObject:
   m_ObjectHideFlags: 0
