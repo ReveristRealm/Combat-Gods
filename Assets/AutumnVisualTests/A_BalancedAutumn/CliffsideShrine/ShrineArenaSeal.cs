@@ -8,11 +8,24 @@ namespace CombatGods
         [SerializeField] private GameObject entranceGrille;
         [SerializeField] private GameObject mountainPassGate;
         [SerializeField] private GameObject passGrille;
+        [SerializeField] private Health bossHealth;
 
         private bool hasEntered;
         private bool isComplete;
 
         public bool IsAwaitingCompletion => hasEntered && !isComplete;
+
+        private void OnEnable()
+        {
+            if (bossHealth)
+                bossHealth.Died += CompleteEncounter;
+        }
+
+        private void OnDisable()
+        {
+            if (bossHealth)
+                bossHealth.Died -= CompleteEncounter;
+        }
 
         private void OnTriggerEnter(Collider other)
         {

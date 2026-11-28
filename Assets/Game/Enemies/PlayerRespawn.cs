@@ -37,6 +37,8 @@ namespace CombatGods
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
             controller.enabled = true;
             health.ResetHealth();
+            foreach (var seal in FindObjectsByType<ShrineArenaSeal>(FindObjectsSortMode.None))
+                seal.ReopenEntrance();
         }
     }
 }

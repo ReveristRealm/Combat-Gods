@@ -13,7 +13,7 @@ namespace CombatGods
     public class PauseMenu : MonoBehaviour
     {
         const string ArenaScene = "EnemyTestArena";
-        const string LevelScene = "A_BalancedAutumn_Enemies";
+        const string LevelScene = "MossgateShrine";
 
         public bool IsPaused { get; private set; }
 
