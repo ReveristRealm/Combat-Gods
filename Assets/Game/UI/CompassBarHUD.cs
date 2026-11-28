@@ -15,18 +15,24 @@ namespace CombatGods
         }
 
         [Header("Layout")]
-        [SerializeField] private float barWidth = 460f;
-        [SerializeField] private float barHeight = 36f;
-        [SerializeField] private float topMargin = 20f;
+        [SerializeField] private float barWidth = 480f;
+        [SerializeField] private float barHeight = 38f;
+        [SerializeField] private float topMargin = 18f;
         [SerializeField] private float visibleAngleRange = 150f;
 
         [Header("Landmarks")]
         [SerializeField] private LandmarkMarker[] landmarks =
         {
-            new LandmarkMarker { label = "Shrine", worldPosition = new Vector3(0f, 4.3f, 30f), color = new Color(0.95f, 0.80f, 0.35f, 1f) },
-            new LandmarkMarker { label = "Pass", worldPosition = new Vector3(0f, 5.6f, 54f), color = new Color(0.45f, 0.88f, 0.78f, 1f) },
-            new LandmarkMarker { label = "Brookmill", worldPosition = new Vector3(-1.5f, 0f, 112f), color = new Color(0.55f, 0.82f, 0.98f, 1f) }
+            new LandmarkMarker { label = "Shrine", worldPosition = new Vector3(0f, 4.3f, 30f), color = new Color(0.84f, 0.58f, 0.16f, 1f) },
+            new LandmarkMarker { label = "Pass", worldPosition = new Vector3(0f, 5.6f, 54f), color = new Color(0.18f, 0.62f, 0.54f, 1f) },
+            new LandmarkMarker { label = "Brookmill", worldPosition = new Vector3(-1.5f, 0f, 112f), color = new Color(0.22f, 0.48f, 0.78f, 1f) }
         };
+
+        private static readonly Color WoodDark = new Color(0.28f, 0.17f, 0.10f, 0.96f);
+        private static readonly Color BronzeTrim = new Color(0.76f, 0.56f, 0.25f, 0.95f);
+        private static readonly Color Parchment = new Color(0.93f, 0.87f, 0.74f, 0.94f);
+        private static readonly Color InkDark = new Color(0.20f, 0.12f, 0.08f, 1f);
+        private static readonly Color HeroCrimson = new Color(0.72f, 0.19f, 0.14f, 1f);
 
         private readonly List<(RectTransform rect, float angleDeg)> headingItems = new List<(RectTransform, float)>();
         private readonly List<(RectTransform rect, Text distText, LandmarkMarker data)> markerItems = new List<(RectTransform, Text, LandmarkMarker)>();
@@ -60,7 +66,7 @@ namespace CombatGods
             {
                 var item = headingItems[i];
                 float delta = Mathf.DeltaAngle(yaw, item.angleDeg);
-                bool inRange = Mathf.Abs(delta) <= visibleAngleRange * 0.55f;
+                bool inRange = Mathf.Abs(delta) <= visibleAngleRange * 0.52f;
                 if (item.rect.gameObject.activeSelf != inRange)
                     item.rect.gameObject.SetActive(inRange);
                 if (inRange)
@@ -68,7 +74,7 @@ namespace CombatGods
             }
 
             Vector3 origin = player ? player.transform.position : activeCam.transform.position;
-            float halfClamp = barWidth * 0.5f - 18f;
+            float halfClamp = barWidth * 0.5f - 20f;
             for (int i = 0; i < markerItems.Count; i++)
             {
                 var m = markerItems[i];
@@ -96,30 +102,33 @@ namespace CombatGods
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            // Outer frame
-            var barGo = new GameObject("CompassBar");
-            barGo.transform.SetParent(canvasGo.transform, false);
-            var barRect = barGo.AddComponent<RectTransform>();
-            barRect.anchorMin = new Vector2(0.5f, 1f);
-            barRect.anchorMax = new Vector2(0.5f, 1f);
-            barRect.pivot = new Vector2(0.5f, 1f);
-            barRect.anchoredPosition = new Vector2(0f, -topMargin);
-            barRect.sizeDelta = new Vector2(barWidth, barHeight);
+            // Outer oak wood frame
+            var frameRect = CreateUIObject("CompassFrame", canvasGo.GetComponent<RectTransform>(), new Vector2(barWidth + 10f, barHeight + 8f), new Vector2(0f, -topMargin));
+            frameRect.anchorMin = new Vector2(0.5f, 1f);
+            frameRect.anchorMax = new Vector2(0.5f, 1f);
+            frameRect.pivot = new Vector2(0.5f, 1f);
+            var frameImg = frameRect.gameObject.AddComponent<Image>();
+            frameImg.color = WoodDark;
+            frameImg.raycastTarget = false;
+            var frameOutline = frameRect.gameObject.AddComponent<Outline>();
+            frameOutline.effectColor = BronzeTrim;
+            frameOutline.effectDistance = new Vector2(1.5f, -1.5f);
 
-            var bg = barGo.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.10f, 0.11f, 0.72f);
+            // Inner parchment strip
+            var barRect = CreateUIObject("CompassBar", frameRect, new Vector2(barWidth, barHeight), Vector2.zero);
+            var bg = barRect.gameObject.AddComponent<Image>();
+            bg.color = Parchment;
             bg.raycastTarget = false;
+            var innerOutline = barRect.gameObject.AddComponent<Outline>();
+            innerOutline.effectColor = new Color(0.55f, 0.39f, 0.20f, 0.65f);
+            innerOutline.effectDistance = new Vector2(1f, -1f);
+            barRect.gameObject.AddComponent<RectMask2D>();
 
-            var outline = barGo.AddComponent<Outline>();
-            outline.effectColor = new Color(0.82f, 0.72f, 0.45f, 0.55f);
-            outline.effectDistance = new Vector2(1.2f, -1.2f);
-
-            barGo.AddComponent<RectMask2D>();
-
-            // Center pointer tick
-            var ptrGo = CreateUIObject("CenterPointer", barRect, new Vector2(2f, 10f), new Vector2(0f, 13f));
-            var ptrImg = ptrGo.gameObject.AddComponent<Image>();
-            ptrImg.color = new Color(0.96f, 0.84f, 0.45f, 0.95f);
+            // Center pointer
+            var ptrRect = CreateUIObject("CenterPointer", frameRect, new Vector2(8f, 8f), new Vector2(0f, barHeight * 0.5f - 1f));
+            ptrRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var ptrImg = ptrRect.gameObject.AddComponent<Image>();
+            ptrImg.color = HeroCrimson;
             ptrImg.raycastTarget = false;
 
             // Cardinal & intercardinal labels + 15-degree ticks
@@ -130,51 +139,59 @@ namespace CombatGods
                 {
                     string label = cardinals[deg / 45];
                     bool isMajor = deg % 90 == 0;
-                    var lblRect = CreateUIObject("Dir_" + label, barRect, new Vector2(34f, 24f), new Vector2(0f, -2f));
+                    var lblRect = CreateUIObject("Dir_" + label, barRect, new Vector2(36f, 26f), new Vector2(0f, -1f));
                     var txt = lblRect.gameObject.AddComponent<Text>();
                     txt.font = uiFont;
                     txt.text = label;
                     txt.alignment = TextAnchor.MiddleCenter;
-                    txt.fontSize = isMajor ? 16 : 12;
+                    txt.fontSize = isMajor ? 17 : 12;
                     txt.fontStyle = isMajor ? FontStyle.Bold : FontStyle.Normal;
-                    txt.color = label == "N" ? new Color(0.96f, 0.80f, 0.36f, 1f) : new Color(0.92f, 0.94f, 0.92f, isMajor ? 0.95f : 0.70f);
+                    txt.color = label == "N" ? HeroCrimson : (isMajor ? InkDark : new Color(0.35f, 0.24f, 0.16f, 0.85f));
                     txt.raycastTarget = false;
                     headingItems.Add((lblRect, deg));
                 }
                 else
                 {
-                    var tickRect = CreateUIObject("Tick_" + deg, barRect, new Vector2(1.5f, 6f), new Vector2(0f, 12f));
+                    var tickRect = CreateUIObject("Tick_" + deg, barRect, new Vector2(1.5f, 7f), new Vector2(0f, 13f));
                     var tickImg = tickRect.gameObject.AddComponent<Image>();
-                    tickImg.color = new Color(0.80f, 0.84f, 0.82f, 0.45f);
+                    tickImg.color = new Color(0.38f, 0.26f, 0.16f, 0.48f);
                     tickImg.raycastTarget = false;
                     headingItems.Add((tickRect, deg));
                 }
             }
 
-            // Landmark markers just below the bar
-            var markerContainer = CreateUIObject("Markers", barRect.parent as RectTransform, new Vector2(barWidth, 24f), new Vector2(0f, -topMargin - barHeight));
+            // Landmark markers below the frame
+            var markerContainer = CreateUIObject("Markers", canvasGo.GetComponent<RectTransform>(), new Vector2(barWidth, 26f), new Vector2(0f, -topMargin - barHeight + 14f));
             markerContainer.anchorMin = new Vector2(0.5f, 1f);
             markerContainer.anchorMax = new Vector2(0.5f, 1f);
             markerContainer.pivot = new Vector2(0.5f, 1f);
-            markerContainer.anchoredPosition = new Vector2(0f, -topMargin - barHeight + 18f);
 
             for (int i = 0; i < landmarks.Length; i++)
             {
                 var lm = landmarks[i];
-                var mRect = CreateUIObject("Marker_" + lm.label, markerContainer, new Vector2(54f, 24f), new Vector2(0f, -26f));
+                var mRect = CreateUIObject("Marker_" + lm.label, markerContainer, new Vector2(56f, 26f), new Vector2(0f, -26f));
 
-                var dot = CreateUIObject("Diamond", mRect, new Vector2(8f, 8f), new Vector2(0f, 7f));
+                var dot = CreateUIObject("Diamond", mRect, new Vector2(9f, 9f), new Vector2(0f, 8f));
                 dot.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 var dotImg = dot.gameObject.AddComponent<Image>();
                 dotImg.color = lm.color;
                 dotImg.raycastTarget = false;
+                var dotOut = dot.gameObject.AddComponent<Outline>();
+                dotOut.effectColor = WoodDark;
+                dotOut.effectDistance = new Vector2(1f, -1f);
 
-                var distRect = CreateUIObject("Dist", mRect, new Vector2(54f, 16f), new Vector2(0f, -6f));
+                var pill = CreateUIObject("DistPill", mRect, new Vector2(44f, 15f), new Vector2(0f, -6f));
+                var pillImg = pill.gameObject.AddComponent<Image>();
+                pillImg.color = new Color(0.24f, 0.15f, 0.09f, 0.78f);
+                pillImg.raycastTarget = false;
+
+                var distRect = CreateUIObject("Dist", pill, new Vector2(44f, 15f), Vector2.zero);
                 var distTxt = distRect.gameObject.AddComponent<Text>();
                 distTxt.font = uiFont;
                 distTxt.fontSize = 11;
+                distTxt.fontStyle = FontStyle.Bold;
                 distTxt.alignment = TextAnchor.MiddleCenter;
-                distTxt.color = new Color(lm.color.r, lm.color.g, lm.color.b, 0.92f);
+                distTxt.color = Parchment;
                 distTxt.raycastTarget = false;
 
                 markerItems.Add((mRect, distTxt, lm));

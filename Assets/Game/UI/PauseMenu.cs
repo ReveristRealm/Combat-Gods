@@ -1,27 +1,45 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace CombatGods
 {
     /// <summary>
-    /// Pause button (top right) plus a pause panel with Resume and a jump to the enemy test arena.
-    /// Creates itself in any scene that has a player or a player spawn point, so no scene needs editing.
-    /// Esc or P also toggles pause (the mouse is captured during play).
+    /// Warm parchment and oak-wood Pause Menu (top-right Pause button + centered panel).
+    /// Esc or P toggles pause.
     /// </summary>
-    [DefaultExecutionOrder(-100)] // run before ExplorerPlayer so a click on Pause isn't taken as "capture mouse"
+    [DefaultExecutionOrder(-100)]
     public class PauseMenu : MonoBehaviour
     {
         const string ArenaScene = "EnemyTestArena";
         const string LevelScene = "MossgateShrine";
 
+        static readonly Color WoodDark = new Color(0.28f, 0.17f, 0.10f, 0.98f);
+        static readonly Color BronzeTrim = new Color(0.76f, 0.56f, 0.25f, 0.95f);
+        static readonly Color Parchment = new Color(0.93f, 0.87f, 0.74f, 0.98f);
+        static readonly Color BtnNormal = new Color(0.89f, 0.81f, 0.65f, 1f);
+        static readonly Color BtnHover = new Color(0.97f, 0.92f, 0.80f, 1f);
+        static readonly Color BtnPress = new Color(0.78f, 0.67f, 0.48f, 1f);
+        static readonly Color InkDark = new Color(0.20f, 0.12f, 0.08f, 1f);
+
         public bool IsPaused { get; private set; }
 
-        static string returnScene; // where "Back" goes after visiting the arena
+        static string returnScene;
         ExplorerPlayer pausedPlayer;
         bool dummyPage;
         int spawnCount;
-        GUIStyle buttonStyle, titleStyle, noteStyle;
+
+        Font uiFont;
+        GameObject pauseBtnObj;
+        GameObject overlayObj;
+        GameObject mainPageObj;
+        GameObject dummyPageObj;
+        Text titleText;
+        Text dummyStatsText;
+        Text spawnBtnLabel;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { returnScene = null; SceneManager.sceneLoaded -= OnSceneLoaded; }
@@ -29,7 +47,6 @@ namespace CombatGods
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded += OnSceneLoaded; }
 
-        // This project skips scene reload on Play, so sceneLoaded may not fire for the scene already open.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void FirstScene() => OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
 
@@ -40,27 +57,29 @@ namespace CombatGods
             new GameObject("Pause Menu").AddComponent<PauseMenu>();
         }
 
-        // Sizes are designed for a 720-pixel-tall screen and scaled to the real one.
-        static float UiScale => Mathf.Max(0.5f, Screen.height / 720f);
-        static float UiWidth => Screen.width / UiScale;
-        static Rect PauseButtonRect => new Rect(UiWidth - 126, 16, 110, 40);
+        void Awake()
+        {
+            uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (!uiFont) uiFont = Font.CreateDynamicFontFromOSFont("Arial", 16);
+            EnsureEventSystem();
+            BuildUI();
+            RefreshView();
+        }
+
+        static void EnsureEventSystem()
+        {
+            if (FindAnyObjectByType<EventSystem>()) return;
+            var es = new GameObject("EventSystem");
+            DontDestroyOnLoad(es);
+            es.AddComponent<EventSystem>();
+            es.AddComponent<InputSystemUIInputModule>();
+        }
 
         void Update()
         {
             var keyboard = Keyboard.current;
             if (keyboard != null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.pKey.wasPressedThisFrame))
-            {
                 SetPaused(!IsPaused);
-                return;
-            }
-
-            var mouse = Mouse.current;
-            if (!IsPaused && mouse != null && Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame)
-            {
-                var p = mouse.position.ReadValue();
-                var guiPoint = new Vector2(p.x, Screen.height - p.y) / UiScale;
-                if (PauseButtonRect.Contains(guiPoint)) SetPaused(true);
-            }
         }
 
         public void SetPaused(bool paused)
@@ -73,7 +92,7 @@ namespace CombatGods
             if (paused)
             {
                 pausedPlayer = FindAnyObjectByType<ExplorerPlayer>();
-                if (pausedPlayer) pausedPlayer.enabled = false; // also releases the mouse
+                if (pausedPlayer) pausedPlayer.enabled = false;
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
@@ -83,13 +102,42 @@ namespace CombatGods
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
+
+            RefreshView();
+        }
+
+        void RefreshView()
+        {
+            if (pauseBtnObj) pauseBtnObj.SetActive(!IsPaused);
+            if (overlayObj) overlayObj.SetActive(IsPaused);
+            if (!IsPaused) return;
+
+            if (titleText) titleText.text = dummyPage ? "Spawn Dummies" : "Paused";
+            if (mainPageObj) mainPageObj.SetActive(!dummyPage);
+            if (dummyPageObj) dummyPageObj.SetActive(dummyPage);
+
+            if (spawnBtnLabel)
+            {
+                bool inArena = SceneManager.GetActiveScene().name == ArenaScene;
+                spawnBtnLabel.text = inArena ? "Back to Level" : "Back to Spawn";
+            }
+
+            if (dummyPage && dummyStatsText)
+            {
+                int enemies = 0, players = 0;
+                foreach (var dummy in TrainingDummy.All)
+                {
+                    if (dummy.isPlayerDummy) players++;
+                    else enemies++;
+                }
+                dummyStatsText.text = $"Enemy: {enemies}   Player: {players}\nResume to watch";
+            }
         }
 
         void Load(string sceneName)
         {
             SetPaused(false);
 #if UNITY_EDITOR
-            // In the editor this works even if the scene is missing from Build Settings.
             var guids = UnityEditor.AssetDatabase.FindAssets(sceneName + " t:Scene");
             foreach (var guid in guids)
             {
@@ -104,13 +152,39 @@ namespace CombatGods
 
         public void GoToArena()
         {
+            if (SceneManager.GetActiveScene().name == LevelScene)
+            {
+                SetPaused(false);
+                var player = FindAnyObjectByType<ExplorerPlayer>();
+                PlayerSpawnPoint spawn = null;
+                foreach (var sp in FindObjectsByType<PlayerSpawnPoint>(FindObjectsSortMode.None))
+                {
+                    if (sp.gameObject.scene.name == LevelScene)
+                    {
+                        spawn = sp;
+                        break;
+                    }
+                }
+                if (player)
+                {
+                    Vector3 pos = spawn ? spawn.transform.position : new Vector3(-8f, 0.25f, -20f);
+                    Quaternion rot = spawn ? spawn.transform.rotation : Quaternion.identity;
+                    var cc = player.GetComponent<CharacterController>();
+                    if (cc) cc.enabled = false;
+                    player.transform.SetPositionAndRotation(pos, rot);
+                    if (cc) cc.enabled = true;
+                }
+                foreach (var seal in FindObjectsByType<ShrineArenaSeal>(FindObjectsSortMode.None))
+                    seal.ReopenEntrance();
+                return;
+            }
+
             returnScene = SceneManager.GetActiveScene().name;
-            Load(ArenaScene);
+            Load(LevelScene);
         }
 
         public void GoBack() => Load(string.IsNullOrEmpty(returnScene) ? LevelScene : returnScene);
 
-        /// <summary>Places a dummy a few steps in front of the player; repeat presses fan them out.</summary>
         public TrainingDummy SpawnDummy(bool playerDummy)
         {
             var player = FindAnyObjectByType<ExplorerPlayer>();
@@ -120,18 +194,21 @@ namespace CombatGods
 
             int slot = spawnCount++ % 15;
             int column = slot % 5, row = slot / 5;
-            float side = ((column + 1) / 2) * (column % 2 == 1 ? 1.5f : -1.5f); // 0, +1.5, -1.5, +3, -3
+            float side = ((column + 1) / 2) * (column % 2 == 1 ? 1.5f : -1.5f);
             var spot = player.transform.position + forward * (3f + row * 1.8f) + right * side;
             if (Physics.Raycast(spot + Vector3.up * 4f, Vector3.down, out var hit, 12f, ~0, QueryTriggerInteraction.Ignore))
                 spot = hit.point;
 
-            return TrainingDummy.Spawn(playerDummy, spot, Quaternion.LookRotation(-forward));
+            var d = TrainingDummy.Spawn(playerDummy, spot, Quaternion.LookRotation(-forward));
+            RefreshView();
+            return d;
         }
 
         public void ClearDummies()
         {
             foreach (var dummy in TrainingDummy.All.ToArray()) Destroy(dummy.gameObject);
             spawnCount = 0;
+            RefreshView();
         }
 
         void OnDestroy()
@@ -139,54 +216,130 @@ namespace CombatGods
             if (IsPaused) { Time.timeScale = 1f; AudioListener.pause = false; }
         }
 
-        void OnGUI()
+        void BuildUI()
         {
-            if (buttonStyle == null)
+            var canvasGo = new GameObject("PauseCanvas");
+            canvasGo.transform.SetParent(transform, false);
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 50;
+
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            canvasGo.AddComponent<GraphicRaycaster>();
+            var rootRect = canvasGo.GetComponent<RectTransform>();
+
+            // Top-right Pause button
+            var pauseBtn = CreateStyledButton("PauseButton", rootRect, new Vector2(148f, 48f), new Vector2(-24f, -18f), "II  Pause", 19, () => SetPaused(true));
+            var pRect = pauseBtn.GetComponent<RectTransform>();
+            pRect.anchorMin = new Vector2(1f, 1f);
+            pRect.anchorMax = new Vector2(1f, 1f);
+            pRect.pivot = new Vector2(1f, 1f);
+            pauseBtnObj = pauseBtn.gameObject;
+
+            // Dimmed overlay
+            var dimRect = CreateRect("PauseOverlay", rootRect, Vector2.zero, Vector2.zero);
+            dimRect.anchorMin = Vector2.zero;
+            dimRect.anchorMax = Vector2.one;
+            var dimImg = dimRect.gameObject.AddComponent<Image>();
+            dimImg.color = new Color(0.08f, 0.05f, 0.03f, 0.58f);
+            overlayObj = dimRect.gameObject;
+
+            // Outer oak wood panel
+            var woodFrame = CreateRect("WoodPanel", dimRect, new Vector2(400f, 460f), Vector2.zero);
+            woodFrame.gameObject.AddComponent<Image>().color = WoodDark;
+            var woodOut = woodFrame.gameObject.AddComponent<Outline>();
+            woodOut.effectColor = BronzeTrim;
+            woodOut.effectDistance = new Vector2(2f, -2f);
+
+            // Inner parchment panel
+            var card = CreateRect("ParchmentCard", woodFrame, new Vector2(376f, 436f), Vector2.zero);
+            card.gameObject.AddComponent<Image>().color = Parchment;
+            var cardOut = card.gameObject.AddComponent<Outline>();
+            cardOut.effectColor = new Color(0.55f, 0.39f, 0.20f, 0.7f);
+            cardOut.effectDistance = new Vector2(1.5f, -1.5f);
+
+            // Title
+            var titleRect = CreateRect("Title", card, new Vector2(340f, 52f), new Vector2(0f, 165f));
+            titleText = titleRect.gameObject.AddComponent<Text>();
+            titleText.font = uiFont;
+            titleText.fontSize = 32;
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.alignment = TextAnchor.MiddleCenter;
+            titleText.color = InkDark;
+
+            // Main page
+            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 300f), new Vector2(0f, -24f));
+            mainPageObj = mainRect.gameObject;
+            CreateStyledButton("ResumeBtn", mainRect, new Vector2(280f, 58f), new Vector2(0f, 80f), "Resume", 21, () => SetPaused(false));
+            CreateStyledButton("DummiesBtn", mainRect, new Vector2(280f, 58f), new Vector2(0f, 4f), "Spawn Dummies", 21, () => { dummyPage = true; RefreshView(); });
+            var spawnBtn = CreateStyledButton("SpawnBtn", mainRect, new Vector2(280f, 58f), new Vector2(0f, -72f), "Back to Spawn", 21, () =>
             {
-                buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold };
-                titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-                titleStyle.normal.textColor = Color.white;
-                noteStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
-                noteStyle.normal.textColor = Color.white;
-            }
-            GUI.matrix = Matrix4x4.Scale(new Vector3(UiScale, UiScale, 1));
+                if (SceneManager.GetActiveScene().name == ArenaScene) GoBack();
+                else GoToArena();
+            });
+            spawnBtnLabel = spawnBtn.GetComponentInChildren<Text>();
 
-            if (!IsPaused)
-            {
-                if (GUI.Button(PauseButtonRect, "II  Pause", buttonStyle)) SetPaused(true);
-                return;
-            }
+            // Dummies page
+            var dummyRect = CreateRect("DummyPage", card, new Vector2(340f, 340f), new Vector2(0f, -34f));
+            dummyPageObj = dummyRect.gameObject;
+            CreateStyledButton("EnemyDummyBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, 108f), "+ Enemy Dummy", 19, () => SpawnDummy(false));
+            CreateStyledButton("PlayerDummyBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, 44f), "+ Player Dummy", 19, () => SpawnDummy(true));
+            CreateStyledButton("ClearDummiesBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, -20f), "Clear Dummies", 19, ClearDummies);
+            CreateStyledButton("BackBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, -84f), "Back", 19, () => { dummyPage = false; RefreshView(); });
 
-            // Dim the game, then draw the panel in the middle.
-            var old = GUI.color;
-            GUI.color = new Color(0, 0, 0, 0.6f);
-            GUI.DrawTexture(new Rect(0, 0, UiWidth, 720), Texture2D.whiteTexture);
-            GUI.color = old;
+            var statsRect = CreateRect("DummyStats", dummyRect, new Vector2(320f, 48f), new Vector2(0f, -142f));
+            dummyStatsText = statsRect.gameObject.AddComponent<Text>();
+            dummyStatsText.font = uiFont;
+            dummyStatsText.fontSize = 15;
+            dummyStatsText.alignment = TextAnchor.MiddleCenter;
+            dummyStatsText.color = InkDark;
+        }
 
-            float x = UiWidth / 2 - 160, y = 160;
-            GUI.Box(new Rect(x, y, 320, 400), GUIContent.none);
-            GUI.Label(new Rect(x, y + 16, 320, 44), dummyPage ? "Spawn Dummies" : "Paused", titleStyle);
-            Rect Row(int i) => new Rect(x + 40, y + 76 + i * 62, 240, 48);
+        Button CreateStyledButton(string name, RectTransform parent, Vector2 size, Vector2 pos, string label, int fontSize, UnityEngine.Events.UnityAction onClick)
+        {
+            var rt = CreateRect(name, parent, size, pos);
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = BtnNormal;
 
-            if (dummyPage)
-            {
-                if (GUI.Button(Row(0), "+ Enemy Dummy", buttonStyle)) SpawnDummy(false);
-                if (GUI.Button(Row(1), "+ Player Dummy", buttonStyle)) SpawnDummy(true);
-                if (GUI.Button(Row(2), "Clear Dummies", buttonStyle)) ClearDummies();
-                if (GUI.Button(Row(3), "Back", buttonStyle)) dummyPage = false;
-                int enemies = 0, players = 0;
-                foreach (var dummy in TrainingDummy.All) { if (dummy.isPlayerDummy) players++; else enemies++; }
-                GUI.Label(new Rect(x, y + 330, 320, 50), $"Enemy: {enemies}   Player: {players}\nResume to watch", noteStyle);
-                return;
-            }
+            var outline = rt.gameObject.AddComponent<Outline>();
+            outline.effectColor = WoodDark;
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
 
-            if (GUI.Button(Row(0), "Resume", buttonStyle)) SetPaused(false);
-            if (GUI.Button(Row(1), "Spawn Dummies", buttonStyle)) dummyPage = true;
-            bool inArena = SceneManager.GetActiveScene().name == ArenaScene;
-            if (GUI.Button(Row(2), inArena ? "Back to Level" : "Arena", buttonStyle))
-            {
-                if (inArena) GoBack(); else GoToArena();
-            }
+            var btn = rt.gameObject.AddComponent<Button>();
+            var colors = btn.colors;
+            colors.normalColor = BtnNormal;
+            colors.highlightedColor = BtnHover;
+            colors.pressedColor = BtnPress;
+            colors.selectedColor = BtnHover;
+            btn.colors = colors;
+            btn.targetGraphic = img;
+            btn.onClick.AddListener(onClick);
+
+            var txtRect = CreateRect("Label", rt, size, Vector2.zero);
+            var txt = txtRect.gameObject.AddComponent<Text>();
+            txt.font = uiFont;
+            txt.text = label;
+            txt.fontSize = fontSize;
+            txt.fontStyle = FontStyle.Bold;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.color = InkDark;
+            txt.raycastTarget = false;
+
+            return btn;
+        }
+
+        static RectTransform CreateRect(string name, RectTransform parent, Vector2 size, Vector2 pos)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = size;
+            rt.anchoredPosition = pos;
+            return rt;
         }
     }
 }
