@@ -29,7 +29,7 @@ namespace CombatGods
 
         private void OnTriggerEnter(Collider other)
         {
-            if (hasEntered || !other.TryGetComponent<ExplorerPlayer>(out _))
+            if (isComplete || hasEntered || !other.TryGetComponent<ExplorerPlayer>(out _))
                 return;
 
             hasEntered = true;
@@ -38,7 +38,7 @@ namespace CombatGods
 
         public void CompleteEncounter()
         {
-            if (!IsAwaitingCompletion)
+            if (isComplete)
                 return;
 
             isComplete = true;
