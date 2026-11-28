@@ -1,0 +1,10 @@
+Models by Quaternius, downloaded from the creator's Poly Pizza listings.
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Original GLB models were converted to FBX for Unity.
+
+Arch_Round: https://poly.pizza/m/B9QABewqLv
+Wall: https://poly.pizza/m/Gm5vVgSi2H
+Doors_RoundArch: https://poly.pizza/m/CkF171SeTV
+Statue_Fox: https://poly.pizza/m/abxyXID5EA
+Statue_Stag: https://poly.pizza/m/cKloIsNcT8
+Column_Round: https://poly.pizza/m/n8ZvVFcJhl
