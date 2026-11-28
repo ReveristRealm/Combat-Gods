@@ -27087,6 +27087,7 @@ GameObject:
   m_Component:
   - component: {fileID: 603295415}
   - component: {fileID: 603295414}
+  - component: {fileID: 603295416}
   m_Layer: 0
   m_Name: Mossgate Atmosphere Volume
   m_TagString: Untagged
@@ -27126,6 +27127,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &603295416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603295413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 103cbd8624b9c411784c385368be8fbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.DayNightAtmosphere
+  cycleDurationSeconds: 240
+  startTimeOfDay: 0.68
+  autoAdvance: 1
+  directionalLight: {fileID: 856900114}
+  skyMaterial: {fileID: 2100000, guid: 7d4afb445d37249c2957ef7212f5ec01, type: 2}
+  cloudDrift: {fileID: 1238197091}
+  showHUD: 1
 --- !u!1 &609429482
 GameObject:
   m_ObjectHideFlags: 0
@@ -55114,6 +55134,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.CloudDrift
   orbitSpeed: 0.6
+  cloudMaterial: {fileID: 2100000, guid: a98b44e648f4b4b9d996083fa5ab470e, type: 2}
+  cloudCount: 16
 --- !u!4 &1238197092
 Transform:
   m_ObjectHideFlags: 0
