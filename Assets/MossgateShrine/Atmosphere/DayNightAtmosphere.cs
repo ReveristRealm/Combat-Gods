@@ -155,6 +155,8 @@ namespace CombatGods
         private static readonly float[] PreviewStops = { 0.69f, 0.735f, 0.81f, 0.96f, 0.24f, 0.50f };
 
         private readonly List<PointLightEntry> pointLights = new List<PointLightEntry>();
+        // Each light's intensity from before the cycle first scaled it.
+        private readonly Dictionary<Light, float> originalIntensities = new Dictionary<Light, float>();
         private Material runtimeSkyMat;
         private InputAction skipPhaseAction;
         private float timeOfDay;
@@ -263,10 +265,17 @@ namespace CombatGods
             foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
             {
                 if (l.type != LightType.Point) continue;
+                // This runs again after every scene load. A light seen before already holds a
+                // scaled value, so only a new light's intensity may be taken as its original.
+                if (!originalIntensities.TryGetValue(l, out float original))
+                {
+                    original = l.intensity;
+                    originalIntensities.Add(l, original);
+                }
                 pointLights.Add(new PointLightEntry
                 {
                     light = l,
-                    baseIntensity = l.intensity,
+                    baseIntensity = original,
                     phase = idx++ * 1.37f
                 });
             }
