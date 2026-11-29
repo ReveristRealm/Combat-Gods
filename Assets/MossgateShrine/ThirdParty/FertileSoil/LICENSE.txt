@@ -1,0 +1,4 @@
+Modular Hilly Terrain 3D Models by Keith at Fertile Soil Productions
+Source: https://opengameart.org/content/modular-hilly-terrain-3d-models
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+This folder includes selected OBJ models and their original MTL files.

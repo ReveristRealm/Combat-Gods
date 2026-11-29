@@ -172,3 +172,8 @@ LightingData.asset     binary
 
 # Unity terrain data must be treated as binary
 **/Terrain_*.asset -text -diff -merge !eol
+# Terrain data saved as "<scene name> Terrain.asset" is binary too
+**/*Terrain.asset -text -diff -merge !eol
+
+# Unity NavMesh data must be treated as binary
+**/NavMesh-*.asset -text -diff -merge !eol
