@@ -16,11 +16,17 @@ namespace CombatGods
         private DayNightAtmosphere sky;
         private Vector3[] home;
         private float nextSkySearch;
+        private Renderer[] dots;
+        private Light[] glows;
+        private bool visible = true;
 
         private void Awake()
         {
             if (!swarm)
                 return;
+
+            dots = swarm.GetComponentsInChildren<Renderer>(true);
+            glows = swarm.GetComponentsInChildren<Light>(true);
 
             home = new Vector3[swarm.childCount];
             for (int i = 0; i < home.Length; i++)
@@ -39,8 +45,8 @@ namespace CombatGods
             }
 
             bool night = !sky || sky.TimeOfDay >= nightFrom || sky.TimeOfDay <= nightUntil;
-            if (swarm.gameObject.activeSelf != night)
-                swarm.gameObject.SetActive(night);
+            if (visible != night)
+                SetVisible(night);
             if (!night)
                 return;
 
@@ -53,6 +59,17 @@ namespace CombatGods
                     Mathf.Cos(time * 0.7f + i * 1.1f));
                 swarm.GetChild(i).localPosition = home[i] + offset * drift;
             }
+        }
+
+        // The objects stay active. DayNightAtmosphere only picks up lights on active objects
+        // when it rescans after a scene load, so a hidden light would stop being updated.
+        private void SetVisible(bool show)
+        {
+            visible = show;
+            foreach (Renderer dot in dots)
+                dot.enabled = show;
+            foreach (Light glow in glows)
+                glow.enabled = show;
         }
     }
 }
