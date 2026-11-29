@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,6 +8,10 @@ namespace CombatGods
     public sealed class ExplorerPlayer : MonoBehaviour
     {
         public Animator animator;
+        [Header("Footstep Audio")]
+public AudioSource footstepSource;
+public AudioClip walkClip;
+public AudioClip runClip;
         public Transform visual;
         public float walkSpeed = 2.5f, sprintSpeed = 5f, jumpHeight = 1.2f, gravity = -22f;
         public Camera viewCamera;
@@ -44,8 +49,12 @@ namespace CombatGods
 
         void Update()
         {
-            if(release.WasPressedThisFrame()) SetCursor(false);
-            else if(capture.WasPressedThisFrame()) SetCursor(true);
+            
+    if (PauseMenuManager.IsPaused)
+        return;
+
+    if (capture.WasPressedThisFrame())
+        SetCursor(true);
             bool input = Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
             if(input)
             {
