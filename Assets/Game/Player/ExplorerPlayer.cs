@@ -51,7 +51,12 @@ public AudioClip runClip;
         {
             
     if (PauseMenuManager.IsPaused)
-        return;
+{
+    if (footstepSource != null)
+        footstepSource.Stop();
+
+    return;
+}
 
     if (capture.WasPressedThisFrame())
         SetCursor(true);
@@ -73,10 +78,44 @@ public AudioClip runClip;
             Grounded = (flags & CollisionFlags.Below)!=0;
             if(direction.sqrMagnitude>.001f) visual.rotation = Quaternion.Slerp(visual.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-14*Time.deltaTime));
             var velocity=controller.velocity;velocity.y=0;
+            UpdateFootsteps(
+                input && velocity.magnitude > 0.1f,
+                sprint.IsPressed()
+            );
             animator.SetFloat("Speed",velocity.magnitude,.1f,Time.deltaTime);
             animator.SetBool("Grounded",Grounded);
             if(transform.position.y < spawn.y-100) {controller.enabled=false;transform.position=spawn;controller.enabled=true;VerticalSpeed=0;}
         }
+        void UpdateFootsteps(bool moving, bool running)
+{
+    if (footstepSource == null)
+        return;
+
+    if (!moving || !Grounded || PauseMenuManager.IsPaused)
+    {
+        footstepSource.Stop();
+        return;
+    }
+
+    AudioClip selectedClip = running ? runClip : walkClip;
+
+    if (selectedClip == null)
+    {
+        footstepSource.Stop();
+        return;
+    }
+
+    if (footstepSource.clip != selectedClip)
+    {
+        footstepSource.Stop();
+        footstepSource.clip = selectedClip;
+    }
+
+    if (!footstepSource.isPlaying)
+    {
+        footstepSource.Play();
+    }
+}
 
         void LateUpdate()
         {
