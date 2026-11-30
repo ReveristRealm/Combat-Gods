@@ -13,6 +13,9 @@ GameObject:
   - component: {fileID: 7245088247075974811}
   - component: {fileID: 8576417415795408501}
   - component: {fileID: 1156716288138000697}
+  - component: {fileID: 6078062540318896791}
+  - component: {fileID: 8848404390936372631}
+  - component: {fileID: 2895074069905390926}
   m_Layer: 0
   m_Name: TurtleShellEnemy
   m_TagString: Untagged
@@ -95,6 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
   maxHealth: 120
   current: 0
+  armor: 1
 --- !u!114 &1156716288138000697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107,23 +111,101 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ecd6b320d4f794b3f97306bd3efb3d86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyBrain
-  aggroRange: 12
-  loseRange: 20
+  sightRange: 12
+  sightAngle: 130
+  awarenessRadius: 3
+  loseSightRange: 20
+  eyeHeight: 1.2
+  memorySeconds: 3
+  leashDistance: 30
+  healOnReturn: 1
   moveSpeed: 2
   turnSpeed: 10
+  wanderRadius: 6
+  wanderSpeedFactor: 0.45
+  wanderPause: {x: 1, y: 3.5}
   attackRange: 2
   attackDamage: 20
   attackWindup: 0.6
   attackDuration: 1.3
   attackCooldown: 2
   attackArc: 100
-  heavyChance: 0.3
+  heavyChance: 0
   heavyDamageMultiplier: 1.7
   heavyWindup: 0.8
   heavyDuration: 1.5
   hurtStun: 0.4
   despawnDelay: 4
   animator: {fileID: 1495591930548117783}
+--- !u!114 &6078062540318896791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6233801210805357624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ffffae0114b349d4862d35408efb6b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.FortifyAbility
+  healthThreshold: 0.5
+  armorMultiplier: 5
+  windUp: 0.8
+  duration: 4
+  spinSpeed: 7.5
+  turnRate: 110
+  spinDamage: 14
+  hitRadius: 1.25
+  knockback: 2.2
+  parryDistance: 2.8
+  flippedTime: 3.5
+  weakPointMultiplier: 2.5
+--- !u!114 &8848404390936372631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6233801210805357624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e85b55908e5a49c1928f8fc4223db3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.ThermalShockwaveAbility
+  strikesToErupt: 3
+  strikeGap: 0.15
+  chargeTime: 0.7
+  radius: 6.5
+  expandTime: 0.75
+  damage: 24
+  knockback: 2.2
+  jumpClearance: 0.55
+--- !u!114 &2895074069905390926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6233801210805357624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54afd10661a954a6896cd3a3411259f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.DreadnoughtSnapAbility
+  triggerRange: 3.2
+  cooldown: 7
+  windUp: 1.5
+  lockTime: 0.4
+  headRetract: 0.28
+  reach: 3.1
+  coneAngle: 100
+  damage: 34
+  staggerTime: 0.8
+  headThrust: 0.55
+  bodyLunge: 0.9
+  windRadius: 5
+  windPush: 3
 --- !u!1001 &1555268709780553513
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -181,7 +263,19 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: 4e62c190f8d244eab8552b6243415778, type: 2}
     - target: {fileID: 137034519132871808, guid: e2aafa8770d34a9591b41bedf4e318ba, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 81d6df88943604eb0abd00ac4f17d4af, type: 2}
+    - target: {fileID: 137034519132871808, guid: e2aafa8770d34a9591b41bedf4e318ba, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 137034519132871808, guid: e2aafa8770d34a9591b41bedf4e318ba, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3226f162459074e7bb629b8871a03d4a, type: 2}
+    - target: {fileID: 137034519132871808, guid: e2aafa8770d34a9591b41bedf4e318ba, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 620b22c93accc4a34b5e231e187d6dac, type: 2}
     m_RemovedComponents: []

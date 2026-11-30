@@ -3,10 +3,13 @@ using UnityEngine.AI;
 
 namespace CombatGods
 {
-    public enum EnemyState { Idle, Chase, Attack, Hurt, Dead, Return }
+    public enum EnemyState { Idle, Chase, Attack, Hurt, Dead, Return, Ability }
+
+    /// <summary>Put on an enemy to replace what its heavy attack does when the swing lands.</summary>
+    public interface IHeavyHit { void HeavyHit(float damage); }
 
     /// <summary>
-    /// Basic melee enemy: waits at its post, SEES the player (forward cone + clear line of sight), chases on the
+    /// Basic melee enemy: strolls around its post, SEES the player (forward cone + clear line of sight), chases on the
     /// NavMesh, attacks, reacts to hits, dies. If it loses sight of the player it goes to where it last saw them,
     /// searches briefly, then walks back to its post. A leash stops it chasing across the whole map.
     /// Tune everything per enemy type in the inspector (see Slime / Turtle prefabs).
@@ -35,6 +38,14 @@ namespace CombatGods
         public float moveSpeed = 3f;
         public float turnSpeed = 10f;
 
+        [Header("Idle wandering")]
+        [Tooltip("How far from its post it strolls while idle. 0 = stand still.")]
+        public float wanderRadius = 6f;
+        [Tooltip("Stroll speed as a fraction of chase speed.")]
+        [Range(0.1f, 1f)] public float wanderSpeedFactor = 0.45f;
+        [Tooltip("Random pause (seconds) between strolls.")]
+        public Vector2 wanderPause = new Vector2(1f, 3.5f);
+
         [Header("Attack")]
         public float attackRange = 1.6f;
         public float attackDamage = 8f;
@@ -59,15 +70,81 @@ namespace CombatGods
         public Animator animator;
 
         public EnemyState State { get; private set; } = EnemyState.Idle;
+        /// <summary>True if it was fighting when it died (so anything it leaves behind keeps fighting).</summary>
+        public bool WasFightingAtDeath { get; private set; }
+        bool Fighting => State == EnemyState.Chase || State == EnemyState.Attack || State == EnemyState.Hurt || State == EnemyState.Ability;
+
+        /// <summary>Set by an ability that runs its own attack cycle: the brain only closes in and aims.</summary>
+        [System.NonSerialized] public bool externalAttack;
+        /// <summary>Raised after a normal attack hurts something (the victim and the damage).</summary>
+        public event System.Action<Health, float> DealtDamage;
+        public Transform Target => target;
+        public bool CanSeeTarget => target && CanSee(true);
+        public float TargetDistance => target ? DistanceToTarget() : float.MaxValue;
+        EnemyState stateBeforeAbility;
+
+        /// <summary>Things enemies are allowed to hurt: the player, player dummies and player structures.</summary>
+        public static bool IsOpponent(Health h) =>
+            h.GetComponent<ExplorerPlayer>() || h.GetComponent<PlayerStructure>()
+            || (h.TryGetComponent<TrainingDummy>(out var d) && d.isPlayerDummy);
+
+        readonly System.Collections.Generic.Dictionary<Object, float> speedBuffs = new System.Collections.Generic.Dictionary<Object, float>();
+
+        /// <summary>Strongest active speed buff wins; buffs don't stack.</summary>
+        public float SpeedMultiplier
+        {
+            get { float best = 1f; foreach (var v in speedBuffs.Values) best = Mathf.Max(best, v); return best; }
+        }
+        public void AddSpeedBuff(Object source, float multiplier) { speedBuffs[source] = multiplier; ApplySpeed(); }
+        public void RemoveSpeedBuff(Object source) { if (speedBuffs.Remove(source)) ApplySpeed(); }
+
+        void ApplySpeed()
+        {
+            if (agent) agent.speed = moveSpeed * (strolling ? wanderSpeedFactor : 1f) * SpeedMultiplier;
+        }
+
+        float superArmorUntil;
+        /// <summary>While true, hits still hurt but don't interrupt: no flinch, and attacks finish.</summary>
+        public bool HasSuperArmor => Time.time < superArmorUntil;
+        public void AddSuperArmor(float seconds) => superArmorUntil = Mathf.Max(superArmorUntil, Time.time + seconds);
+
+        /// <summary>When the last ability finished, so special moves can leave a breather between them.</summary>
+        public float LastAbilityEnd { get; private set; } = -100f;
+
+        /// <summary>An ability takes over: the enemy stands still and doesn't flinch or attack until EndAbility.</summary>
+        public void BeginAbility()
+        {
+            if (State == EnemyState.Dead) return;
+            if (State != EnemyState.Ability) stateBeforeAbility = State;
+            if (animator) { animator.ResetTrigger(AttackHash); animator.ResetTrigger(Attack2Hash); animator.ResetTrigger(HitHash); }
+            SetState(EnemyState.Ability);
+        }
+
+        public void EndAbility()
+        {
+            if (State != EnemyState.Ability) return;
+            LastAbilityEnd = Time.time;
+            lostSightTimer = 0;
+            if (stateBeforeAbility == EnemyState.Idle) SetState(EnemyState.Idle); // wasn't fighting, so don't start now
+            else SetState(target ? EnemyState.Chase : EnemyState.Return);
+        }
+
+        /// <summary>Take over another enemy's post, target and fight (used when a slime splits).</summary>
+        public void Inherit(EnemyBrain parent)
+        {
+            home = parent.home; lastKnown = parent.lastKnown;
+            target = parent.target; targetHealth = parent.targetHealth;
+            if (parent.WasFightingAtDeath) { lostSightTimer = 0; SetState(EnemyState.Chase); }
+        }
 
         NavMeshAgent agent;
         Health health;
         Transform target;
         Health targetHealth;
-        float stateTimer, cooldownTimer, lostSightTimer, retargetTimer;
+        float stateTimer, cooldownTimer, lostSightTimer, retargetTimer, pauseTimer, strollTimer;
+        bool strolling;
         ExplorerPlayer player;
         Vector3 home, lastKnown;
-        Quaternion homeRotation;
         bool damageDealt, heavy;
         float curWindup, curDuration;
 
@@ -85,7 +162,8 @@ namespace CombatGods
             agent.speed = moveSpeed;
             agent.stoppingDistance = attackRange * 0.8f;
             agent.updateRotation = false;
-            home = transform.position; homeRotation = transform.rotation;
+            home = transform.position;
+            pauseTimer = Random.Range(0f, wanderPause.y);   // so a group doesn't move in step
         }
 
         void OnEnable()
@@ -137,7 +215,7 @@ namespace CombatGods
         void FindTarget()
         {
             if (!target || (targetHealth && targetHealth.IsDead)) { target = null; targetHealth = null; }
-            bool engaged = State == EnemyState.Chase || State == EnemyState.Attack || State == EnemyState.Hurt;
+            bool engaged = Fighting;
             if (target && engaged && (IsDummy(target) || State != EnemyState.Chase)) return;
             retargetTimer -= Time.deltaTime;
             if (target && retargetTimer > 0) return;
@@ -168,6 +246,8 @@ namespace CombatGods
             }
             foreach (var dummy in TrainingDummy.All)
                 if (dummy.isPlayerDummy && !dummy.Health.IsDead) yield return (dummy.transform, dummy.Health);
+            foreach (var structure in PlayerStructure.All)
+                if (!structure.Health.IsDead) yield return (structure.transform, structure.Health);
         }
 
         float FlatDistance(Vector3 point)
@@ -211,7 +291,44 @@ namespace CombatGods
         void UpdateIdle()
         {
             if (CanSee(false)) SpotTarget();
-            else FaceDirection(homeRotation * Vector3.forward); // settle back into the post's facing
+            else Wander();
+        }
+
+        /// <summary>Stroll to a random walkable spot near the post, pause, repeat.</summary>
+        void Wander()
+        {
+            if (wanderRadius <= 0 || !agent.isOnNavMesh) return;
+
+            if (strolling)
+            {
+                strollTimer += Time.deltaTime;
+                FaceDirection(agent.desiredVelocity);
+                bool arrived = !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f;
+                if (arrived || strollTimer > 10f) // the timeout covers getting stuck
+                {
+                    strolling = false; ApplySpeed();
+                    agent.isStopped = true; agent.ResetPath();
+                    pauseTimer = Random.Range(wanderPause.x, wanderPause.y);
+                }
+                return;
+            }
+
+            pauseTimer -= Time.deltaTime;
+            if (pauseTimer > 0) return;
+
+            var offset = Random.insideUnitCircle * wanderRadius;
+            var guess = home + new Vector3(offset.x, 0, offset.y);
+            var path = new NavMeshPath();
+            // Only take spots that are a real step away and fully reachable.
+            if (!NavMesh.SamplePosition(guess, out var spot, 3f, agent.areaMask) || FlatDistance(spot.position) < 2f
+                || !agent.CalculatePath(spot.position, path) || path.status != NavMeshPathStatus.PathComplete)
+            { pauseTimer = 0.25f; return; }
+
+            strolling = true; strollTimer = 0;
+            ApplySpeed();
+            agent.stoppingDistance = 0.2f;
+            agent.isStopped = false;
+            agent.SetPath(path);
         }
 
         void SpotTarget()
@@ -231,7 +348,16 @@ namespace CombatGods
             // Give up: lost the player for too long, or dragged too far from the post.
             if (lostSightTimer > memorySeconds || DistanceFromHome() > leashDistance) { SetState(EnemyState.Return); return; }
 
-            if (sees && DistanceToTarget() <= attackRange && cooldownTimer <= 0) { SetState(EnemyState.Attack); return; }
+            if (externalAttack)
+            {
+                if (sees && DistanceToTarget() <= attackRange) // close enough: hold position and aim
+                {
+                    agent.isStopped = true;
+                    FaceDirection(target.position - transform.position);
+                    return;
+                }
+            }
+            else if (sees && DistanceToTarget() <= attackRange && cooldownTimer <= 0) { SetState(EnemyState.Attack); return; }
 
             agent.isStopped = false;
             agent.SetDestination(sees ? target.position : lastKnown); // no sight: head to where we last saw them
@@ -279,11 +405,19 @@ namespace CombatGods
 
         void DealDamage()
         {
+            if (heavy && TryGetComponent<IHeavyHit>(out var special))
+            {
+                special.HeavyHit(attackDamage * heavyDamageMultiplier);
+                return;
+            }
             if (!target || !targetHealth) return;
             var toTarget = target.position - transform.position; toTarget.y = 0;
             if (toTarget.magnitude > attackRange + 0.5f) return;                 // player stepped away
             if (Vector3.Angle(transform.forward, toTarget) > attackArc * 0.5f) return; // player dodged around
-            targetHealth.TakeDamage(heavy ? attackDamage * heavyDamageMultiplier : attackDamage, transform.position);
+            var amount = heavy ? attackDamage * heavyDamageMultiplier : attackDamage;
+            var victim = targetHealth;
+            victim.TakeDamage(amount, transform.position);
+            DealtDamage?.Invoke(victim, amount);
         }
 
         void FaceDirection(Vector3 dir)
@@ -298,16 +432,22 @@ namespace CombatGods
         {
             State = next;
             stateTimer = 0;
+            // Leaving a stroll: back to full speed and attack-range stopping.
+            strolling = false;
+            ApplySpeed();
+            agent.stoppingDistance = attackRange * 0.8f;
+            if (next == EnemyState.Idle) pauseTimer = Random.Range(wanderPause.x, wanderPause.y);
             switch (next)
             {
                 case EnemyState.Idle:
                 case EnemyState.Attack:
                 case EnemyState.Hurt:
-                    if (agent.isOnNavMesh) { agent.isStopped = true; agent.ResetPath(); }
+                case EnemyState.Ability:
+                    if (agent.isOnNavMesh) { agent.ResetPath(); agent.isStopped = true; } // ResetPath clears isStopped, so set it after
                     break;
                 case EnemyState.Chase:
                 case EnemyState.Return:
-                    agent.isStopped = false;
+                    if (agent.isOnNavMesh) agent.isStopped = false; // false while being removed
                     break;
             }
             if (next == EnemyState.Attack)
@@ -323,15 +463,24 @@ namespace CombatGods
         void OnDamaged(float amount, Vector3 from)
         {
             if (State == EnemyState.Dead || health.IsDead) return; // killing blow goes straight to OnDied
-            if (animator) { animator.ResetTrigger(AttackHash); animator.ResetTrigger(Attack2Hash); animator.SetTrigger(HitHash); }
+            if (State == EnemyState.Ability) // no flinching mid-ability, but remember it was attacked
+            {
+                lastKnown = from;
+                if (stateBeforeAbility == EnemyState.Idle) stateBeforeAbility = EnemyState.Chase;
+                return;
+            }
+            bool armored = HasSuperArmor;
+            if (animator && !armored) { animator.ResetTrigger(AttackHash); animator.ResetTrigger(Attack2Hash); animator.SetTrigger(HitHash); }
             lastKnown = from; lostSightTimer = 0;   // being hit reveals where the attacker is
             foreach (var (candidate, candidateHealth) in Candidates())   // turn on whoever hit us
                 if ((candidate.position - from).sqrMagnitude < 1f) { target = candidate; targetHealth = candidateHealth; break; }
-            SetState(EnemyState.Hurt);
+            if (!armored) SetState(EnemyState.Hurt);
+            else if (State == EnemyState.Idle || State == EnemyState.Return) SetState(EnemyState.Chase);
         }
 
         void OnDied()
         {
+            WasFightingAtDeath = Fighting;
             State = EnemyState.Dead;
             if (agent.isOnNavMesh) { agent.isStopped = true; agent.ResetPath(); }
             agent.enabled = false;
@@ -352,6 +501,8 @@ namespace CombatGods
             foreach (var side in new[] { -1f, 1f })
                 Gizmos.DrawLine(p, p + Quaternion.Euler(0, side * sightAngle * 0.5f, 0) * transform.forward * sightRange);
             Gizmos.DrawWireSphere(transform.position, awarenessRadius);
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(Application.isPlaying ? home : transform.position, wanderRadius);
             Gizmos.color = Color.cyan;
             Gizmos.DrawWireSphere(Application.isPlaying ? home : transform.position, leashDistance);
         }
