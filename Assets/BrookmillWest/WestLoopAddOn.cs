@@ -8,9 +8,10 @@ namespace CombatGods
     /// Adds the open area west of Brookmill without editing the existing scene files.
     /// When Brookmill loads, this loads the BrookmillWest scene beside it. While the game runs
     /// the invisible west wall is switched off, the few west-edge rocks standing in the two
-    /// openings are hidden, and one mountain and one tree that overlap the new ground are moved
-    /// farther west. Nothing is deleted. Remove BrookmillWest from the build scene list and the
-    /// village plays as before.
+    /// openings are hidden, the village ground is swapped for a copy with a gentler west slope,
+    /// and one mountain and one tree that overlap the new ground are moved farther west.
+    /// Nothing is deleted. Remove BrookmillWest from the build scene list and the village
+    /// plays as before.
     /// </summary>
     public sealed class WestLoopAddOn : MonoBehaviour
     {
@@ -18,6 +19,17 @@ namespace CombatGods
         // place. Navigation data stays where it was added, and enemies treat the spot where they
         // wake up as their post, so neither may start before the scene has moved.
         [SerializeField] private GameObject[] activateAfterPlacement;
+
+        // A copy of the village ground with a gentler slope along its west side. The village's
+        // own terrain file is not edited.
+        [SerializeField] private TerrainData openVillageGround;
+
+        // Rocks and trees over the steep side of Mossgate's high ground. Saved switched off
+        // because that hill is only there when Mossgate is loaded.
+        [SerializeField] private GameObject mossgateHillCover;
+
+        // Scenery in this scene that was placed on the gentler ground, so it must not be moved.
+        private const string OpenGroundScenery = "West Open Ground";
 
         private const string VillageScene = "BrookmillVillage";
         private const string AddOnScene = "BrookmillWest";
@@ -100,10 +112,14 @@ namespace CombatGods
                 }
             }
 
+            EaseWestSlope(village, terrain);
+
             // This scene's own walls close the outer edges of the new area.
             westEdge.gameObject.SetActive(false);
             HideRocksInOpenings(village, offset);
             MoveOverlappingBackdrop();
+            if (mossgateHillCover)
+                mossgateHillCover.SetActive(SceneManager.GetSceneByName(BackdropScene).isLoaded);
             Physics.SyncTransforms();
 
             foreach (GameObject item in activateAfterPlacement)
@@ -111,6 +127,59 @@ namespace CombatGods
                 if (item)
                     item.SetActive(true);
             }
+        }
+
+        // Swaps in the gentler ground, then raises or lowers whatever stands on the changed part.
+        private void EaseWestSlope(Scene village, Transform terrain)
+        {
+            Terrain ground = terrain.GetComponent<Terrain>();
+            TerrainCollider groundCollider = terrain.GetComponent<TerrainCollider>();
+            if (!openVillageGround || !ground || !groundCollider)
+                return;
+
+            TerrainData original = ground.terrainData;
+            foreach (Scene scene in new[] { village, gameObject.scene })
+            {
+                foreach (GameObject root in scene.GetRootGameObjects())
+                {
+                    // The level walls reach far above and below the ground, so they stay put.
+                    if (root.transform != terrain && root.name != OpenGroundScenery && !root.name.EndsWith("Boundaries"))
+                        Settle(root.transform, terrain.position, original, openVillageGround);
+                }
+            }
+
+            ground.terrainData = openVillageGround;
+            groundCollider.terrainData = openVillageGround;
+        }
+
+        private static void Settle(Transform item, Vector3 origin, TerrainData before, TerrainData after)
+        {
+            bool drawn = item.TryGetComponent(out Renderer _) || item.TryGetComponent(out LODGroup _);
+            if (!drawn && !item.TryGetComponent(out Collider _))
+            {
+                foreach (Transform child in item)
+                    Settle(child, origin, before, after);
+                return;
+            }
+
+            Vector3 centre = item.position;
+            Renderer visual = item.GetComponentInChildren<Renderer>();
+            if (visual)
+            {
+                // Water and other wide pieces are left where they are.
+                if (visual.bounds.size.x > 10f || visual.bounds.size.z > 10f)
+                    return;
+                centre = visual.bounds.center;
+            }
+
+            float u = (centre.x - origin.x) / before.size.x;
+            float v = (centre.z - origin.z) / before.size.z;
+            if (u < 0f || u > 1f || v < 0f || v > 1f)
+                return;
+
+            float change = after.GetInterpolatedHeight(u, v) - before.GetInterpolatedHeight(u, v);
+            if (Mathf.Abs(change) > 0.01f)
+                item.position += Vector3.up * change;
         }
 
         private static void HideRocksInOpenings(Scene village, Vector3 offset)
