@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
@@ -30,7 +31,11 @@ namespace CombatGods
         static string returnScene;
         ExplorerPlayer pausedPlayer;
         bool dummyPage;
-        int spawnCount;
+        bool enemyPage;
+        int spawnCount, enemySpawnCount;
+        GameObject enemyPageObj;
+        Text enemyStatsText;
+        Text arenaBtnLabel;
 
         Font uiFont;
         GameObject pauseBtnObj;
@@ -112,14 +117,21 @@ namespace CombatGods
             if (overlayObj) overlayObj.SetActive(IsPaused);
             if (!IsPaused) return;
 
-            if (titleText) titleText.text = dummyPage ? "Spawn Dummies" : "Paused";
-            if (mainPageObj) mainPageObj.SetActive(!dummyPage);
+            if (titleText) titleText.text = dummyPage ? "Spawn Dummies" : enemyPage ? "Spawn Enemy" : "Paused";
+            if (mainPageObj) mainPageObj.SetActive(!dummyPage && !enemyPage);
             if (dummyPageObj) dummyPageObj.SetActive(dummyPage);
+            if (enemyPageObj) enemyPageObj.SetActive(enemyPage);
 
-            if (spawnBtnLabel)
+            bool inArena = InArena;
+            if (spawnBtnLabel) spawnBtnLabel.text = inArena ? "Back to Level" : "Back to Spawn";
+            if (arenaBtnLabel) arenaBtnLabel.text = inArena ? "Spawn Enemy" : "Arena";
+
+            if (enemyPage && enemyStatsText)
             {
-                bool inArena = SceneManager.GetActiveScene().name == ArenaScene;
-                spawnBtnLabel.text = inArena ? "Back to Level" : "Back to Spawn";
+                int alive = 0;
+                foreach (var enemy in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None))
+                    if (enemy.State != EnemyState.Dead) alive++;
+                enemyStatsText.text = $"Enemies in arena: {alive}\nResume to fight";
             }
 
             if (dummyPage && dummyStatsText)
@@ -185,6 +197,52 @@ namespace CombatGods
 
         public void GoBack() => Load(string.IsNullOrEmpty(returnScene) ? LevelScene : returnScene);
 
+        static bool InArena => SceneManager.GetActiveScene().name == ArenaScene;
+
+        public void OpenArena()
+        {
+            if (InArena) return;
+            returnScene = SceneManager.GetActiveScene().name;
+            Load(ArenaScene);
+        }
+
+        /// <summary>Places an enemy a few steps in front of the player, facing them; repeat presses fan them out.</summary>
+        public EnemyBrain SpawnEnemy(EnemyBrain prefab)
+        {
+            var player = FindAnyObjectByType<ExplorerPlayer>();
+            if (!player || !prefab) return null;
+            var forward = player.visual.forward; forward.y = 0; forward.Normalize();
+            var right = Vector3.Cross(Vector3.up, forward);
+
+            int slot = enemySpawnCount++ % 15;
+            int column = slot % 5, row = slot / 5;
+            float side = ((column + 1) / 2) * (column % 2 == 1 ? 2.2f : -2.2f);
+            var from = player.transform.position;
+            var wanted = from + forward * (7f + row * 2.5f) + right * side;
+            // Facing a wall or the arena edge? Use the nearest walkable spot instead.
+            if (!NavMesh.SamplePosition(wanted, out var spot, 2f, NavMesh.AllAreas)
+                && !NavMesh.SamplePosition(from - forward * 7f, out spot, 2f, NavMesh.AllAreas)
+                && !NavMesh.SamplePosition(wanted, out spot, 40f, NavMesh.AllAreas)) return null;
+
+            var look = from - spot.position; look.y = 0;
+            var rotation = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look) : Quaternion.identity;
+            var enemy = Instantiate(prefab, spot.position, rotation);
+            enemy.name = prefab.name;
+            RefreshView();
+            return enemy;
+        }
+
+        public void ClearEnemies()
+        {
+            foreach (var enemy in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None))
+            {
+                enemy.gameObject.SetActive(false); // gone from the count straight away
+                Destroy(enemy.gameObject);
+            }
+            enemySpawnCount = 0;
+            RefreshView();
+        }
+
         public TrainingDummy SpawnDummy(bool playerDummy)
         {
             var player = FindAnyObjectByType<ExplorerPlayer>();
@@ -202,6 +260,17 @@ namespace CombatGods
             var d = TrainingDummy.Spawn(playerDummy, spot, Quaternion.LookRotation(-forward));
             RefreshView();
             return d;
+        }
+
+        /// <summary>Testing aid until the player can attack: damages every enemy near the player so
+        /// abilities that trigger on damage or death can be seen.</summary>
+        public void HitNearbyEnemies(float damage = 25f, float radius = 15f)
+        {
+            var player = FindAnyObjectByType<ExplorerPlayer>();
+            if (!player) return;
+            foreach (var enemy in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None)) // snapshot, so new mini slimes aren't hit too
+                if (Vector3.Distance(enemy.transform.position, player.transform.position) <= radius)
+                    enemy.GetComponent<Health>().TakeDamage(damage, player.transform.position);
         }
 
         public void ClearDummies()
@@ -274,14 +343,45 @@ namespace CombatGods
             // Main page
             var mainRect = CreateRect("MainPage", card, new Vector2(340f, 300f), new Vector2(0f, -24f));
             mainPageObj = mainRect.gameObject;
-            CreateStyledButton("ResumeBtn", mainRect, new Vector2(280f, 58f), new Vector2(0f, 80f), "Resume", 21, () => SetPaused(false));
-            CreateStyledButton("DummiesBtn", mainRect, new Vector2(280f, 58f), new Vector2(0f, 4f), "Spawn Dummies", 21, () => { dummyPage = true; RefreshView(); });
-            var spawnBtn = CreateStyledButton("SpawnBtn", mainRect, new Vector2(280f, 58f), new Vector2(0f, -72f), "Back to Spawn", 21, () =>
+            var mainSize = new Vector2(280f, 50f);
+            CreateStyledButton("ResumeBtn", mainRect, mainSize, new Vector2(0f, 112f), "Resume", 21, () => SetPaused(false));
+            var arenaBtn = CreateStyledButton("ArenaBtn", mainRect, mainSize, new Vector2(0f, 52f), "Arena", 21, () =>
             {
-                if (SceneManager.GetActiveScene().name == ArenaScene) GoBack();
+                if (InArena) { enemyPage = true; RefreshView(); }
+                else OpenArena();
+            });
+            arenaBtnLabel = arenaBtn.GetComponentInChildren<Text>();
+            CreateStyledButton("DummiesBtn", mainRect, mainSize, new Vector2(0f, -8f), "Spawn Dummies", 21, () => { dummyPage = true; RefreshView(); });
+            var spawnBtn = CreateStyledButton("SpawnBtn", mainRect, mainSize, new Vector2(0f, -68f), "Back to Spawn", 21, () =>
+            {
+                if (InArena) GoBack();
                 else GoToArena();
             });
             spawnBtnLabel = spawnBtn.GetComponentInChildren<Text>();
+            CreateStyledButton("HitEnemiesBtn", mainRect, mainSize, new Vector2(0f, -128f), "Test: Hit Enemies", 21, () => HitNearbyEnemies());
+
+            // Enemy spawn page (arena only): one button per roster entry.
+            var enemyRect = CreateRect("EnemyPage", card, new Vector2(340f, 340f), new Vector2(0f, -34f));
+            enemyPageObj = enemyRect.gameObject;
+            var enemySize = new Vector2(280f, 42f);
+            float y = 138f;
+            var roster = Resources.Load<ArenaRoster>("ArenaRoster");
+            if (roster)
+                foreach (var entry in roster.enemies)
+                {
+                    var prefab = entry.prefab;
+                    CreateStyledButton("Spawn " + entry.label, enemyRect, enemySize, new Vector2(0f, y), "+ " + entry.label, 18, () => SpawnEnemy(prefab));
+                    y -= 48f;
+                }
+            CreateStyledButton("ClearEnemiesBtn", enemyRect, enemySize, new Vector2(0f, y), "Clear Enemies", 18, ClearEnemies);
+            CreateStyledButton("EnemyBackBtn", enemyRect, enemySize, new Vector2(0f, y - 48f), "Back", 18, () => { enemyPage = false; RefreshView(); });
+
+            var enemyStatsRect = CreateRect("EnemyStats", enemyRect, new Vector2(320f, 40f), new Vector2(0f, -158f));
+            enemyStatsText = enemyStatsRect.gameObject.AddComponent<Text>();
+            enemyStatsText.font = uiFont;
+            enemyStatsText.fontSize = 14;
+            enemyStatsText.alignment = TextAnchor.MiddleCenter;
+            enemyStatsText.color = InkDark;
 
             // Dummies page
             var dummyRect = CreateRect("DummyPage", card, new Vector2(340f, 340f), new Vector2(0f, -34f));
