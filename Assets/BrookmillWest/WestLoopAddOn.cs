@@ -14,6 +14,11 @@ namespace CombatGods
     /// </summary>
     public sealed class WestLoopAddOn : MonoBehaviour
     {
+        // Saved switched off in this scene and switched on, in this order, once everything is in
+        // place. Navigation data stays where it was added, and enemies treat the spot where they
+        // wake up as their post, so neither may start before the scene has moved.
+        [SerializeField] private GameObject[] activateAfterPlacement;
+
         private const string VillageScene = "BrookmillVillage";
         private const string AddOnScene = "BrookmillWest";
         private const string BackdropScene = "MossgateShrine";
@@ -100,6 +105,12 @@ namespace CombatGods
             HideRocksInOpenings(village, offset);
             MoveOverlappingBackdrop();
             Physics.SyncTransforms();
+
+            foreach (GameObject item in activateAfterPlacement)
+            {
+                if (item)
+                    item.SetActive(true);
+            }
         }
 
         private static void HideRocksInOpenings(Scene village, Vector3 offset)
