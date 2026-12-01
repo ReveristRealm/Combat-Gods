@@ -5,7 +5,8 @@ namespace CombatGods
 {
     /// <summary>
     /// Adds the scenery behind the spawn point without editing the Mossgate scene: when
-    /// MossgateShrine loads, the SpawnScenery scene is loaded beside it. It has no colliders.
+    /// MossgateShrine loads, the SpawnScenery scene is loaded beside it. Its only walls and
+    /// colliders are around the walk to the spring pool (see SpawnPathOpening).
     /// Remove SpawnScenery from the build scene list to play Mossgate without it.
     /// </summary>
     public static class SpawnSceneryAddOn
