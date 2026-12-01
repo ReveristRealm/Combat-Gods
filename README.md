@@ -1,8 +1,24 @@
 # Combat Gods
 
-A stylized third-person action game prototype built in Unity. You start at the Mossgate Shrine, walk through Brookmill Village, and fight your way to the Autumn Ruins arena. Along the way you can explore side areas, fight enemies, and watch the day turn to night.
+A single-player, third-person hack and slash game built in Unity, made as a team project for the Final Game Design and Development course. You start at the Mossgate Shrine, walk through Brookmill Village, and fight your way to the Autumn Ruins arena. Along the way you can explore side areas, fight enemies, and watch the day turn to night.
 
-> Work in progress. This is a team project, so expect rough edges.
+> Work in progress. Expect rough edges.
+
+## Team
+
+- Daniel Jackson
+- Poyao Tsui
+- Ye Htut Maung
+- Roshan Jahan
+
+## What works today
+
+- **Combat:** sword attacks with a combo, and blocking with a shield.
+- **Enemies:** Slime, Mini Slime, Turtle Shell and Corrupted Knight, each with their own abilities. A Spring Beholder and a Stone Circle Chest Monster guard the west loop.
+- **Health bars** in the game world.
+- **Pause menu** and background music.
+- **World:** a connected route from Mossgate Shrine to the Autumn Ruins, with side loops to the east and west, a spring waterfall behind the spawn point, and a day and night cycle.
+- **Compass bar** at the top of the screen.
 
 ## Requirements
 
