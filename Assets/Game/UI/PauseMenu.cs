@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 
 namespace CombatGods
 {
@@ -34,17 +35,17 @@ namespace CombatGods
         bool enemyPage;
         int spawnCount, enemySpawnCount;
         GameObject enemyPageObj;
-        Text enemyStatsText;
-        Text arenaBtnLabel;
+        TMP_Text enemyStatsText;
+        TMP_Text arenaBtnLabel;
 
-        Font uiFont;
+        TMP_FontAsset uiFont;
         GameObject pauseBtnObj;
         GameObject overlayObj;
         GameObject mainPageObj;
         GameObject dummyPageObj;
-        Text titleText;
-        Text dummyStatsText;
-        Text spawnBtnLabel;
+        TMP_Text titleText;
+        TMP_Text dummyStatsText;
+        TMP_Text spawnBtnLabel;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { returnScene = null; SceneManager.sceneLoaded -= OnSceneLoaded; }
@@ -62,14 +63,24 @@ namespace CombatGods
             new GameObject("Pause Menu").AddComponent<PauseMenu>();
         }
 
-        void Awake()
-        {
-            uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (!uiFont) uiFont = Font.CreateDynamicFontFromOSFont("Arial", 16);
-            EnsureEventSystem();
-            BuildUI();
-            RefreshView();
-        }
+       void Awake()
+{
+    uiFont = Resources.Load<TMP_FontAsset>(
+    "Fonts & Materials/LiberationSans SDF"
+);
+
+if (!uiFont)
+    uiFont = TMP_Settings.defaultFontAsset;
+
+    EnsureEventSystem();
+    BuildUI();
+    RefreshView();
+
+    if (FindAnyObjectByType<PauseMenuManager>() != null)
+    {
+        pauseBtnObj.SetActive(false);
+    }
+}
 
         static void EnsureEventSystem()
         {
@@ -80,15 +91,63 @@ namespace CombatGods
             es.AddComponent<InputSystemUIInputModule>();
         }
 
-        void Update()
-        {
-            var keyboard = Keyboard.current;
-            if (keyboard != null && (keyboard.escapeKey.wasPressedThisFrame || keyboard.pKey.wasPressedThisFrame))
-                SetPaused(!IsPaused);
-        }
+       void Update()
+{
+    if (FindAnyObjectByType<PauseMenuManager>() != null)
+        return;
+
+    var keyboard = Keyboard.current;
+
+    if (keyboard != null &&
+        (keyboard.escapeKey.wasPressedThisFrame ||
+         keyboard.pKey.wasPressedThisFrame))
+    {
+        SetPaused(!IsPaused);
+    }
+}
+
+public void OpenFromSettings()
+{
+    IsPaused = true;
+    dummyPage = false;
+    enemyPage = false;
+
+    RefreshView();
+}
+
+public void CloseToSettings()
+{
+    IsPaused = false;
+
+    if (overlayObj)
+        overlayObj.SetActive(false);
+
+    if (pauseBtnObj)
+        pauseBtnObj.SetActive(false);
+
+    var settings = FindAnyObjectByType<PauseMenuManager>();
+
+    if (settings != null)
+        settings.BackToSettings();
+}
 
         public void SetPaused(bool paused)
         {
+            var settings = FindAnyObjectByType<PauseMenuManager>();
+
+if (settings != null)
+{
+    if (paused)
+    {
+        settings.PauseGame();
+    }
+    else
+    {
+        settings.ResumeGame();
+    }
+
+    return;
+}
             IsPaused = paused;
             dummyPage = false;
             Time.timeScale = paused ? 0f : 1f;
@@ -113,7 +172,13 @@ namespace CombatGods
 
         void RefreshView()
         {
-            if (pauseBtnObj) pauseBtnObj.SetActive(!IsPaused);
+            if (pauseBtnObj)
+{
+    bool hasSettingsMenu =
+        FindAnyObjectByType<PauseMenuManager>() != null;
+
+    pauseBtnObj.SetActive(!IsPaused && !hasSettingsMenu);
+}
             if (overlayObj) overlayObj.SetActive(IsPaused);
             if (!IsPaused) return;
 
@@ -333,31 +398,38 @@ namespace CombatGods
 
             // Title
             var titleRect = CreateRect("Title", card, new Vector2(340f, 52f), new Vector2(0f, 165f));
-            titleText = titleRect.gameObject.AddComponent<Text>();
+            titleText = titleRect.gameObject.	AddComponent<TextMeshProUGUI>();
             titleText.font = uiFont;
             titleText.fontSize = 32;
-            titleText.fontStyle = FontStyle.Bold;
-            titleText.alignment = TextAnchor.MiddleCenter;
+            titleText.fontStyle = FontStyles.Bold;
+            titleText.alignment = TextAlignmentOptions.Center;
             titleText.color = InkDark;
 
             // Main page
             var mainRect = CreateRect("MainPage", card, new Vector2(340f, 300f), new Vector2(0f, -24f));
             mainPageObj = mainRect.gameObject;
             var mainSize = new Vector2(280f, 50f);
-            CreateStyledButton("ResumeBtn", mainRect, mainSize, new Vector2(0f, 112f), "Resume", 21, () => SetPaused(false));
+            CreateStyledButton("ResumeBtn", mainRect, mainSize,
+    new Vector2(0f, 112f), "Back to Settings", 21, () =>
+{
+    if (FindAnyObjectByType<PauseMenuManager>() != null)
+        CloseToSettings();
+    else
+        SetPaused(false);
+});
             var arenaBtn = CreateStyledButton("ArenaBtn", mainRect, mainSize, new Vector2(0f, 52f), "Arena", 21, () =>
             {
                 if (InArena) { enemyPage = true; RefreshView(); }
                 else OpenArena();
             });
-            arenaBtnLabel = arenaBtn.GetComponentInChildren<Text>();
+            arenaBtnLabel = arenaBtn.GetComponentInChildren<TextMeshProUGUI>();
             CreateStyledButton("DummiesBtn", mainRect, mainSize, new Vector2(0f, -8f), "Spawn Dummies", 21, () => { dummyPage = true; RefreshView(); });
             var spawnBtn = CreateStyledButton("SpawnBtn", mainRect, mainSize, new Vector2(0f, -68f), "Back to Spawn", 21, () =>
             {
                 if (InArena) GoBack();
                 else GoToArena();
             });
-            spawnBtnLabel = spawnBtn.GetComponentInChildren<Text>();
+            spawnBtnLabel = spawnBtn.GetComponentInChildren<TextMeshProUGUI>();
             CreateStyledButton("HitEnemiesBtn", mainRect, mainSize, new Vector2(0f, -128f), "Test: Hit Enemies", 21, () => HitNearbyEnemies());
 
             // Enemy spawn page (arena only): one button per roster entry.
@@ -377,10 +449,10 @@ namespace CombatGods
             CreateStyledButton("EnemyBackBtn", enemyRect, enemySize, new Vector2(0f, y - 48f), "Back", 18, () => { enemyPage = false; RefreshView(); });
 
             var enemyStatsRect = CreateRect("EnemyStats", enemyRect, new Vector2(320f, 40f), new Vector2(0f, -158f));
-            enemyStatsText = enemyStatsRect.gameObject.AddComponent<Text>();
+            enemyStatsText = enemyStatsRect.gameObject.	AddComponent<TextMeshProUGUI>();
             enemyStatsText.font = uiFont;
             enemyStatsText.fontSize = 14;
-            enemyStatsText.alignment = TextAnchor.MiddleCenter;
+            enemyStatsText.alignment = TextAlignmentOptions.Center;
             enemyStatsText.color = InkDark;
 
             // Dummies page
@@ -392,10 +464,10 @@ namespace CombatGods
             CreateStyledButton("BackBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, -84f), "Back", 19, () => { dummyPage = false; RefreshView(); });
 
             var statsRect = CreateRect("DummyStats", dummyRect, new Vector2(320f, 48f), new Vector2(0f, -142f));
-            dummyStatsText = statsRect.gameObject.AddComponent<Text>();
+            dummyStatsText = statsRect.gameObject.	AddComponent<TextMeshProUGUI>();
             dummyStatsText.font = uiFont;
             dummyStatsText.fontSize = 15;
-            dummyStatsText.alignment = TextAnchor.MiddleCenter;
+            dummyStatsText.alignment = TextAlignmentOptions.Center;
             dummyStatsText.color = InkDark;
         }
 
@@ -420,12 +492,12 @@ namespace CombatGods
             btn.onClick.AddListener(onClick);
 
             var txtRect = CreateRect("Label", rt, size, Vector2.zero);
-            var txt = txtRect.gameObject.AddComponent<Text>();
+            var txt = txtRect.gameObject.	AddComponent<TextMeshProUGUI>();
             txt.font = uiFont;
             txt.text = label;
             txt.fontSize = fontSize;
-            txt.fontStyle = FontStyle.Bold;
-            txt.alignment = TextAnchor.MiddleCenter;
+            txt.fontStyle = FontStyles.Bold;
+            txt.alignment = TextAlignmentOptions.Center;
             txt.color = InkDark;
             txt.raycastTarget = false;
 

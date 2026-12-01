@@ -16,16 +16,25 @@ public AudioClip runClip;
         public float walkSpeed = 2.5f, sprintSpeed = 5f, jumpHeight = 1.2f, gravity = -22f;
         public Camera viewCamera;
         public float distance = 4f, sensitivity = .12f;
+        [Tooltip("Seconds to ease into and out of the attack movement speed.")]
+        [Min(.01f)] public float attackMovementBlendSeconds = .12f;
         public bool Grounded { get; private set; }
         public float VerticalSpeed { get; private set; }
         CharacterController controller;
         InputAction move, look, sprint, jump, release, capture;
         float yaw, pitch = 18f;
         Vector3 spawn;
+        PlayerCombat combat;
+        Health health;
+        float movementMultiplier = 1f;
+        public float CurrentMovementMultiplier => movementMultiplier;
+        public void ResetVerticalMotion() { VerticalSpeed = 0; movementMultiplier = 1; }
 
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            combat = GetComponent<PlayerCombat>();
+            health = GetComponent<Health>();
             spawn = transform.position;
             yaw = transform.eulerAngles.y;
             animator.applyRootMotion = false;
@@ -66,12 +75,19 @@ public AudioClip runClip;
                 var delta = look.ReadValue<Vector2>() * sensitivity;
                 yaw += delta.x; pitch = Mathf.Clamp(pitch - delta.y, -25, 65);
             }
-            var stick = input ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(),1) : Vector2.zero;
+            bool canMove = input && !(health && health.IsDead) && !(combat && combat.LocksMovement);
+            var stick = canMove ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(),1) : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0,yaw,0) * new Vector3(stick.x,0,stick.y);
             float speed = input && sprint.IsPressed() ? sprintSpeed : walkSpeed;
+            // Preserve steering and ease the speed reduction instead of freezing at attack start.
+            float targetMultiplier = combat && combat.enabled ? combat.MovementMultiplier : 1;
+            movementMultiplier = Mathf.MoveTowards(movementMultiplier, targetMultiplier, Time.deltaTime / Mathf.Max(.01f, attackMovementBlendSeconds));
+            speed *= movementMultiplier;
             Grounded = controller.isGrounded;
             if(Grounded && VerticalSpeed < 0) VerticalSpeed = -2;
-            if(input && Grounded && jump.WasPressedThisFrame()) {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false;}
+            if(canMove && Grounded && jump.WasPressedThisFrame()
+                && (!combat || !combat.enabled || combat.State != "Attack" || (combat.allowJumpCancel && combat.TryCancelAttack())))
+            {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false;}
             VerticalSpeed += gravity * Time.deltaTime;
             var flags = controller.Move((direction * speed + Vector3.up * VerticalSpeed) * Time.deltaTime);
             if((flags & CollisionFlags.Above)!=0 && VerticalSpeed>0) VerticalSpeed=0;

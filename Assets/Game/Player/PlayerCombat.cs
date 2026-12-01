@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CombatGods
+{
+    [DefaultExecutionOrder(-10)]
+    [RequireComponent(typeof(ExplorerPlayer), typeof(Health))]
+    public sealed class PlayerCombat : MonoBehaviour
+    {
+        [Serializable]
+        public class Swing
+        {
+            public AnimationClip clip;
+            public float damage = 15;
+            [Range(0, 1)] public float hitStart = .25f, hitEnd = .55f;
+            [Tooltip("Normalized recovery window. Cancels never open before the damage window ends.")]
+            [Range(0, 1)] public float cancelStart = .65f, cancelEnd = 1f;
+        }
+        public Swing[] combo = new Swing[4];
+        public AnimationClip hitReaction, defend, defendHit, death;
+        public float range = 2.1f, arc = 110, blockArc = 120, bufferSeconds = .35f;
+        [Range(0, 1)] public float comboLinkTime = .9f;
+        [Range(0, 1)] public float attackMovementMultiplier = .5f;
+        [Min(.01f)] public float animationBlendSeconds = .1f;
+        public bool allowJumpCancel = true, allowBlockCancel = true, allowSprintCancel = true;
+        public string State { get; private set; } = "Ready";
+        public int ComboIndex { get; private set; } = -1;
+        public float Progress { get; private set; }
+        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack"));
+        public float MovementMultiplier => State == "Attack" ? attackMovementMultiplier : 1f;
+        ExplorerPlayer player;
+        Health health;
+        Animator animator;
+        int layer;
+        float bufferedUntil = -1;
+        bool wasDead;
+        InputAction attack, block, sprintCancel;
+        string timeParameter;
+        float layerWeight;
+        Func<float, Vector3, bool> previousBlocker;
+        readonly HashSet<Health> struck = new HashSet<Health>();
+        bool Staggered => TryGetComponent<PlayerSlow>(out var slow) && slow.IsStaggered;
+        bool CanControl => player.enabled && Time.timeScale > 0 && !health.IsDead && !Staggered;
+        bool HasFocus => Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
+
+        void Awake()
+        {
+            player = GetComponent<ExplorerPlayer>(); health = GetComponent<Health>(); animator = player.animator;
+            layer = animator.GetLayerIndex("Player Combat");
+            attack = new InputAction("Sword attack", InputActionType.Button, "<Mouse>/leftButton");
+            block = new InputAction("Shield block", InputActionType.Button, "<Mouse>/rightButton");
+            sprintCancel = new InputAction("Sprint cancel", InputActionType.Button, "<Keyboard>/leftShift");
+            sprintCancel.AddBinding("<Keyboard>/rightShift");
+            if(layer < 0) { Debug.LogError("Player Combat Animator layer is missing.", this); enabled = false; }
+        }
+        void OnEnable()
+        {
+            if(layer < 0) return;
+            attack.Enable(); block.Enable(); sprintCancel.Enable();
+            health.Damaged += OnDamaged; health.Died += OnDied;
+            previousBlocker = health.Blocker; health.Blocker = TryBlock;
+        }
+        void OnDisable()
+        {
+            attack?.Disable(); block?.Disable(); sprintCancel?.Disable();
+            if(health) { health.Damaged -= OnDamaged; health.Died -= OnDied; if(health.Blocker == TryBlock) health.Blocker = previousBlocker; }
+            if(animator && layer >= 0) animator.SetLayerWeight(layer, 0);
+            State = "Ready"; bufferedUntil = -1;
+            layerWeight = 0;
+        }
+        void OnDestroy() { attack?.Dispose(); block?.Dispose(); sprintCancel?.Dispose(); }
+
+        public bool TryCancelAttack()
+        {
+            if(State != "Attack" || !CanControl) return false;
+            var swing = combo[ComboIndex];
+            if(Progress < Mathf.Max(swing.cancelStart, swing.hitEnd) || Progress > swing.cancelEnd) return false;
+            Ready(); return true;
+        }
+
+        public bool TryAttack()
+        {
+            if(!CanControl || !player.Grounded || State == "Hurt" || State == "BlockHit") return false;
+            if(State == "Attack")
+            {
+                if(ComboIndex >= combo.Length-1) return false;
+                bufferedUntil = Time.time + bufferSeconds;
+                return true;
+            }
+            if(State != "Ready") return false;
+            BeginSwing(0); return true;
+        }
+        void BeginSwing(int index)
+        {
+            ComboIndex = index; struck.Clear(); bufferedUntil = -1;
+            Begin("Attack", "Sword " + (index + 1));
+        }
+        void Begin(string state, string animatorState)
+        {
+            State = state; Progress = 0;
+            // Separate clocks preserve the outgoing pose while crossfading to a new swing.
+            timeParameter = animatorState + " Time";
+            animator.SetFloat(timeParameter, 0);
+            if(layerWeight <= .001f) animator.Play(animatorState, layer, 0);
+            else animator.CrossFadeInFixedTime(animatorState, animationBlendSeconds, layer, 0);
+        }
+        void Ready()
+        {
+            State = "Ready"; ComboIndex = -1; Progress = 0; bufferedUntil = -1;
+            // Leave the outgoing clock at its last pose while the overlay fades to locomotion.
+        }
+
+        void Update()
+        {
+            if(wasDead && !health.IsDead) { wasDead = false; Ready(); player.ResetVerticalMotion(); }
+            if(!player.enabled || Time.timeScale <= 0) { bufferedUntil = -1; return; }
+            layerWeight = Mathf.MoveTowards(layerWeight, State == "Ready" ? 0 : 1, Time.deltaTime / Mathf.Max(.01f, animationBlendSeconds));
+            animator.SetLayerWeight(layer, layerWeight);
+            if(Staggered && (State == "Attack" || State == "Block" || State == "BlockHit")) Ready();
+            if(!HasFocus) bufferedUntil = -1;
+            if(CanControl && HasFocus)
+            {
+                if(attack.WasPressedThisFrame()) TryAttack();
+                if(State == "Attack" && ((allowBlockCancel && block.IsPressed()) || (allowSprintCancel && sprintCancel.WasPressedThisFrame()))) TryCancelAttack();
+                if(State == "Ready" && player.Grounded && block.IsPressed()) Begin("Block", "Defend");
+            }
+            if(State == "Block" && (!HasFocus || !block.IsPressed() || !player.Grounded)) Ready();
+            if(State == "Ready") return;
+            AnimationClip clip = State == "Attack" ? combo[ComboIndex].clip : State == "Hurt" ? hitReaction : State == "BlockHit" ? defendHit : State == "Dead" ? death : defend;
+            if(!clip) { Ready(); return; }
+            float old = Progress;
+            float rate = State == "Attack" ? Mathf.Clamp(PlayerSlow.AttackSpeed(player), .05f, 2f) : 1;
+            Progress += Time.deltaTime * rate / Mathf.Max(.01f, clip.length);
+            animator.SetFloat(timeParameter, State == "Block" ? Progress % 1 : Mathf.Min(Progress,.9999f));
+            if(State == "Attack")
+            {
+                var swing = combo[ComboIndex];
+                // Intersect the elapsed interval so low frame rates cannot skip a damage window.
+                if(old <= swing.hitEnd && Progress >= swing.hitStart) HitTargets(swing.damage);
+                if(State != "Attack") return; // A Knight counter can interrupt or kill during TakeDamage.
+                if(Progress >= comboLinkTime && Time.time <= bufferedUntil && ComboIndex < combo.Length-1)
+                { BeginSwing(ComboIndex+1); return; }
+            }
+            if(Progress >= 1 && State != "Dead" && State != "Block") Ready();
+        }
+
+        void HitTargets(float damage)
+        {
+            Vector3 origin = transform.position + Vector3.up * .8f;
+            foreach(var col in Physics.OverlapSphere(origin, range, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var target = col.GetComponentInParent<Health>();
+                if(!target || target == health || target.IsDead || struck.Contains(target)) continue;
+                bool enemy = target.GetComponent<EnemyBrain>() || (target.TryGetComponent<TrainingDummy>(out var dummy) && !dummy.isPlayerDummy);
+                if(!enemy) continue;
+                Vector3 aim = col.ClosestPoint(origin), flat = aim - origin; flat.y = 0;
+                if(flat.magnitude > range || Vector3.Angle(player.visual.forward,flat) > arc*.5f) continue;
+                Vector3 delta = aim-origin;
+                bool obstructed = false;
+                foreach(var hit in Physics.RaycastAll(origin,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
+                    if(!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(target.transform)) {obstructed=true;break;}
+                if(obstructed) continue;
+                struck.Add(target);
+                target.TakeDamage(damage,transform.position);
+                if(State != "Attack" || health.IsDead) break;
+            }
+        }
+        bool TryBlock(float amount, Vector3 from)
+        {
+            if(previousBlocker != null && previousBlocker(amount,from)) return true;
+            if(!CanControl || !HasFocus || !block.IsPressed() || (State != "Block" && State != "BlockHit")) return false;
+            Vector3 direction=from-transform.position;direction.y=0;
+            if(direction.sqrMagnitude < .001f || Vector3.Angle(player.visual.forward,direction)>blockArc*.5f) return false;
+            bufferedUntil=-1; Begin("BlockHit","Defend Hit");return true;
+        }
+        void OnDamaged(float amount, Vector3 from)
+        {
+            if(health.IsDead) return;
+            bufferedUntil=-1; Begin("Hurt","Player Hit");
+        }
+        void OnDied() {wasDead=true;bufferedUntil=-1;Begin("Dead","Player Death");player.ResetVerticalMotion();}
+    }
+}

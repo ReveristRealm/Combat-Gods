@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -35,14 +36,45 @@ public class PauseMenuManager : MonoBehaviour
         Cursor.visible = true;
     }
 
-    public void ResumeGame()
+   public void ResumeGame()
+{
+    var arenaMenu = FindAnyObjectByType<CombatGods.PauseMenu>();
+
+    if (arenaMenu != null && arenaMenu.IsPaused)
+    {
+        arenaMenu.CloseToSettings();
+    }
+
+    IsPaused = false;
+    pauseMenu.SetActive(false);
+
+    Time.timeScale = 1f;
+
+    Cursor.lockState = CursorLockMode.Locked;
+    Cursor.visible = false;
+}
+    public void OpenArenaMenu()
+{
+    var arenaMenu = FindAnyObjectByType<CombatGods.PauseMenu>();
+
+    if (arenaMenu == null)
+    {
+        Debug.LogWarning("Arena menu not found!");
+        return;
+    }
+
+    pauseMenu.SetActive(false);
+    arenaMenu.OpenFromSettings();
+}
+
+    public void BackToSettings()
+    {
+        pauseMenu.SetActive(true);
+    }
+
+    void OnDestroy()
     {
         IsPaused = false;
-        pauseMenu.SetActive(false);
-
         Time.timeScale = 1f;
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
     }
 }
