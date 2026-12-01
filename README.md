@@ -16,7 +16,7 @@ A single-player, third-person hack and slash game built in Unity, made as a team
 - **Combat:** sword attacks with a combo, and blocking with a shield.
 - **Enemies:** Slime, Mini Slime, Turtle Shell and Corrupted Knight, each with their own abilities. A Spring Beholder and a Stone Circle Chest Monster guard the west loop.
 - **Health bars** in the game world.
-- **Pause menu** and background music.
+- **Pause menu**, background music, and footstep and damage sounds.
 - **World:** a connected route from Mossgate Shrine to the Autumn Ruins, with side loops to the east and west, a spring waterfall behind the spawn point, and a day and night cycle.
 - **Compass bar** at the top of the screen.
 
