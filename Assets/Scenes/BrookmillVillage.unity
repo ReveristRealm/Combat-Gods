@@ -36824,7 +36824,7 @@ MonoBehaviour:
   mountainPassGate: {fileID: 0}
   destinationScene: AutumnRuins
   sceneOffset: {x: 0, y: 0.81, z: 38}
-  preloadOnStart: 0
+  preloadOnStart: 1
 --- !u!54 &931304348
 Rigidbody:
   m_ObjectHideFlags: 0
