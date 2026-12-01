@@ -113,7 +113,153 @@ namespace CombatGods.EditorTools
             var turtleCtrl = BuildController("TurtleShell", 1f, 2.5f);
             BuildPrefab("TurtleShell", turtleCtrl, hp: 120, speed: 2f, damage: 20, range: 2f, windup: 0.6f, duration: 1.3f, cooldown: 2f, scale: 1f, radius: 0.7f, height: 1.4f);
             AssetDatabase.SaveAssets();
+            ApplyAbilities();
             Debug.Log("Enemy prefabs rebuilt in " + Root);
+        }
+
+        // ---------------------------------------------------------------- Abilities
+        static void EditPrefab(string path, System.Action<GameObject> change)
+        {
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try { change(root); PrefabUtility.SaveAsPrefabAsset(root, path); }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
+        static T Ensure<T>(GameObject go) where T : Component => go.TryGetComponent<T>(out var c) ? c : go.AddComponent<T>();
+
+        /// <summary>
+        /// States the Knight's abilities play by name. The warcry uses the victory pose: the pack's level-up
+        /// clip lifts the helmet and weapons off this model.
+        /// </summary>
+        static void AddKnightPoses(AnimatorController c)
+        {
+            var sm = c.layers[0].stateMachine;
+            AnimatorState Find(string name)
+            {
+                foreach (var child in sm.states) if (child.state.name == name) return child.state;
+                return null;
+            }
+            var cry = Find("Warcry");
+            if (cry != null)
+            {
+                var clip = HeroClip("Victory_Battle_SwordAndShield.fbx");
+                cry.motion = clip; cry.speed = Mathf.Max(0.5f, clip.length / 1.4f);
+            }
+            void Add(string name, string clip, bool returns, float speed)
+            {
+                if (Find(name) != null) return;
+                var state = sm.AddState(name); state.motion = HeroClip(clip); state.speed = speed;
+                if (!returns) return;
+                var back = state.AddTransition(sm.defaultState); back.hasExitTime = true; back.exitTime = 0.95f; back.duration = 0.15f;
+            }
+            Add("Guard", "Defend_SwordAndShield.fbx", false, 1f);        // held until the ability leaves it
+            Add("Counter", "Attack01_SwordAndShiled.fbx", true, 1.5f);
+            Add("Lunge", "Attack02_SwordAndShiled.fbx", false, 1f);      // stays extended after the thrust
+            Add("Slam", "Attack03_SwordAndShiled.fbx", true, 1f);
+            Add("Phantom", "Attack04_SwordAndShiled.fbx", true, 1f);
+            EditorUtility.SetDirty(c);
+        }
+
+        static bool HasParameter(AnimatorController c, string name) => System.Array.Exists(c.parameters, x => x.name == name);
+
+        /// <summary>Adds Mitosis / Warcry + Cleave / Fortify to whichever enemy prefabs exist. Safe to re-run.</summary>
+        [MenuItem("Combat Gods/Enemies/Apply Abilities")]
+        public static void ApplyAbilities()
+        {
+            var slime = $"{Root}/SlimeEnemy.prefab";
+            var mini = $"{Root}/MiniSlimeEnemy.prefab";
+            if (File.Exists(slime))
+            {
+                SlimeVisualsBuilder.Apply(slime); // before the copy, so the mini looks the same
+                // Mini slime: a smaller, weaker, quicker copy that cannot split again.
+                var root = PrefabUtility.LoadPrefabContents(slime);
+                if (root.TryGetComponent<MitosisAbility>(out var old)) Object.DestroyImmediate(old);
+                if (root.TryGetComponent<SlimeArtsAbility>(out var arts)) Object.DestroyImmediate(arts);
+                Ensure<MiniSlimeAbility>(root);
+                root.name = "MiniSlimeEnemy";
+                root.transform.localScale = Vector3.one * 0.6f;
+                root.GetComponent<Health>().maxHealth = 16;
+                var b = root.GetComponent<EnemyBrain>();
+                b.moveSpeed = 3.8f; b.attackDamage = 4; b.attackRange = 1.1f; b.heavyChance = 0; b.eyeHeight = 0.7f; b.wanderRadius = 4;
+                PrefabUtility.SaveAsPrefabAsset(root, mini);
+                PrefabUtility.UnloadPrefabContents(root);
+                EditPrefab(slime, go =>
+                {
+                    var split = Ensure<MitosisAbility>(go);
+                    split.miniPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(mini).GetComponent<EnemyBrain>();
+                    split.spread = 2.2f; // wide enough that the minis land apart
+                    Ensure<SlimeArtsAbility>(go);
+                    go.GetComponent<EnemyBrain>().heavyChance = 0; // Acidic Siphon is the strong hit now
+                });
+                EditPrefab(mini, go => go.GetComponent<MiniSlimeAbility>().slimePrefab =
+                    AssetDatabase.LoadAssetAtPath<GameObject>(slime).GetComponent<EnemyBrain>());
+            }
+
+            var knight = $"{Root}/CorruptedKnightEnemy.prefab";
+            if (File.Exists(knight))
+                EditPrefab(knight, go =>
+                {
+                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go); // the retired passive speed aura
+                    Ensure<WarcryAbility>(go); Ensure<KnightArtsAbility>(go);
+                    Ensure<CleaveAbility>(go).cooldown = 11f; // one move among several now
+                    go.GetComponent<EnemyBrain>().heavyChance = 0; // Vortex Cleave is its own move now
+                });
+            var knightController = AssetDatabase.LoadAssetAtPath<AnimatorController>($"{Root}/CorruptedKnight/CorruptedKnight.controller");
+            if (knightController && !HasParameter(knightController, "Warcry"))
+            {
+                knightController.AddParameter("Warcry", AnimatorControllerParameterType.Trigger);
+                var sm = knightController.layers[0].stateMachine;
+                var cry = sm.AddState("Warcry"); cry.motion = HeroClip("LevelUp_Battle_SwordAndShield.fbx");
+                cry.speed = Mathf.Max(0.5f, ((AnimationClip)cry.motion).length / 1.4f); // fit the cast time
+                var enter = sm.AddAnyStateTransition(cry); enter.hasExitTime = false; enter.duration = 0.1f; enter.canTransitionToSelf = false;
+                enter.AddCondition(AnimatorConditionMode.If, 0, "Warcry");
+                enter.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+                var leave = cry.AddTransition(sm.defaultState); leave.hasExitTime = true; leave.exitTime = 0.92f; leave.duration = 0.1f;
+                EditorUtility.SetDirty(knightController);
+            }
+            if (knightController) AddKnightPoses(knightController);
+
+            var turtle = $"{Root}/TurtleShellEnemy.prefab";
+            if (File.Exists(turtle))
+            {
+                EditPrefab(turtle, go =>
+                {
+                    Ensure<FortifyAbility>(go).duration = 4f;
+                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(go); // the retired ground slam
+                    Ensure<DreadnoughtSnapAbility>(go); Ensure<ThermalShockwaveAbility>(go);
+                    go.GetComponent<EnemyBrain>().heavyChance = 0; // Dreadnought Snap is the heavy attack now
+                });
+                TurtleVisualsBuilder.Apply(turtle);
+                var c = AssetDatabase.LoadAssetAtPath<AnimatorController>($"{Root}/TurtleShellEnemy.controller");
+                if (!HasParameter(c, "Fortified"))
+                {
+                    c.AddParameter("Fortified", AnimatorControllerParameterType.Bool);
+                    var sm = c.layers[0].stateMachine;
+                    var loco = sm.defaultState;
+                    var hide = sm.AddState("HideInShell"); hide.motion = Clip("TurtleShell", "Defend");
+                    var enter = sm.AddAnyStateTransition(hide); enter.hasExitTime = false; enter.duration = 0.15f; enter.canTransitionToSelf = false;
+                    enter.AddCondition(AnimatorConditionMode.If, 0, "Fortified");
+                    enter.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+                    var leave = hide.AddTransition(loco); leave.hasExitTime = false; leave.duration = 0.2f;
+                    leave.AddCondition(AnimatorConditionMode.IfNot, 0, "Fortified");
+                    EditorUtility.SetDirty(c);
+                }
+                if (!HasParameter(c, "Flipped"))
+                {
+                    c.AddParameter("Flipped", AnimatorControllerParameterType.Bool);
+                    var sm = c.layers[0].stateMachine;
+                    var flipped = sm.AddState("Flipped"); flipped.motion = Clip("TurtleShell", "Dizzy");
+                    var enter = sm.AddAnyStateTransition(flipped); enter.hasExitTime = false; enter.duration = 0.1f; enter.canTransitionToSelf = false;
+                    enter.AddCondition(AnimatorConditionMode.If, 0, "Flipped");
+                    enter.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+                    var leave = flipped.AddTransition(sm.defaultState); leave.hasExitTime = false; leave.duration = 0.2f;
+                    leave.AddCondition(AnimatorConditionMode.IfNot, 0, "Flipped");
+                    EditorUtility.SetDirty(c);
+                }
+            }
+            AssetDatabase.SaveAssets();
+            if (File.Exists(knight)) KnightVisualsBuilder.Apply();
+            Debug.Log("Enemy abilities applied.");
         }
 
         // ---------------------------------------------------------------- Corrupted Knight
@@ -291,6 +437,7 @@ namespace CombatGods.EditorTools
             PrefabUtility.SaveAsPrefabAsset(root, $"{Root}/CorruptedKnightEnemy.prefab");
             Object.DestroyImmediate(root);
             AssetDatabase.SaveAssets();
+            ApplyAbilities();
             Debug.Log("Built Corrupted Knight prefab.");
         }
 
@@ -312,6 +459,186 @@ namespace CombatGods.EditorTools
             var ls = parent.lossyScale;
             go.transform.localScale = new Vector3(worldSize.x / ls.x, worldSize.y / ls.y, worldSize.z / ls.z);
             go.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        // ---------------------------------------------------------------- Monster Partners (Beholder, Chest Monster)
+        const string Partners = "Assets/RPGMonsterPartnersPBRPolyart";
+
+        static AnimationClip PartnerClip(string folder, string name)
+        {
+            var path = $"{Partners}/Animations/{folder}/{name}.fbx";
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (o is AnimationClip c && !c.name.StartsWith("__preview")) return c;
+            throw new FileNotFoundException("Clip not found: " + path);
+        }
+
+        static void BuildPartner(string type, string folder, string heavyClip, float walk, float run,
+            float hp, float speed, float damage, float range, float windup, float duration, float cooldown,
+            float radius, float height, float eyeHeight, string abilityParam, string abilityClip)
+        {
+            var ctrlPath = $"{Root}/{type}Enemy.controller";
+            AssetDatabase.DeleteAsset(ctrlPath);
+            var c = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+            c.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            c.AddParameter("Attack", AnimatorControllerParameterType.Trigger);
+            c.AddParameter("Attack2", AnimatorControllerParameterType.Trigger);
+            c.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
+            c.AddParameter("Dead", AnimatorControllerParameterType.Bool);
+            var sm = c.layers[0].stateMachine;
+
+            var loco = sm.AddState("Locomotion"); sm.defaultState = loco;
+            var tree = new BlendTree { name = "Locomotion", blendParameter = "Speed", useAutomaticThresholds = false };
+            AssetDatabase.AddObjectToAsset(tree, c);
+            tree.AddChild(PartnerClip(folder, "IdleBattle"), 0);
+            tree.AddChild(PartnerClip(folder, "WalkFWD"), walk);
+            tree.AddChild(PartnerClip(folder, "Run"), run);
+            loco.motion = tree;
+
+            var attack = sm.AddState("Attack"); attack.motion = PartnerClip(folder, "Attack01");
+            var toAttack = loco.AddTransition(attack); toAttack.hasExitTime = false; toAttack.duration = 0.1f;
+            toAttack.AddCondition(AnimatorConditionMode.If, 0, "Attack");
+            var fromAttack = attack.AddTransition(loco); fromAttack.hasExitTime = true; fromAttack.exitTime = 0.9f; fromAttack.duration = 0.1f;
+            var attack2 = sm.AddState("Attack2"); attack2.motion = PartnerClip(folder, heavyClip);
+            AddHeavy(loco, attack2);
+
+            var hit = sm.AddState("Hit"); hit.motion = PartnerClip(folder, "GetHit");
+            var anyHit = sm.AddAnyStateTransition(hit); anyHit.hasExitTime = false; anyHit.duration = 0.05f; anyHit.canTransitionToSelf = true;
+            anyHit.AddCondition(AnimatorConditionMode.If, 0, "Hit");
+            var fromHit = hit.AddTransition(loco); fromHit.hasExitTime = true; fromHit.exitTime = 0.85f; fromHit.duration = 0.1f;
+
+            var die = sm.AddState("Die"); die.motion = PartnerClip(folder, "Die");
+            var anyDie = sm.AddAnyStateTransition(die); anyDie.hasExitTime = false; anyDie.duration = 0.05f; anyDie.canTransitionToSelf = false;
+            anyDie.AddCondition(AnimatorConditionMode.If, 0, "Dead");
+
+            // A looping state held while an ability's bool is on (Beholder dizzy, Chest Monster disguise).
+            c.AddParameter(abilityParam, AnimatorControllerParameterType.Bool);
+            var special = sm.AddState(abilityClip); special.motion = PartnerClip(folder, abilityClip);
+            var enter = sm.AddAnyStateTransition(special); enter.hasExitTime = false; enter.duration = 0.15f; enter.canTransitionToSelf = false;
+            enter.AddCondition(AnimatorConditionMode.If, 0, abilityParam);
+            enter.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+            var leave = special.AddTransition(loco); leave.hasExitTime = false; leave.duration = 0.2f;
+            leave.AddCondition(AnimatorConditionMode.IfNot, 0, abilityParam);
+
+            var root = new GameObject(type + "Enemy");
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>($"{Partners}/Prefabs/Character/{type}PBRDefault.prefab"));
+            model.transform.SetParent(root.transform, false);
+            model.transform.localPosition = Vector3.zero;
+            MakeUrpRenderers(model, type);
+            var animator = model.GetComponentInChildren<Animator>();
+            animator.runtimeAnimatorController = c; animator.applyRootMotion = false;
+
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.radius = radius; agent.height = height; agent.baseOffset = 0; agent.acceleration = 14; agent.angularSpeed = 360;
+            var col = root.AddComponent<CapsuleCollider>();
+            col.radius = radius; col.height = height; col.center = new Vector3(0, height / 2, 0);
+            var health = root.AddComponent<Health>(); health.maxHealth = hp;
+            var brain = root.AddComponent<EnemyBrain>();
+            brain.animator = animator; brain.moveSpeed = speed; brain.attackDamage = damage; brain.attackRange = range;
+            brain.attackWindup = windup; brain.attackDuration = duration; brain.attackCooldown = cooldown;
+            brain.heavyWindup = windup + 0.15f; brain.heavyDuration = duration + 0.3f;
+            brain.eyeHeight = eyeHeight;
+
+            PrefabUtility.SaveAsPrefabAsset(root, $"{Root}/{type}Enemy.prefab");
+            Object.DestroyImmediate(root);
+        }
+
+        /// <summary>Builds both monsters with their abilities. Safe to re-run.</summary>
+        [MenuItem("Combat Gods/Enemies/Build Beholder + Chest Monster")]
+        public static void BuildPartnerMonsters()
+        {
+            // Beholder: floats, ranged, medium health.  Chest Monster: slower, tougher, hard bite.
+            BuildPartner("Beholder", "Beholder", "Attack03", 1.3f, 3f,
+                hp: 60, speed: 2.8f, damage: 14, range: 8f, windup: 0.45f, duration: 0.8f, cooldown: 1.5f,
+                radius: 0.6f, height: 2.2f, eyeHeight: 1.4f, abilityParam: "Dizzy", abilityClip: "Dizzy");
+            BuildPartner("ChestMonster", "Chest Monster", "Attack02", 1.2f, 2.8f,
+                hp: 80, speed: 2.6f, damage: 16, range: 1.7f, windup: 0.4f, duration: 0.85f, cooldown: 1.8f,
+                radius: 0.6f, height: 1.4f, eyeHeight: 1f, abilityParam: "Hiding", abilityClip: "IdleChest");
+            ApplyPartnerAbilities();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Built Beholder and Chest Monster prefabs.");
+        }
+
+        static void ApplyPartnerAbilities()
+        {
+            EditPrefab($"{Root}/BeholderEnemy.prefab", go =>
+            {
+                Ensure<BeholderBeamAbility>(go);
+                go.GetComponent<EnemyBrain>().heavyChance = 0; // its only attack is the beam
+            });
+
+            var wood = BuildLoot("LootWood", ResourceType.Wood, PrimitiveMesh(PrimitiveType.Cylinder), new Vector3(0.14f, 0.2f, 0.14f), new Color(0.45f, 0.27f, 0.12f), 0f);
+            var stone = BuildLoot("LootStone", ResourceType.Stone, SavedMesh("LootRockMesh", AbilityVfx.Rock()), Vector3.one * 0.3f, new Color(0.55f, 0.57f, 0.62f), 0f);
+            var part = BuildLoot("LootMonsterPart", ResourceType.MonsterPart, SavedMesh("LootShardMesh", AbilityVfx.Pyramid()), Vector3.one * 0.24f, new Color(0.62f, 0.12f, 0.85f), 0.6f);
+
+            int enemy = EnsureLayer("Enemy");
+            EditPrefab($"{Root}/ChestMonsterEnemy.prefab", go =>
+            {
+                foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = enemy;
+                Ensure<ChestAmbushAbility>(go);
+                Ensure<ResourceThiefAbility>(go);
+                Ensure<LootDropAbility>(go).drops = new[]
+                {
+                    new LootDropAbility.Drop { prefab = wood, count = 4 },
+                    new LootDropAbility.Drop { prefab = stone, count = 4 },
+                    new LootDropAbility.Drop { prefab = part, count = 2 },
+                };
+            });
+        }
+
+        static int EnsureLayer(string name)
+        {
+            int existing = LayerMask.NameToLayer(name);
+            if (existing >= 0) return existing;
+            var tags = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tags.FindProperty("layers");
+            for (int i = 8; i < layers.arraySize; i++)
+            {
+                if (!string.IsNullOrEmpty(layers.GetArrayElementAtIndex(i).stringValue)) continue;
+                layers.GetArrayElementAtIndex(i).stringValue = name;
+                tags.ApplyModifiedProperties();
+                AssetDatabase.SaveAssets();
+                return i;
+            }
+            throw new System.InvalidOperationException("No free layer for " + name);
+        }
+
+        static Mesh PrimitiveMesh(PrimitiveType type)
+        {
+            var temp = GameObject.CreatePrimitive(type);
+            var mesh = temp.GetComponent<MeshFilter>().sharedMesh;
+            Object.DestroyImmediate(temp);
+            return mesh;
+        }
+
+        static Mesh SavedMesh(string name, Mesh mesh)
+        {
+            Directory.CreateDirectory($"{Root}/Loot");
+            var path = $"{Root}/Loot/{name}.asset";
+            AssetDatabase.DeleteAsset(path);
+            mesh.name = name;
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        static LootPiece BuildLoot(string name, ResourceType type, Mesh mesh, Vector3 scale, Color color, float smooth)
+        {
+            Directory.CreateDirectory($"{Root}/Loot");
+            AssetDatabase.Refresh();
+            var material = ToUrp(null, name);
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", smooth);
+
+            var go = new GameObject(name) { layer = 2 }; // Ignore Raycast: loot never blocks enemy sight
+            go.transform.localScale = scale;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+            var box = go.AddComponent<BoxCollider>(); box.center = mesh.bounds.center; box.size = mesh.bounds.size;
+            go.AddComponent<Rigidbody>().mass = 0.2f;
+            go.AddComponent<LootPiece>().type = type;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Root}/Loot/{name}.prefab");
+            Object.DestroyImmediate(go);
+            return prefab.GetComponent<LootPiece>();
         }
 
         // ---------------------------------------------------------------- Real level

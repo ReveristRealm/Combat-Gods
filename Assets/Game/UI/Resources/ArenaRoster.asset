@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e7f94851ba60440ba7fc3259f60b377, type: 3}
+  m_Name: ArenaRoster
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.ArenaRoster
+  enemies:
+  - label: Slime
+    prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
+  - label: Turtle Shell
+    prefab: {fileID: 1156716288138000697, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
+  - label: Corrupted Knight
+    prefab: {fileID: 7589493524203344971, guid: aeffc4c0124e545019d13ce4a32b3e88, type: 3}
+  - label: Mini Slime
+    prefab: {fileID: 7843014194301310693, guid: 24db4ef81d96e4361b56e9c156e6e990, type: 3}
