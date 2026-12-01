@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,6 +8,10 @@ namespace CombatGods
     public sealed class ExplorerPlayer : MonoBehaviour
     {
         public Animator animator;
+        [Header("Footstep Audio")]
+public AudioSource footstepSource;
+public AudioClip walkClip;
+public AudioClip runClip;
         public Transform visual;
         public float walkSpeed = 2.5f, sprintSpeed = 5f, jumpHeight = 1.2f, gravity = -22f;
         public Camera viewCamera;
@@ -53,8 +58,17 @@ namespace CombatGods
 
         void Update()
         {
-            if(release.WasPressedThisFrame()) SetCursor(false);
-            else if(capture.WasPressedThisFrame()) SetCursor(true);
+            
+    if (PauseMenuManager.IsPaused)
+{
+    if (footstepSource != null)
+        footstepSource.Stop();
+
+    return;
+}
+
+    if (capture.WasPressedThisFrame())
+        SetCursor(true);
             bool input = Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
             if(input)
             {
@@ -80,10 +94,44 @@ namespace CombatGods
             Grounded = (flags & CollisionFlags.Below)!=0;
             if(direction.sqrMagnitude>.001f) visual.rotation = Quaternion.Slerp(visual.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-14*Time.deltaTime));
             var velocity=controller.velocity;velocity.y=0;
+            UpdateFootsteps(
+                input && velocity.magnitude > 0.1f,
+                sprint.IsPressed()
+            );
             animator.SetFloat("Speed",velocity.magnitude,.1f,Time.deltaTime);
             animator.SetBool("Grounded",Grounded);
             if(transform.position.y < spawn.y-100) {controller.enabled=false;transform.position=spawn;controller.enabled=true;VerticalSpeed=0;}
         }
+        void UpdateFootsteps(bool moving, bool running)
+{
+    if (footstepSource == null)
+        return;
+
+    if (!moving || !Grounded || PauseMenuManager.IsPaused)
+    {
+        footstepSource.Stop();
+        return;
+    }
+
+    AudioClip selectedClip = running ? runClip : walkClip;
+
+    if (selectedClip == null)
+    {
+        footstepSource.Stop();
+        return;
+    }
+
+    if (footstepSource.clip != selectedClip)
+    {
+        footstepSource.Stop();
+        footstepSource.clip = selectedClip;
+    }
+
+    if (!footstepSource.isPlaying)
+    {
+        footstepSource.Play();
+    }
+}
 
         void LateUpdate()
         {
