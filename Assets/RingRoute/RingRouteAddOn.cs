@@ -24,6 +24,8 @@ namespace CombatGods
             public string name;
             [Tooltip("Corner points on the ground, x and z, village-local. One wall per pair.")]
             public Vector2[] points;
+            [Tooltip("Plant a line of trees and bushes along this wall so it is never seen.")]
+            public bool plant = true;
         }
 
         [Serializable]
@@ -62,6 +64,16 @@ namespace CombatGods
         [SerializeField] private float wallHeight = 22f;
         [SerializeField] private float wallThickness = 0.8f;
         [SerializeField] private float wallCentreY = 9f;
+
+        [Header("Tree line along the trail walls")]
+        [SerializeField] private GameObject[] edgeTrees;
+        [SerializeField] private GameObject[] edgeBushes;
+        [Tooltip("Metres between planted pieces along each wall. Trees and bushes take turns.")]
+        [SerializeField] private float edgeSpacing = 2.6f;
+        [Tooltip("Random shift along the wall, in metres. Pieces stay on the wall line so the trail keeps its width.")]
+        [SerializeField] private float edgeJitter = 0.5f;
+        [SerializeField] private Vector2 edgeScaleRange = new Vector2(0.85f, 1.15f);
+        [SerializeField] private int edgeSeed = 23;
 
         [Tooltip("How long to wait for the other scenes before leaving a branch closed.")]
         [SerializeField] private float waitSeconds = 15f;
@@ -179,6 +191,7 @@ namespace CombatGods
             BuildWalls(branch, root.transform, offset);
             Physics.SyncTransforms();
             PlaceDressing(branch, root.transform, offset);
+            PlantEdges(branch, root.transform, offset);
 
             // Walls first, openings last, so the player can never find a gap with no trail behind it.
             foreach (GameObject blocker in blockers)
@@ -238,6 +251,55 @@ namespace CombatGods
                 spot.y = groundY;
                 GameObject placed = Instantiate(item.prefab, spot, Quaternion.Euler(0f, item.yaw, 0f), parent);
                 placed.transform.localScale = item.prefab.transform.localScale * item.scale;
+            }
+        }
+
+        // Trees and bushes take turns along each planted wall, so the wall itself is never seen.
+        private void PlantEdges(Branch branch, Transform parent, Vector3 offset)
+        {
+            if (branch.walls == null || ((edgeTrees == null || edgeTrees.Length == 0) && (edgeBushes == null || edgeBushes.Length == 0)))
+                return;
+
+            var random = new System.Random(edgeSeed + (branch.name?.Length ?? 0));
+            int count = 0;
+            foreach (WallRun run in branch.walls)
+            {
+                if (!run.plant || run.points == null)
+                    continue;
+
+                for (int i = 1; i < run.points.Length; i++)
+                {
+                    Vector2 a = run.points[i - 1];
+                    Vector2 b = run.points[i];
+                    float length = Vector2.Distance(a, b);
+                    if (length < 0.01f)
+                        continue;
+
+                    Vector2 along = (b - a) / length;
+                    for (float d = 0f; d < length; d += Mathf.Max(0.5f, edgeSpacing))
+                    {
+                        GameObject[] pool = count % 2 == 0 ? edgeTrees : edgeBushes;
+                        count++;
+                        if (pool == null || pool.Length == 0)
+                            pool = count % 2 == 0 ? edgeBushes : edgeTrees;
+
+                        GameObject prefab = pool[random.Next(pool.Length)];
+                        if (!prefab)
+                            continue;
+
+                        float shift = ((float)random.NextDouble() * 2f - 1f) * edgeJitter;
+                        Vector2 at = a + along * Mathf.Clamp(d + shift, 0f, length);
+                        Vector3 spot = new Vector3(at.x, 0f, at.y) + offset;
+                        if (!TryFindGround(spot, out float groundY))
+                            continue;
+
+                        spot.y = groundY;
+                        float yaw = (float)random.NextDouble() * 360f;
+                        float scale = Mathf.Lerp(edgeScaleRange.x, edgeScaleRange.y, (float)random.NextDouble());
+                        GameObject placed = Instantiate(prefab, spot, Quaternion.Euler(0f, yaw, 0f), parent);
+                        placed.transform.localScale = prefab.transform.localScale * scale;
+                    }
+                }
             }
         }
 

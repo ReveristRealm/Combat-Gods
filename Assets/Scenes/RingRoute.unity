@@ -158,58 +158,48 @@ MonoBehaviour:
       path: Ruins Boundaries/Edge 2
     walls:
     - name: West Rim West
+      plant: 1
       points:
       - {x: -55.6, y: 34.3}
       - {x: -24, y: 34.3}
     - name: West Rim East
+      plant: 1
       points:
       - {x: -18, y: 34.3}
       - {x: -14.6, y: 34.3}
     - name: West Trail Left
+      plant: 1
       points:
       - {x: -24, y: 34.3}
       - {x: -24, y: 45}
       - {x: -16, y: 58.5}
       - {x: -1.13, y: 64.782}
     - name: West Trail Right
+      plant: 1
       points:
       - {x: -18, y: 34.3}
       - {x: -18, y: 43}
       - {x: -11.5, y: 53.5}
       - {x: 1.716, y: 60.67}
     - name: Edge 2 South
+      plant: 0
       points:
       - {x: 4.557, y: 56.567}
       - {x: 1.716, y: 60.67}
     - name: Edge 2 North
+      plant: 0
       points:
       - {x: -1.13, y: 64.782}
       - {x: -3.971, y: 68.885}
     dressing:
-    - prefab: {fileID: 3784760671684545727, guid: 19ce353437b05844caac1857a11abb5c, type: 3}
-      position: {x: -25.6, y: 36.2}
-      yaw: 20
-      scale: 0.7
-    - prefab: {fileID: 7130474142017988203, guid: d4e5b9e66b69b1b4d81e0b8cf97bdb21, type: 3}
-      position: {x: -16.4, y: 36.4}
-      yaw: 140
-      scale: 0.6
     - prefab: {fileID: 6472482104993175197, guid: 4baf439e20a1137478e3847de0c8a43f, type: 3}
       position: {x: -27, y: 42}
       yaw: 0
       scale: 1
-    - prefab: {fileID: 335947398449162610, guid: 2a8e02dd197198740bcc41c8de72adb6, type: 3}
-      position: {x: -22.8, y: 51.5}
-      yaw: 75
-      scale: 0.8
     - prefab: {fileID: 9176196354295710496, guid: fe14abd687503954d888049c871460bf, type: 3}
       position: {x: -19.5, y: 58.5}
       yaw: 0
       scale: 1
-    - prefab: {fileID: 4719216060527083006, guid: eec8a677554e82147a1127e933b03c70, type: 3}
-      position: {x: -11.5, y: 62.8}
-      yaw: 200
-      scale: 0.6
     - prefab: {fileID: 6161666335105828039, guid: e971c8d18faad60418af1336948a80d6, type: 3}
       position: {x: -6, y: 65.6}
       yaw: 30
@@ -218,10 +208,6 @@ MonoBehaviour:
       position: {x: -16.2, y: 41.5}
       yaw: 0
       scale: 1
-    - prefab: {fileID: 4694420879387917385, guid: d5f8a0837c0c8ba4f837df20cf6b9ba3, type: 3}
-      position: {x: -12.2, y: 48.4}
-      yaw: 310
-      scale: 0.7
     - prefab: {fileID: 8093183616880387821, guid: 4590d7a6d08bbdd43957df3a3d6bd4b5, type: 3}
       position: {x: 3.8, y: 59.07}
       yaw: -34.7
@@ -243,12 +229,14 @@ MonoBehaviour:
       path: Ruins Boundaries/Edge 44
     walls:
     - name: East Trail Left
+      plant: 1
       points:
       - {x: 30.173, y: 32.98}
       - {x: 26, y: 39}
       - {x: 19.5, y: 52}
       - {x: 10.13, y: 62.218}
     - name: East Trail Right
+      plant: 1
       points:
       - {x: 34.021, y: 31.595}
       - {x: 34.5, y: 36}
@@ -257,42 +245,24 @@ MonoBehaviour:
       - {x: 25, y: 55}
       - {x: 7.284, y: 66.33}
     - name: Edge 44 South
+      plant: 0
       points:
       - {x: 13.728, y: 57.022}
       - {x: 10.13, y: 62.218}
     - name: Edge 44 North
+      plant: 0
       points:
       - {x: 7.284, y: 66.33}
       - {x: 3.687, y: 71.527}
     dressing:
-    - prefab: {fileID: 2283553698503474352, guid: 5a95c0bd4f480444a9b396923bcd0726, type: 3}
-      position: {x: 26.2, y: 36.2}
-      yaw: 60
-      scale: 0.6
-    - prefab: {fileID: 6487677374751536949, guid: b14a40491f0e03a45a340b7006e1bdcd, type: 3}
-      position: {x: 35.8, y: 37.4}
-      yaw: 200
-      scale: 0.7
     - prefab: {fileID: 3123003154188008992, guid: 99f6aebd3e6bc8c4393eeddffbdcb03b, type: 3}
       position: {x: 21.6, y: 42.6}
       yaw: 0
       scale: 1
-    - prefab: {fileID: 4253886979649342869, guid: 9def8bb600036f1498b660b883ce1b05, type: 3}
-      position: {x: 18.8, y: 48.6}
-      yaw: 120
-      scale: 0.7
-    - prefab: {fileID: 1908663226111337483, guid: d2bf77ab41ee08b468aa00444ac5666c, type: 3}
-      position: {x: 28.4, y: 50}
-      yaw: 250
-      scale: 0.7
     - prefab: {fileID: 3923066287463986366, guid: f6a3471b61aa46f4cb72367774c53d66, type: 3}
       position: {x: 24.6, y: 59.4}
       yaw: 0
       scale: 1
-    - prefab: {fileID: 4719216060527083006, guid: eec8a677554e82147a1127e933b03c70, type: 3}
-      position: {x: 14.6, y: 66.8}
-      yaw: 30
-      scale: 0.6
     - prefab: {fileID: 8093183616880387821, guid: 4590d7a6d08bbdd43957df3a3d6bd4b5, type: 3}
       position: {x: 10.9, y: 59.71}
       yaw: -34.7
@@ -301,6 +271,22 @@ MonoBehaviour:
       position: {x: 5.2, y: 67.93}
       yaw: -34.7
       scale: 1
+  edgeTrees:
+  - {fileID: 6472482104993175197, guid: 4baf439e20a1137478e3847de0c8a43f, type: 3}
+  - {fileID: 3123003154188008992, guid: 99f6aebd3e6bc8c4393eeddffbdcb03b, type: 3}
+  - {fileID: 8795537203286808627, guid: 5c064c32e2f93064ba0226fbc70b0520, type: 3}
+  - {fileID: 5488659430540574960, guid: 95d957774ef3e4b48b73566be9e8c07c, type: 3}
+  - {fileID: 9176196354295710496, guid: fe14abd687503954d888049c871460bf, type: 3}
+  - {fileID: 3597874497802831757, guid: c6fe5c5586888a541a3fa14c9035f8cd, type: 3}
+  edgeBushes:
+  - {fileID: 3732195154058552933, guid: e9c3aff1195f3704bb4c98e5a879124c, type: 3}
+  - {fileID: 650419142081961303, guid: f65c31ace73a6704c842a4e9c8951a09, type: 3}
+  - {fileID: 6161666335105828039, guid: e971c8d18faad60418af1336948a80d6, type: 3}
+  - {fileID: 3923066287463986366, guid: f6a3471b61aa46f4cb72367774c53d66, type: 3}
+  edgeSpacing: 2.6
+  edgeJitter: 0.5
+  edgeScaleRange: {x: 0.85, y: 1.15}
+  edgeSeed: 23
   wallHeight: 22
   wallThickness: 0.8
   wallCentreY: 9
