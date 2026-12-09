@@ -28,6 +28,7 @@ namespace CombatGods
             if (swingPivot)
                 restRotation = swingPivot.localRotation;
             use = new InputAction("RingShrineBell", InputActionType.Button, "<Keyboard>/e");
+            MiniMapMarker.Ensure(gameObject, MiniMapMarker.Kind.Bell, pinToEdge: true);
         }
 
         private void OnEnable() => use.Enable();
