@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2565671376982041074
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5926532118071840539}
+  m_Layer: 0
+  m_Name: Cast Target
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5926532118071840539
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2565671376982041074}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 4.5, y: -1.39, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1043693943939715247}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4188539826815198156
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1043693943939715247}
+  - component: {fileID: 119634726815395804}
+  m_Layer: 0
+  m_Name: FishingSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1043693943939715247
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4188539826815198156}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5926532118071840539}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &119634726815395804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4188539826815198156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7778e6f79375a4523b0a74b33238aac9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.FishingSpot
+  useRange: 2.5
+  standPoint: {fileID: 0}
+  Started:
+    m_PersistentCalls:
+      m_Calls: []
+  Succeeded:
+    m_PersistentCalls:
+      m_Calls: []
+  Failed:
+    m_PersistentCalls:
+      m_Calls: []
+  Ended:
+    m_PersistentCalls:
+      m_Calls: []
+  castTarget: {fileID: 5926532118071840539}
+  rodModel: {fileID: 919132149155446097, guid: 3dd415348534f49cb954b076c7dd887d, type: 3}
+  bobberModel: {fileID: 919132149155446097, guid: 02c52b54a4fb54a7dadd83ed10be8a47, type: 3}
+  rodLocalPosition: {x: -0.28, y: 0.5, z: 0.2}
+  rodLocalEuler: {x: 35, y: 180, z: 0}
+  rodLength: 1.75
+  fish:
+  - displayName: Brook Minnow
+    model: {fileID: 919132149155446097, guid: d1461daf7c4a443799134df2d3f76def, type: 3}
+    weight: 6
+    nightOnly: 0
+    pull: 0.8
+    heal: 5
+    glow: {r: 0, g: 0, b: 0, a: 1}
+  - displayName: Mill Trout
+    model: {fileID: 919132149155446097, guid: d75310e80aba543509c9baa1d7824ee8, type: 3}
+    weight: 3
+    nightOnly: 0
+    pull: 1.4
+    heal: 10
+    glow: {r: 0, g: 0, b: 0, a: 1}
+  - displayName: Moonfin
+    model: {fileID: 919132149155446097, guid: 04fd9442de5594b278fbf29febef105c, type: 3}
+    weight: 1.5
+    nightOnly: 1
+    pull: 2
+    heal: 25
+    glow: {r: 0.3, g: 0.8, b: 1, a: 1}
+  waitSeconds: {x: 2, y: 6}
+  biteWindow: 0.6
+  reelSpeed: 0.22
+  slipSpeed: 0.08
+  tensionRise: 0.55
+  tensionFall: 0.9
+  reelTimeout: 25
+  aimCamera: 1
+  cameraBack: 2.6
+  cameraUp: 1.9
+  cameraSide: 1.1
+  cameraEaseSeconds: 0.45
+  showPlaceholderUI: 1
