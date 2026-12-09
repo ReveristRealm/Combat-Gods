@@ -29,8 +29,8 @@ Material:
     - _DepthDistance: 1.2
     - _EdgeFade: 0.12
     - _FallSpeed: 3.5
-    - _FlowSpeed: 0.8
-    - _FlowStreaks: 0.35
+    - _FlowSpeed: 1.1
+    - _FlowStreaks: 0.5
     - _FoamDistance: 0.3
     - _GlintPower: 220
     - _GlintStrength: 1.8
