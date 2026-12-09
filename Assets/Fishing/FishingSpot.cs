@@ -58,6 +58,14 @@ namespace CombatGods
         [SerializeField] private float tensionFall = 0.9f;
         [SerializeField] private float reelTimeout = 25f;
 
+        [Header("Camera")]
+        [Tooltip("While fishing, the camera eases to a view over the shoulder that shows the rod and the bobber.")]
+        [SerializeField] private bool aimCamera = true;
+        [SerializeField] private float cameraBack = 2.6f;
+        [SerializeField] private float cameraUp = 1.9f;
+        [SerializeField] private float cameraSide = 1.1f;
+        [SerializeField] private float cameraEaseSeconds = 0.45f;
+
         [Header("Placeholder UI (Person 4 can replace)")]
         [SerializeField] private bool showPlaceholderUI = true;
 
@@ -80,6 +88,9 @@ namespace CombatGods
         float timer, nibbleTimer, nextNibble, reelTime, surgeTimer;
         bool surging;
         Vector3 castStart;
+        Camera cam;
+        Vector3 camVelocity;
+        Quaternion camRotation;
 
         protected override void Awake()
         {
@@ -92,6 +103,9 @@ namespace CombatGods
         {
             FaceWater();
             BuildRod();
+            cam = Player.viewCamera ? Player.viewCamera : Camera.main;
+            camVelocity = Vector3.zero;
+            if (cam) camRotation = cam.transform.rotation;
             castStart = rodTip.position;
             bobber.transform.position = castStart;
             bobber.SetActive(true);
@@ -283,6 +297,36 @@ namespace CombatGods
                 shownFish.transform.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World);
             if (timer >= 2.2f)
                 Finish(true);
+        }
+
+        // ExplorerPlayer is switched off while fishing, so its follow camera stops; this one
+        // eases to a view over the shoulder that keeps the rod, the line and the bobber in frame.
+        void LateUpdate()
+        {
+            if (!Running || !aimCamera || !cam || !Player) return;
+
+            Vector3 water = WaterPoint();
+            Vector3 head = Player.transform.position + Vector3.up * 1.2f;
+            Vector3 toWater = water - Player.transform.position;
+            toWater.y = 0f;
+            if (toWater.sqrMagnitude < 0.01f) toWater = Player.transform.forward;
+            toWater.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, toWater);
+
+            Vector3 wanted = Player.transform.position - toWater * cameraBack + Vector3.up * cameraUp + side * cameraSide;
+            Vector3 dir = wanted - head;
+            float allowed = dir.magnitude;
+            foreach (RaycastHit hit in Physics.SphereCastAll(head, 0.18f, dir.normalized, allowed, ~0, QueryTriggerInteraction.Ignore))
+                if (!hit.collider.transform.IsChildOf(Player.transform))
+                    allowed = Mathf.Min(allowed, Mathf.Max(0.3f, hit.distance - 0.12f));
+            wanted = head + dir.normalized * allowed;
+
+            Vector3 focus = Vector3.Lerp(head, CurrentPhase == Phase.Showing ? head + Vector3.up * 1.2f : water, 0.6f);
+            float ease = Mathf.Max(0.01f, cameraEaseSeconds);
+            cam.transform.position = Vector3.SmoothDamp(cam.transform.position, wanted, ref camVelocity, ease);
+            Quaternion look = Quaternion.LookRotation(focus - cam.transform.position);
+            camRotation = Quaternion.Slerp(camRotation, look, 1f - Mathf.Exp(-Time.deltaTime * 4f / ease));
+            cam.transform.rotation = camRotation;
         }
 
         // ---------- helpers ----------
