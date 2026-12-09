@@ -203,10 +203,10 @@ MonoBehaviour:
     position: {x: -24, y: -5}
     yaw: 0
     scale: 1
-  - prefab: {fileID: 2283553698503474352, guid: 744140052737a92459c101dc667abdac, type: 3}
+  - prefab: {fileID: 3056028185630506937, guid: 30d06f29cf950754ab9370766b897c52, type: 3}
     position: {x: -28, y: -6}
     yaw: 30
-    scale: 0.7
+    scale: 1
   - prefab: {fileID: 3056028185630506937, guid: 30d06f29cf950754ab9370766b897c52, type: 3}
     position: {x: -20.5, y: -6}
     yaw: 0
@@ -239,22 +239,22 @@ MonoBehaviour:
     position: {x: 23, y: -7}
     yaw: 0
     scale: 1
-  - prefab: {fileID: 6487677374751536949, guid: 8ebc278613bd6f1498adae8ec0565276, type: 3}
-    position: {x: 27.5, y: -2}
+  - prefab: {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+    position: {x: 27, y: -2}
     yaw: 250
-    scale: 0.7
+    scale: 1
   - prefab: {fileID: 7128026638644968942, guid: 6c108084a44b22e419e1dcc3f3c42b05, type: 3}
     position: {x: -23, y: 13}
     yaw: 90
     scale: 1
-  - prefab: {fileID: 2641250381991451755, guid: 73969d70fdd363647a016ca74043acb9, type: 3}
+  - prefab: {fileID: 3287860465847518349, guid: 0c894d63a15787f47ba0b2b634b7284b, type: 3}
     position: {x: -25.3, y: 15}
     yaw: 0
-    scale: 0.8
-  - prefab: {fileID: 4469672340906224723, guid: 7f809b87efed6494ba3f704b006fcf14, type: 3}
+    scale: 1
+  - prefab: {fileID: 433613466141703374, guid: dd044f2037116344b886d90249adb953, type: 3}
     position: {x: -20.5, y: 11}
     yaw: 140
-    scale: 0.6
+    scale: 1
   - prefab: {fileID: 6466419359659379232, guid: 5407b8e670931304fbaabe6f487a1062, type: 3}
     position: {x: -22, y: 15.5}
     yaw: 0
@@ -299,10 +299,10 @@ MonoBehaviour:
     position: {x: 25, y: 13.5}
     yaw: 0
     scale: 1
-  - prefab: {fileID: 4253886979649342869, guid: c85478ef95afb224ea24f474df41da79, type: 3}
+  - prefab: {fileID: 1137908938726907054, guid: 4461b69706665f2408477b5e0a532676, type: 3}
     position: {x: 24.3, y: 15}
     yaw: 60
-    scale: 0.6
+    scale: 1
   - prefab: {fileID: 6661329422510110255, guid: 6cdae068bc92bbb46952bf1915b9026f, type: 3}
     position: {x: 22, y: 13}
     yaw: 0
@@ -371,6 +371,38 @@ MonoBehaviour:
     position: {x: 32, y: 18}
     yaw: 0
     scale: 1
+  hideAreas:
+  - root: Meadow and Cliff Dressing
+    childName: Cliff Bank
+    min: {x: -19, y: -24}
+    max: {x: -12.5, y: 22.5}
+  - root: Meadow and Cliff Dressing
+    childName: Cliff Bank
+    min: {x: 12, y: -24}
+    max: {x: 19, y: 22.5}
+  - root: Meadow and Cliff Dressing
+    childName: Meadow Stone
+    min: {x: -19, y: -24}
+    max: {x: -14.5, y: 22.5}
+  - root: Meadow and Cliff Dressing
+    childName: Meadow Stone
+    min: {x: 14.5, y: -24}
+    max: {x: 19, y: 22.5}
+  edgeTrees:
+  - {fileID: 6472482104993175197, guid: 23cfd292dd2292b4889b7d0b539bbac9, type: 3}
+  - {fileID: 8795537203286808627, guid: 4f8d5dccf650451429f16ab1a411c983, type: 3}
+  - {fileID: 5488659430540574960, guid: 77b637d43b8a8db4c8953750c3b86c3e, type: 3}
+  - {fileID: 3149934543208911127, guid: 6f89ce1dd1d073142b04db24a18e2ca7, type: 3}
+  - {fileID: 4982421113069778432, guid: bc0bccb9463c8ed4ca8bce46a28f9e71, type: 3}
+  - {fileID: 656825216535829528, guid: c29569ded283b9143abc4c6cef0d120a, type: 3}
+  edgeBushes:
+  - {fileID: 3732195154058552933, guid: eada66ead46690a4ca37a9c00c751002, type: 3}
+  - {fileID: 6161666335105828039, guid: 2989262b6ca8ece4f84ff650c94169de, type: 3}
+  - {fileID: 8762267689029107596, guid: a0519c2183a4d6d48bf2559bb260bb0d, type: 3}
+  edgeSpacing: 2.6
+  edgeJitter: 0.6
+  edgeScaleRange: {x: 0.85, y: 1.2}
+  edgeSeed: 17
   wallHeight: 21
   wallThickness: 0.8
   wallCentreY: 6.5

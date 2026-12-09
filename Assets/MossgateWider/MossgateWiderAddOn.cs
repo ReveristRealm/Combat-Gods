@@ -7,9 +7,10 @@ namespace CombatGods
 {
     /// <summary>
     /// Widens the Mossgate spawn meadow without editing the Mossgate scene. When Mossgate loads,
-    /// this loads the MossgateWider scene beside it. It builds new side walls further out, places
-    /// Meadow pack groves and props on the new ground, and only then switches off the old side
-    /// walls. If any old wall is missing, Mossgate stays as it was. The shrine courtyard, the
+    /// this loads the MossgateWider scene beside it. It builds new side walls further out, hides
+    /// them inside a dense line of Meadow pack trees and bushes, places groves and props on the new
+    /// ground, hides the old boulder line that stood along the old walls, and only then switches
+    /// off the old side walls. If any old wall is missing, Mossgate stays as it was. The shrine courtyard, the
     /// mountain pass and the spring path are not touched. Remove MossgateWider from the build
     /// scene list and the game plays as before.
     ///
@@ -35,10 +36,35 @@ namespace CombatGods
             public float scale = 1f;
         }
 
+        [Serializable]
+        public sealed class HideArea
+        {
+            [Tooltip("Root object in Mossgate that holds the pieces.")]
+            public string root;
+            [Tooltip("Name of the direct children to hide.")]
+            public string childName;
+            [Tooltip("Only pieces whose x and z fall inside min and max are hidden.")]
+            public Vector2 min;
+            public Vector2 max;
+        }
+
         [Tooltip("Children of Mossgate's 'Level Boundaries' switched off once the new walls stand.")]
         [SerializeField] private string[] replacedWalls;
         [SerializeField] private WallRun[] walls;
         [SerializeField] private Dressing[] dressing;
+
+        [Tooltip("Mossgate scenery hidden while the game runs, such as the boulders along the old walls.")]
+        [SerializeField] private HideArea[] hideAreas;
+
+        [Header("Tree line along the new walls")]
+        [SerializeField] private GameObject[] edgeTrees;
+        [SerializeField] private GameObject[] edgeBushes;
+        [Tooltip("Metres between planted pieces along each wall. Trees and bushes take turns.")]
+        [SerializeField] private float edgeSpacing = 2.6f;
+        [Tooltip("Random sideways and along-the-wall shift, in metres.")]
+        [SerializeField] private float edgeJitter = 0.6f;
+        [SerializeField] private Vector2 edgeScaleRange = new Vector2(0.85f, 1.2f);
+        [SerializeField] private int edgeSeed = 17;
 
         [Header("Wall shape, matching Mossgate's Level Boundaries")]
         [SerializeField] private float wallHeight = 21f;
@@ -120,6 +146,8 @@ namespace CombatGods
             BuildWalls();
             Physics.SyncTransforms();
             PlaceDressing();
+            PlantEdges();
+            HideOldScenery(mossgate);
 
             // New walls first, old walls off last, so there is never an open edge.
             foreach (GameObject wall in oldWalls)
@@ -185,6 +213,82 @@ namespace CombatGods
                 spot.y = groundY;
                 GameObject placed = Instantiate(item.prefab, spot, Quaternion.Euler(0f, item.yaw, 0f), parent);
                 placed.transform.localScale = item.prefab.transform.localScale * item.scale;
+            }
+        }
+
+        // Trees and bushes take turns along every wall, so the wall itself is never seen.
+        private void PlantEdges()
+        {
+            if (walls == null || ((edgeTrees == null || edgeTrees.Length == 0) && (edgeBushes == null || edgeBushes.Length == 0)))
+                return;
+
+            var parent = new GameObject("Wider Meadow Tree Line").transform;
+            parent.SetParent(transform, false);
+            var random = new System.Random(edgeSeed);
+            int count = 0;
+
+            foreach (WallRun run in walls)
+            {
+                if (run.points == null)
+                    continue;
+
+                for (int i = 1; i < run.points.Length; i++)
+                {
+                    Vector2 a = run.points[i - 1];
+                    Vector2 b = run.points[i];
+                    float length = Vector2.Distance(a, b);
+                    if (length < 0.01f)
+                        continue;
+
+                    Vector2 along = (b - a) / length;
+                    Vector2 side = new Vector2(-along.y, along.x);
+                    for (float d = 0f; d < length; d += Mathf.Max(0.5f, edgeSpacing))
+                    {
+                        GameObject[] pool = count % 2 == 0 ? edgeTrees : edgeBushes;
+                        count++;
+                        if (pool == null || pool.Length == 0)
+                            pool = count % 2 == 0 ? edgeBushes : edgeTrees;
+
+                        GameObject prefab = pool[random.Next(pool.Length)];
+                        if (!prefab)
+                            continue;
+
+                        float shiftAlong = ((float)random.NextDouble() * 2f - 1f) * edgeJitter;
+                        float shiftSide = ((float)random.NextDouble() * 2f - 1f) * edgeJitter;
+                        Vector2 at = a + along * Mathf.Clamp(d + shiftAlong, 0f, length) + side * shiftSide;
+                        var spot = new Vector3(at.x, 0f, at.y);
+                        if (!TryFindGround(spot, out float groundY))
+                            continue;
+
+                        spot.y = groundY;
+                        float yaw = (float)random.NextDouble() * 360f;
+                        float scale = Mathf.Lerp(edgeScaleRange.x, edgeScaleRange.y, (float)random.NextDouble());
+                        GameObject placed = Instantiate(prefab, spot, Quaternion.Euler(0f, yaw, 0f), parent);
+                        placed.transform.localScale = prefab.transform.localScale * scale;
+                    }
+                }
+            }
+        }
+
+        private void HideOldScenery(Scene mossgate)
+        {
+            if (hideAreas == null)
+                return;
+
+            foreach (HideArea area in hideAreas)
+            {
+                Transform root = FindRoot(mossgate, area.root);
+                if (!root)
+                    continue;
+
+                foreach (Transform piece in root)
+                {
+                    Vector3 p = piece.position;
+                    if (piece.name == area.childName
+                        && p.x >= area.min.x && p.x <= area.max.x
+                        && p.z >= area.min.y && p.z <= area.max.y)
+                        piece.gameObject.SetActive(false);
+                }
             }
         }
 
