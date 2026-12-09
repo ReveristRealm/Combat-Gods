@@ -5034,6 +5034,68 @@ Transform:
   - {fileID: 1686885144}
   m_Father: {fileID: 1893826680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &72349120
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 869950808}
+    m_Modifications:
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.10016489
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -14
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782601767580300296, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_Name
+      value: Healing Herb Mossgate 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+--- !u!4 &72349121 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+  m_PrefabInstance: {fileID: 72349120}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &72801987
 GameObject:
   m_ObjectHideFlags: 0
@@ -5755,6 +5817,68 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 219007940511745625, guid: 4f9d30758662ab341bec440327a7a5a9, type: 3}
   m_PrefabInstance: {fileID: 80165261}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &80857657
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 869950808}
+    m_Modifications:
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.970271
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782601767580300296, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_Name
+      value: Healing Herb Mossgate 3
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+--- !u!4 &80857658 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+  m_PrefabInstance: {fileID: 80857657}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &82531074 stripped
 GameObject:
@@ -66680,6 +66804,40 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3ffd8a810ecff468a9c3b5b13583c1a8, type: 3}
   m_PrefabInstance: {fileID: 868878603}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &869950807
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 869950808}
+  m_Layer: 0
+  m_Name: Healing Herbs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &869950808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869950807}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 72349121}
+  - {fileID: 1276129431}
+  - {fileID: 80857658}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &870862478
 GameObject:
   m_ObjectHideFlags: 0
@@ -97448,6 +97606,68 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: -4723740034965742994, guid: 0d2674c11aea6452ca801fde3a6a2532, type: 3}
   m_PrefabInstance: {fileID: 1276013357}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1276129430
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 869950808}
+    m_Modifications:
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.81732464
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8782601767580300296, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+      propertyPath: m_Name
+      value: Healing Herb Mossgate 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+--- !u!4 &1276129431 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6982323054754881720, guid: 118684d0ea48949899fee845307e19e5, type: 3}
+  m_PrefabInstance: {fileID: 1276129430}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1277111870
 GameObject:
@@ -166254,3 +166474,4 @@ SceneRoots:
   - {fileID: 907452716}
   - {fileID: 1893826680}
   - {fileID: 375833726}
+  - {fileID: 869950808}
