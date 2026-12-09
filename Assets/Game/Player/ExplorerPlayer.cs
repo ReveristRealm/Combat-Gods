@@ -16,6 +16,14 @@ public AudioClip runClip;
         public float walkSpeed = 2.5f, sprintSpeed = 5f, jumpHeight = 1.2f, gravity = -22f;
         public Camera viewCamera;
         public float distance = 4f, sensitivity = .12f;
+        [Header("Target Lock")]
+        [Min(1)] public float lockOnRange = 18f;
+        [Min(1)] public float lockBreakRange = 24f;
+        [Min(0)] public float lockOcclusionGrace = .75f;
+        [Min(1)] public float lockCameraTurnSpeed = 8f;
+        public EnemyBrain LockedTarget { get; private set; }
+        InputAction lockToggle, nextTarget, previousTarget;
+        float occludedTime;
         [Tooltip("Seconds to ease into and out of the attack movement speed.")]
         [Min(.01f)] public float attackMovementBlendSeconds = .12f;
         public bool Grounded { get; private set; }
@@ -46,11 +54,15 @@ public AudioClip runClip;
             jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
             release = new InputAction("Release cursor", InputActionType.Button, "<Keyboard>/escape");
             capture = new InputAction("Capture cursor", InputActionType.Button, "<Mouse>/leftButton");
+            lockToggle = new InputAction("Lock target", InputActionType.Button, "<Keyboard>/tab");
+            lockToggle.AddBinding("<Mouse>/middleButton");
+            nextTarget = new InputAction("Next target", InputActionType.Button, "<Keyboard>/e");
+            previousTarget = new InputAction("Previous target", InputActionType.Button, "<Keyboard>/q");
         }
 
         void OnEnable() { foreach(var action in Actions()) action.Enable(); }
         void Start() { SetCursor(true); }
-        InputAction[] Actions() => new[]{move, look, sprint, jump, release, capture};
+        InputAction[] Actions() => new[]{move, look, sprint, jump, release, capture, lockToggle, nextTarget, previousTarget};
         void OnDisable() { foreach(var action in Actions()) action?.Disable(); SetCursor(false); }
         void OnDestroy() { foreach(var action in Actions()) action?.Dispose(); }
         void OnApplicationFocus(bool focus) { if(!focus) SetCursor(false); }
@@ -70,29 +82,40 @@ public AudioClip runClip;
     if (capture.WasPressedThisFrame())
         SetCursor(true);
             bool input = Cursor.lockState == CursorLockMode.Locked && Application.isFocused;
+            UpdateTargetLock(input);
             if(input)
             {
                 var delta = look.ReadValue<Vector2>() * sensitivity;
-                yaw += delta.x; pitch = Mathf.Clamp(pitch - delta.y, -25, 65);
+                if(!LockedTarget) yaw += delta.x;
+                pitch = Mathf.Clamp(pitch - delta.y, -25, 65);
+            }
+            if(LockedTarget)
+            {
+                Vector3 facing = LockedTarget.transform.position-transform.position;
+                if(facing.sqrMagnitude>.01f) yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(facing.x,facing.z)*Mathf.Rad2Deg,1-Mathf.Exp(-lockCameraTurnSpeed*Time.deltaTime));
             }
             bool canMove = input && !(health && health.IsDead) && !(combat && combat.LocksMovement);
             var stick = canMove ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(),1) : Vector2.zero;
             Vector3 direction = Quaternion.Euler(0,yaw,0) * new Vector3(stick.x,0,stick.y);
-            float speed = input && sprint.IsPressed() ? sprintSpeed : walkSpeed;
+            bool blocking = combat && combat.enabled && combat.IsBlocking;
+            float speed = input && sprint.IsPressed() && !blocking ? sprintSpeed : walkSpeed;
             // Preserve steering and ease the speed reduction instead of freezing at attack start.
             float targetMultiplier = combat && combat.enabled ? combat.MovementMultiplier : 1;
             movementMultiplier = Mathf.MoveTowards(movementMultiplier, targetMultiplier, Time.deltaTime / Mathf.Max(.01f, attackMovementBlendSeconds));
             speed *= movementMultiplier;
             Grounded = controller.isGrounded;
             if(Grounded && VerticalSpeed < 0) VerticalSpeed = -2;
-            if(canMove && Grounded && jump.WasPressedThisFrame()
+            if(canMove && !blocking && Grounded && jump.WasPressedThisFrame()
                 && (!combat || !combat.enabled || combat.State != "Attack" || (combat.allowJumpCancel && combat.TryCancelAttack())))
             {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false;}
             VerticalSpeed += gravity * Time.deltaTime;
             var flags = controller.Move((direction * speed + Vector3.up * VerticalSpeed) * Time.deltaTime);
             if((flags & CollisionFlags.Above)!=0 && VerticalSpeed>0) VerticalSpeed=0;
             Grounded = (flags & CollisionFlags.Below)!=0;
-            if(direction.sqrMagnitude>.001f) visual.rotation = Quaternion.Slerp(visual.rotation,Quaternion.LookRotation(direction),1-Mathf.Exp(-14*Time.deltaTime));
+            // Keep the shield facing the camera's heading while strafing or backing away.
+            Vector3 lockDirection = LockedTarget ? Vector3.ProjectOnPlane(LockedTarget.transform.position-transform.position,Vector3.up) : Vector3.zero;
+            if(!(health && health.IsDead) && (lockDirection.sqrMagnitude>.001f || blocking || direction.sqrMagnitude>.001f))
+                visual.rotation = Quaternion.Slerp(visual.rotation,lockDirection.sqrMagnitude>.001f ? Quaternion.LookRotation(lockDirection) : blocking ? Quaternion.Euler(0,yaw,0) : Quaternion.LookRotation(direction),1-Mathf.Exp(-14*Time.deltaTime));
             var velocity=controller.velocity;velocity.y=0;
             UpdateFootsteps(
                 input && velocity.magnitude > 0.1f,
@@ -135,14 +158,75 @@ public AudioClip runClip;
 
         void LateUpdate()
         {
-            if(!viewCamera) return;
+            if(!viewCamera || PauseMenuManager.IsPaused || Time.timeScale<=0) return;
             Vector3 target=transform.position+Vector3.up*1.15f;
             Vector3 backward=Quaternion.Euler(pitch,yaw,0)*Vector3.back;
             float allowed=distance;
             foreach(var hit in Physics.SphereCastAll(target,.18f,backward,distance,~0,QueryTriggerInteraction.Ignore))
                 if(!hit.collider.transform.IsChildOf(transform)) allowed=Mathf.Min(allowed,Mathf.Max(.2f,hit.distance-.12f));
             viewCamera.transform.position=target+backward*allowed;
-            viewCamera.transform.LookAt(target);
+            Vector3 aim = LockedTarget ? Vector3.Lerp(target,LockedTarget.transform.position+Vector3.up, .35f) : target;
+            viewCamera.transform.LookAt(aim);
+        }
+
+        bool VisibleEnemy(EnemyBrain enemy, float maxRange)
+        {
+            if(!enemy || !enemy.isActiveAndEnabled) return false;
+            var targetHealth=enemy.GetComponent<Health>();
+            if(!targetHealth || targetHealth.IsDead || Vector3.Distance(transform.position,enemy.transform.position)>maxRange) return false;
+            Vector3 origin=transform.position+Vector3.up, delta=enemy.transform.position+Vector3.up-origin;
+            foreach(var hit in Physics.RaycastAll(origin,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
+                if(!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(enemy.transform)) return false;
+            return true;
+        }
+
+        public bool SelectLockTarget(int direction = 0)
+        {
+            if(!viewCamera || (health && health.IsDead)) return false;
+            var candidates=new System.Collections.Generic.List<EnemyBrain>();
+            foreach(var enemy in FindObjectsByType<EnemyBrain>())
+            {
+                if(!VisibleEnemy(enemy,lockOnRange)) continue;
+                var screen=viewCamera.WorldToViewportPoint(enemy.transform.position+Vector3.up);
+                if(screen.z>0 && screen.x>=0 && screen.x<=1 && screen.y>=0 && screen.y<=1) candidates.Add(enemy);
+            }
+            if(candidates.Count==0) return false;
+            if(direction==0)
+                candidates.Sort((a,b)=>TargetScore(a).CompareTo(TargetScore(b)));
+            else
+                candidates.Sort((a,b)=>viewCamera.WorldToViewportPoint(a.transform.position).x.CompareTo(viewCamera.WorldToViewportPoint(b.transform.position).x));
+            int index=direction==0 ? 0 : candidates.IndexOf(LockedTarget);
+            if(direction!=0) index=index<0 ? (direction>0?0:candidates.Count-1) : (index+direction+candidates.Count)%candidates.Count;
+            LockedTarget=candidates[index];occludedTime=0;return true;
+        }
+        float TargetScore(EnemyBrain enemy)
+        {
+            var p=viewCamera.WorldToViewportPoint(enemy.transform.position+Vector3.up);
+            return new Vector2(p.x-.5f,p.y-.5f).sqrMagnitude+Vector3.Distance(transform.position,enemy.transform.position)*.002f;
+        }
+        public void ClearLockTarget() {LockedTarget=null;occludedTime=0;}
+        void UpdateTargetLock(bool input)
+        {
+            if(health && health.IsDead) {ClearLockTarget();return;}
+            if(LockedTarget)
+            {
+                var h=LockedTarget.GetComponent<Health>();
+                if(!LockedTarget.isActiveAndEnabled || !h || h.IsDead || Vector3.Distance(transform.position,LockedTarget.transform.position)>lockBreakRange) ClearLockTarget();
+                else {occludedTime=VisibleEnemy(LockedTarget,lockBreakRange)?0:occludedTime+Time.deltaTime;if(occludedTime>lockOcclusionGrace)ClearLockTarget();}
+            }
+            if(!input) return;
+            if(lockToggle.WasPressedThisFrame()) {if(LockedTarget)ClearLockTarget();else SelectLockTarget();}
+            if(LockedTarget && nextTarget.WasPressedThisFrame())SelectLockTarget(1);
+            if(LockedTarget && previousTarget.WasPressedThisFrame())SelectLockTarget(-1);
+        }
+        void OnGUI()
+        {
+            if(!LockedTarget || !viewCamera || PauseMenuManager.IsPaused) return;
+            var p=viewCamera.WorldToScreenPoint(LockedTarget.transform.position+Vector3.up*1.7f);
+            if(p.z<=0)return;
+            var style=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=24,fontStyle=FontStyle.Bold};
+            style.normal.textColor=Color.yellow;
+            GUI.Label(new Rect(p.x-20,Screen.height-p.y-20,40,40),"▼",style);
         }
     }
 }

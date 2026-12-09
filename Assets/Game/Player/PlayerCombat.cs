@@ -23,13 +23,16 @@ namespace CombatGods
         public float range = 2.1f, arc = 110, blockArc = 120, bufferSeconds = .35f;
         [Range(0, 1)] public float comboLinkTime = .9f;
         [Range(0, 1)] public float attackMovementMultiplier = .5f;
+        [Tooltip("Walking speed while holding the shield up. Sprint is disabled while blocking.")]
+        [Range(0, 1)] public float blockMovementMultiplier = .5f;
         [Min(.01f)] public float animationBlendSeconds = .1f;
         public bool allowJumpCancel = true, allowBlockCancel = true, allowSprintCancel = true;
         public string State { get; private set; } = "Ready";
         public int ComboIndex { get; private set; } = -1;
         public float Progress { get; private set; }
-        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack"));
-        public float MovementMultiplier => State == "Attack" ? attackMovementMultiplier : 1f;
+        public bool IsBlocking => State == "Block" || State == "BlockHit";
+        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack" && State != "Block"));
+        public float MovementMultiplier => IsBlocking ? blockMovementMultiplier : State == "Attack" ? attackMovementMultiplier : 1f;
         ExplorerPlayer player;
         Health health;
         Animator animator;
