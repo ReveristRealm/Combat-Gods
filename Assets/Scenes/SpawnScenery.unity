@@ -753,6 +753,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 119634726815395804, guid: 206bd2ae9ea3044219acddcd1999e136, type: 3}
+      propertyPath: cameraBack
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 119634726815395804, guid: 206bd2ae9ea3044219acddcd1999e136, type: 3}
+      propertyPath: cameraEaseSeconds
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 119634726815395804, guid: 206bd2ae9ea3044219acddcd1999e136, type: 3}
+      propertyPath: cameraSide
+      value: -0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 119634726815395804, guid: 206bd2ae9ea3044219acddcd1999e136, type: 3}
+      propertyPath: cameraUp
+      value: 2.6
+      objectReference: {fileID: 0}
     - target: {fileID: 1043693943939715247, guid: 206bd2ae9ea3044219acddcd1999e136, type: 3}
       propertyPath: m_LocalPosition.x
       value: -9
