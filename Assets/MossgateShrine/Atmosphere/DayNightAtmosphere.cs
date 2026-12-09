@@ -168,6 +168,7 @@ namespace CombatGods
         private Image moonIconImg;
         private Text phaseLabelText;
         private Text clockLabelText;
+        private int shownMinute = -1;
 
         public float TimeOfDay => timeOfDay;
 
@@ -420,7 +421,11 @@ namespace CombatGods
             int mm = totalMinutes % 60;
 
             phaseLabelText.text = phase;
-            clockLabelText.text = hh.ToString("00") + ":" + mm.ToString("00") + "   [T]";
+            if (totalMinutes != shownMinute) // build the clock string only when the minute changes
+            {
+                shownMinute = totalMinutes;
+                clockLabelText.text = hh.ToString("00") + ":" + mm.ToString("00") + "   [T]";
+            }
 
             if (dialBgImg)
                 dialBgImg.color = Color.Lerp(p.zenith, p.horizon, 0.45f);
