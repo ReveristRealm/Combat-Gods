@@ -35,6 +35,10 @@ namespace CombatGods
                 }
             }
 
+            // The stylized water shader scrolls its own ripples; the old flow texture is only for URP Lit.
+            if (brookMat != null && !brookMat.HasProperty("_BaseMap"))
+                brookMat = null;
+
             if (brookMat != null)
             {
                 flowTex = CreateStylizedFlowTexture();
