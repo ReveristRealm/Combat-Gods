@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CombatGods
@@ -14,6 +15,12 @@ namespace CombatGods
         private bool isComplete;
 
         public bool IsAwaitingCompletion => hasEntered && !isComplete;
+
+        /// <summary>The player stepped in and the entrance grille closed.</summary>
+        public event Action Entered;
+
+        /// <summary>The entrance reopened before the fight was won (the player died).</summary>
+        public event Action Reopened;
 
         private void OnEnable()
         {
@@ -34,6 +41,7 @@ namespace CombatGods
 
             hasEntered = true;
             entranceGrille.SetActive(true);
+            Entered?.Invoke();
         }
 
         public void CompleteEncounter()
@@ -53,8 +61,11 @@ namespace CombatGods
             if (!entranceGrille)
                 return;
 
+            bool wasFighting = hasEntered && !isComplete;
             entranceGrille.SetActive(false);
             hasEntered = false;
+            if (wasFighting)
+                Reopened?.Invoke();
         }
     }
 }
