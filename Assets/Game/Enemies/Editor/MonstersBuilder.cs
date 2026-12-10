@@ -38,11 +38,27 @@ namespace CombatGods.EditorTools
         }
 
         /// <summary>Copies the clip to an editable .anim asset and stamps animation events (fraction of the clip, key) on it.</summary>
+        // Clips already made during this build. Several states can share one clip (idle in locomotion and strafe, a
+        // basic attack and an ability), so a second request reuses the asset and adds its events instead of
+        // deleting it, which would leave the first state with no animation.
+        static readonly Dictionary<string, AnimationClip> prepared = new Dictionary<string, AnimationClip>();
+
         static AnimationClip Prepare(string owner, string folder, string name, bool loop, params (float at, string key)[] events)
         {
+            var path = $"{ClipDir}/{owner}_{Norm(name)}.anim";
+            if (prepared.TryGetValue(path, out var existing) && existing)
+            {
+                var merged = new List<AnimationEvent>(AnimationUtility.GetAnimationEvents(existing));
+                foreach (var e in events)
+                    if (!merged.Exists(x => x.stringParameter == e.key))
+                        merged.Add(new AnimationEvent { functionName = "AE", stringParameter = e.key, time = Mathf.Clamp01(e.at) * existing.length });
+                merged.Sort((x, y) => x.time.CompareTo(y.time));
+                AnimationUtility.SetAnimationEvents(existing, merged.ToArray());
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
             var src = FindClip(folder, name);
             Directory.CreateDirectory(ClipDir);
-            var path = $"{ClipDir}/{owner}_{Norm(name)}.anim";
             AssetDatabase.DeleteAsset(path);
             var copy = UnityEngine.Object.Instantiate(src);
             copy.name = $"{owner}_{name}";
@@ -54,6 +70,7 @@ namespace CombatGods.EditorTools
                 list.Add(new AnimationEvent { functionName = "AE", stringParameter = e.key, time = Mathf.Clamp01(e.at) * copy.length });
             AnimationUtility.SetAnimationEvents(copy, list.ToArray());
             AssetDatabase.CreateAsset(copy, path);
+            prepared[path] = copy;
             return copy;
         }
 
@@ -254,6 +271,26 @@ namespace CombatGods.EditorTools
             extra?.Invoke(a);
         }
 
+        /// <summary>Close-range fallback attack, so the monster never just stands next to the player.</summary>
+        static void Strike(GameObject go, float damage, float reach, float knock, string trigger, string hitKey,
+            float comboChance, string comboTrigger, string comboKey, string vfx, float vfxScale, float flinchEvery)
+        {
+            Ability<EnemyMeleeStrike>(go, "Close Strike", 1.8f, 0f, reach + 0.6f, 3f, trigger, 0f, damage, knock, a =>
+            {
+                a.hitKey = hitKey; a.reach = reach; a.comboChance = comboChance; a.comboTrigger = comboTrigger; a.comboKey = comboKey;
+                a.impactVfx = vfx; a.vfxScale = vfxScale; a.eventTimeout = 1.2f;
+            });
+            var d = go.GetComponent<EnemyAbilityDirector>(); d.flinchEvery = flinchEvery; d.gapBetweenAbilities = 0.45f;
+            go.GetComponent<EnemyBrain>().hurtStun = 0.3f;
+        }
+
+        /// <summary>Circles the player (or backs off) between attacks instead of waiting in place.</summary>
+        static void Reposition(GameObject go, float keepDistance, bool backOff, float maxRange, float cooldown, float weight)
+        {
+            Ability<EnemyReposition>(go, backOff ? "Back Off" : "Circle", cooldown, 0f, maxRange, weight, "", 0f, 0f, 0f, a =>
+            { a.keepDistance = keepDistance; a.backOff = backOff; });
+        }
+
         static string Save(GameObject root)
         {
             var path = $"{Root}/{root.name}.prefab";
@@ -267,6 +304,7 @@ namespace CombatGods.EditorTools
         [MenuItem("Combat Gods/Enemies/Build Monster Pack")]
         public static void Build()
         {
+            prepared.Clear();
             var made = new List<(string label, string path)>();
             made.Add(("Lich", BuildLich()));
             made.Add(("Rock Golem", BuildGolem()));
@@ -290,11 +328,13 @@ namespace CombatGods.EditorTools
             c.Hold("Soul Siphon", "Siphon", Prepare("Lich", anims, "Victory", true));
             c.Finish(Prepare("Lich", anims, "GetHit", false), Prepare("Lich", anims, "Die", false));
 
-            var root = Body("LichEnemy", "Assets/Mini Legion Lich PBR HP Polyart/Prefabs/FreeLichPBR.prefab", c.c, 2.0f, 0.45f, 90, 2.6f, 11f, 1.7f, false, out _);
-            Ability<LichNecroticBolt>(root, "Necrotic Bolt", 3.4f, 3f, 20f, 1.5f, "Attack", 0.6f, 9f, 1.8f);
-            Ability<LichGraveyardZone>(root, "Graveyard Zone", 9f, 4f, 20f, 1f, "Attack2", 1.5f, 15f, 3f);
-            Ability<LichSoulSiphon>(root, "Soul Siphon", 14f, 0f, 40f, 2f, "Siphon", 0f, 0f, 0f);
+            var root = Body("LichEnemy", "Assets/Mini Legion Lich PBR HP Polyart/Prefabs/FreeLichPBR.prefab", c.c, 2.0f, 0.45f, 80, 2.6f, 11f, 1.7f, false, out _);
+            Ability<LichNecroticBolt>(root, "Necrotic Bolt", 3.8f, 3f, 20f, 1.5f, "Attack", 0.6f, 8f, 1.8f);
+            Ability<LichGraveyardZone>(root, "Graveyard Zone", 10f, 4f, 20f, 1f, "Attack2", 1.5f, 14f, 3f);
+            Ability<LichSoulSiphon>(root, "Soul Siphon", 14f, 0f, 40f, 2f, "Siphon", 0f, 0f, 0f, a => a.healPerSecond = 6f);
             Ability<LichKite>(root, "Kite", 4.5f, 0f, 6.5f, 6f, "", 0f, 0f, 0f);
+            Strike(root, 6f, 2.8f, 3f, "Attack", "launch", 0f, "", "", "NecroticImpact", 0.6f, 1.5f);   // staff jab that shoves you off
+            Reposition(root, 8f, true, 7f, 3f, 2f);
             var b = root.GetComponent<EnemyBrain>(); b.attackRange = 11f;
             return Save(root);
         }
@@ -308,10 +348,13 @@ namespace CombatGods.EditorTools
             c.Shot("Seismic Slam", "Attack2", Prepare("Golem", anims, "Attack02", false, (0.55f, "impact")));
             c.Finish(Prepare("Golem", anims, "GetHit", false), Prepare("Golem", anims, "Die", false));
 
-            var root = Body("RockGolemEnemy", "Assets/Mini Legion Rock Golem PBR HP Polyart/Prefabs/PBR_Golem.prefab", c.c, 3.0f, 0.9f, 220, 1.7f, 4.5f, 2.2f, false, out _);
-            Ability<GolemSeismicSlam>(root, "Seismic Slam", 6f, 0f, 6f, 2f, "Attack2", 1.1f, 20f, 3f);
-            Ability<GolemBoulderToss>(root, "Boulder Toss", 7f, 5f, 18f, 2f, "Attack", 0.8f, 18f, 2.5f);
-            Add<GolemCrumblingArmor>(root);
+            var root = Body("RockGolemEnemy", "Assets/Mini Legion Rock Golem PBR HP Polyart/Prefabs/PBR_Golem.prefab", c.c, 3.0f, 0.9f, 210, 1.7f, 4.5f, 2.2f, false, out _);
+            Ability<GolemSeismicSlam>(root, "Seismic Slam", 6.5f, 0f, 6f, 2f, "Attack2", 1.1f, 16f, 3f, a => a.ringDamage = 11f);
+            Ability<GolemBoulderToss>(root, "Boulder Toss", 7.5f, 5f, 18f, 2f, "Attack", 0.8f, 15f, 2.5f);
+            Add<GolemCrumblingArmor>(root, a => a.speedBonus = 1.10f);
+            Strike(root, 10f, 4f, 3f, "Attack", "launch", 0.3f, "Attack2", "impact", "BoulderImpact", 0.8f, 3.5f);   // backhand, sometimes a stomp
+            Reposition(root, 3.5f, false, 6f, 4f, 1f);
+            root.GetComponent<Health>().armor = 1.2f;
             return Save(root);
         }
 
@@ -324,18 +367,21 @@ namespace CombatGods.EditorTools
             c.Shot("Jump", "Jump", Prepare("Nightmare", a, "Jump", false));
             c.Shot("Claw", "Claw", Prepare("Nightmare", a, "Claw Attack", false, (0.4f, "claw")));
             c.Shot("Scream", "Scream", Prepare("Nightmare", a, "scream", false, (0.4f, "roar")));
-            c.Shot("Attack", "Attack", Prepare("Nightmare", a, "Basic Attack", false));
+            c.Shot("Attack", "Attack", Prepare("Nightmare", a, "Basic Attack", false, (0.4f, "hit")));
             c.Shot("Attack2", "Attack2", Prepare("Nightmare", a, "Basic Attack", false));
             c.Hold("Rush", "Rush", Prepare("Nightmare", a, "run", true));
             c.Hold("Guard", "Guard", Prepare("Nightmare", a, "defend", true));
             c.Strafe(Prepare("Nightmare", a, "walkLeft", true), Prepare("Nightmare", a, "walkRight", true), Prepare("Nightmare", a, "idle01", true));
             c.Finish(Prepare("Nightmare", a, "getHit", false), Prepare("Nightmare", a, "die", false));
 
-            var root = Body("NightmareDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonNightmare/Red.prefab", c.c, 2.4f, 0.9f, 200, 3.4f, 4f, 1.8f, false, out _);
-            Ability<NightmareBullRush>(root, "Bull Rush & Gore", 9f, 7f, 20f, 2f, "Horn", 1.0f, 18f, 3f);
-            Ability<NightmarePounce>(root, "Pounce Slam", 8f, 4f, 14f, 2f, "Jump", 0.9f, 20f, 3f);
-            Ability<NightmareRoar>(root, "Terrifying Roar", 14f, 0f, 14f, 1f, "Scream", 0f, 4f, 0f);
+            var root = Body("NightmareDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonNightmare/Red.prefab", c.c, 2.4f, 0.9f, 195, 3.4f, 4f, 1.8f, false, out _);
+            Ability<NightmareBullRush>(root, "Bull Rush & Gore", 10f, 7f, 20f, 2f, "Horn", 1.0f, 18f, 3f, a => { a.goreScale = 1f; a.contactDamageScale = 8f / 18f; });   // rush 8, gore 18
+            Ability<NightmarePounce>(root, "Pounce Slam", 8.5f, 4f, 14f, 2f, "Jump", 0.9f, 15f, 3f, a => a.clawScale = 11f / 15f);   // pounce 15, claw 11
+            Ability<NightmareRoar>(root, "Terrifying Roar", 15f, 0f, 14f, 1f, "Scream", 0f, 3f, 0f, a => { a.slowAmount = 0.6f; a.slowSeconds = 2.5f; });   // 40% slow
             Ability<NightmareIronScales>(root, "Iron Scales", 16f, 3f, 16f, 1f, "Guard", 0f, 0f, 0f);
+            Strike(root, 9f, 4f, 2f, "Attack", "hit", 0.4f, "Attack2", "hit", "ClawImpact", 1f, 3f);
+            Reposition(root, 4f, false, 7f, 3.5f, 1.5f);
+            root.GetComponent<Health>().armor = 1.1f;
             return Save(root);
         }
 
@@ -347,14 +393,16 @@ namespace CombatGods.EditorTools
             c.Flight(Prepare("SoulEater", a, "Take Off", false), Prepare("SoulEater", a, "Fly Float", true), Prepare("SoulEater", a, "Fly Glide", true), Prepare("SoulEater", a, "Land", false));
             c.Shot("Air Fire", "AirFire", Prepare("SoulEater", a, "Fly Fireball Shoot", false, (0.4f, "fire")));
             c.Shot("Tail", "Tail", Prepare("SoulEater", a, "Tail Attack", false, (0.45f, "sweep")));
-            c.Shot("Attack", "Attack", Prepare("SoulEater", a, "Basic Attack", false));
+            c.Shot("Attack", "Attack", Prepare("SoulEater", a, "Basic Attack", false, (0.4f, "hit")));
             c.Shot("Attack2", "Attack2", Prepare("SoulEater", a, "Fireball Shoot", false));
             c.Finish(Prepare("SoulEater", a, "Get Hit", false), Prepare("SoulEater", a, "Die", false));
 
-            var root = Body("SoulEaterDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonSoulEater/Purple.prefab", c.c, 2.6f, 0.9f, 170, 3.2f, 9f, 2f, true, out _);
-            Ability<SoulEaterBarrage>(root, "Soul Barrage", 8f, 5f, 22f, 2f, "AirFire", 0f, 12f, 2f);
-            Ability<SoulEaterWhipLash>(root, "Whip-Lash Punish", 5f, 0f, 6f, 8f, "Tail", 0f, 18f, 3.5f);
-            Ability<SoulEaterSwoop>(root, "Swoop & Dive", 12f, 6f, 24f, 1.5f, "", 0f, 16f, 2.5f);
+            var root = Body("SoulEaterDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonSoulEater/Purple.prefab", c.c, 2.6f, 0.9f, 160, 3.2f, 9f, 2f, true, out _);
+            Ability<SoulEaterBarrage>(root, "Soul Barrage", 9f, 5f, 22f, 2f, "AirFire", 0f, 8f, 2f, a => a.zoneTickDamage = 2f);
+            Ability<SoulEaterWhipLash>(root, "Whip-Lash Punish", 6f, 0f, 6f, 8f, "Tail", 0f, 14f, 3.5f);
+            Ability<SoulEaterSwoop>(root, "Swoop & Dive", 13f, 6f, 24f, 1.5f, "", 0f, 14f, 2.5f, a => { a.fireballDamage = 5f; a.zoneTickDamage = 2f; });
+            Strike(root, 9f, 4f, 2f, "Attack", "hit", 0.3f, "Attack", "hit", "ClawImpact", 1f, 3f);
+            Reposition(root, 5f, false, 8f, 3.5f, 1.5f);
             return Save(root);
         }
 
@@ -366,14 +414,16 @@ namespace CombatGods.EditorTools
             c.Flight(Prepare("Terror", a, "TakeOff", false, (0.5f, "gust")), Prepare("Terror", a, "FlyIdle", true), Prepare("Terror", a, "FlyGlide", true), Prepare("Terror", a, "Landing", false));
             c.Shot("Fly Attack", "AirAttack", Prepare("Terror", a, "FlyAttack", false, (0.3f, "strike")));
             c.Shot("Wing Claw", "Claw", Prepare("Terror", a, "AttackWingClaw", false, (0.45f, "claw")));
-            c.Shot("Attack", "Attack", Prepare("Terror", a, "Basic Attack", false));
+            c.Shot("Attack", "Attack", Prepare("Terror", a, "Basic Attack", false, (0.4f, "hit")));
             c.Shot("Attack2", "Attack2", Prepare("Terror", a, "Flame Attack", false));
             c.Finish(Prepare("Terror", a, "GetHit", false), Prepare("Terror", a, "die", false));
 
-            var root = Body("TerrorBringerDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonTerrorBringer/Green.prefab", c.c, 2.6f, 0.9f, 190, 3.8f, 6f, 2f, true, out _);
-            Ability<TerrorFireRun>(root, "Strafing Fire Run", 9f, 6f, 24f, 2f, "", 0f, 10f, 2f);
-            Ability<TerrorTalonDive>(root, "Aerial Talon Dive", 9f, 4f, 20f, 2f, "AirAttack", 0.9f, 16f, 3f);
-            Ability<TerrorGaleGust>(root, "Gale Gust", 12f, 0f, 9f, 1.5f, "", 0f, 6f, 6f);
+            var root = Body("TerrorBringerDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonTerrorBringer/Green.prefab", c.c, 2.6f, 0.9f, 175, 3.8f, 6f, 2f, true, out _);
+            Ability<TerrorFireRun>(root, "Strafing Fire Run", 10f, 6f, 24f, 2f, "", 0f, 8f, 2f, a => a.burnTickDamage = 2f);
+            Ability<TerrorTalonDive>(root, "Aerial Talon Dive", 9.5f, 4f, 20f, 2f, "AirAttack", 0.9f, 14f, 3f, a => a.clawScale = 10f / 14f);   // dive 14, claw 10
+            Ability<TerrorGaleGust>(root, "Gale Gust", 12f, 0f, 9f, 1.5f, "", 0f, 5f, 6f);
+            Strike(root, 9f, 4f, 2f, "Attack", "hit", 0.3f, "Attack", "hit", "ClawImpact", 1f, 3f);
+            Reposition(root, 4.5f, false, 8f, 3.5f, 1.5f);
             return Save(root);
         }
 
@@ -393,11 +443,14 @@ namespace CombatGods.EditorTools
             c.Hold("Sleep", "Sleep", Prepare("Usurper", a, "Sleep", true));
             c.Finish(Prepare("Usurper", a, "getHit", false), Prepare("Usurper", a, "Die", false));
 
-            var root = Body("UsurperDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonUsurper/Black.prefab", c.c, 4.0f, 1.5f, 420, 3.2f, 5f, 3f, true, out _);
-            Ability<UsurperCleaveBite>(root, "Cleave & Bite", 5f, 0f, 6f, 3f, "Hand", 0f, 16f, 3.5f);
-            Ability<UsurperGroundInferno>(root, "Sweeping Inferno", 11f, 2f, 12f, 2f, "Flame", 1.2f, 14f, 2f);
-            Ability<UsurperAirInferno>(root, "Inferno Carpet Bomb", 16f, 3f, 20f, 1.5f, "AirFlame", 1.6f, 16f, 2.5f);
-            Add<UsurperAmbush>(root);
+            var root = Body("UsurperDragonEnemy", "Assets/FourEvilDragonsPBR/Prefab/DragonUsurper/Black.prefab", c.c, 4.0f, 1.5f, 360, 3.2f, 5f, 3f, true, out _);
+            Ability<UsurperCleaveBite>(root, "Cleave & Bite", 5.5f, 0f, 6f, 3f, "Hand", 0f, 13f, 3.5f, a => a.biteDamage = 19f);
+            Ability<UsurperGroundInferno>(root, "Sweeping Inferno", 12f, 2f, 12f, 2f, "Flame", 1.2f, 12f, 2f, a => a.burnTickDamage = 2f);
+            Ability<UsurperAirInferno>(root, "Inferno Carpet Bomb", 16f, 3f, 20f, 1.5f, "AirFlame", 1.6f, 14f, 2.5f, a => a.unlockBelowHealth = 0.65f);
+            Add<UsurperAmbush>(root, a => a.attackSpeedBonus = 1.15f);
+            Strike(root, 11f, 5f, 2.5f, "Attack", "hit1", 0.4f, "Attack2", "hit2", "SlashCrimson", 1.2f, 4.5f);   // claw, often followed by a snap
+            Reposition(root, 5f, false, 8f, 4f, 1f);
+            root.GetComponent<Health>().armor = 1.3f;
             return Save(root);
         }
 

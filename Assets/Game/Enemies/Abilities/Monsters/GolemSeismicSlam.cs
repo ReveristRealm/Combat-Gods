@@ -15,6 +15,8 @@ namespace CombatGods
         public float ringSeconds = 0.7f;
         public float innerShock = 2.8f;
         public float ringWidth = 1.3f;
+        [Tooltip("Damage of the spike ring racing outward (the slam centre uses Damage).")]
+        public float ringDamage = 11f;
 
         public override IEnumerator Run()
         {
@@ -55,7 +57,7 @@ namespace CombatGods
                     var d = Flat(v.transform.position - centre).magnitude;
                     if (d < r - ringWidth) continue;
                     hit.Add(v);
-                    v.TakeDamage(damage * 0.75f, transform.position);
+                    v.TakeDamage(ringDamage, transform.position);
                     KnockbackImpulse.Apply(v, centre, knockback + 1.5f, 0.3f, 0.5f);
                     Fx.Shake(0.4f, centre);
                 }

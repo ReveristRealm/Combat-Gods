@@ -18,6 +18,8 @@ GameObject:
   - component: {fileID: 9177304015895679318}
   - component: {fileID: 2424997270277461293}
   - component: {fileID: 5856006162329238795}
+  - component: {fileID: 8464960541359847583}
+  - component: {fileID: 151746730782082842}
   m_Layer: 0
   m_Name: SoulEaterDragonEnemy
   m_TagString: Untagged
@@ -98,7 +100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
-  maxHealth: 170
+  maxHealth: 160
   current: 0
   armor: 1
 --- !u!114 &4860801016025169188
@@ -136,7 +138,7 @@ MonoBehaviour:
   heavyDamageMultiplier: 1.7
   heavyWindup: 0.8
   heavyDuration: 1.5
-  hurtStun: 0.4
+  hurtStun: 0.3
   despawnDelay: 4
   animator: {fileID: 7805138463673463242}
 --- !u!114 &2836890765814160841
@@ -151,10 +153,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af002f421dff54d38800690906c6ac02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyAbilityDirector
-  gapBetweenAbilities: 1.1
+  gapBetweenAbilities: 0.45
   firstDelay: 1.5
   cooldownScale: 1
   abilitiesReplaceBasicAttack: 1
+  flinchEvery: 3
+  counterDelay: 0.35
 --- !u!114 &8357176925434154901
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -185,7 +189,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.SoulEaterBarrage
   abilityName: Soul Barrage
-  cooldown: 8
+  cooldown: 9
   minRange: 5
   maxRange: 22
   weight: 2
@@ -193,7 +197,7 @@ MonoBehaviour:
   trigger: AirFire
   eventTimeout: 2.5
   telegraphSeconds: 0
-  damage: 12
+  damage: 8
   knockback: 2
   altitude: 4.5
   shots: 3
@@ -202,6 +206,7 @@ MonoBehaviour:
   zoneRadius: 2.1
   zoneSeconds: 5
   spread: 1.8
+  zoneTickDamage: 2
 --- !u!114 &2424997270277461293
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -215,7 +220,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.SoulEaterWhipLash
   abilityName: Whip-Lash Punish
-  cooldown: 5
+  cooldown: 6
   minRange: 0
   maxRange: 6
   weight: 8
@@ -223,7 +228,7 @@ MonoBehaviour:
   trigger: Tail
   eventTimeout: 2.5
   telegraphSeconds: 0
-  damage: 18
+  damage: 14
   knockback: 3.5
   altitude: 4.5
   sweepRadius: 5.2
@@ -241,7 +246,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.SoulEaterSwoop
   abilityName: Swoop & Dive
-  cooldown: 12
+  cooldown: 13
   minRange: 6
   maxRange: 24
   weight: 1.5
@@ -249,13 +254,76 @@ MonoBehaviour:
   trigger: 
   eventTimeout: 2.5
   telegraphSeconds: 0
-  damage: 16
+  damage: 14
   knockback: 2.5
   altitude: 4.5
   glideSpeed: 13
   overshoot: 7
   dropEvery: 0.5
   slamRadius: 3.6
+  fireballDamage: 5
+  zoneTickDamage: 2
+--- !u!114 &8464960541359847583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5985829647914622085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e542f61a1bf149eb98050a0bc263501, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyMeleeStrike
+  abilityName: Close Strike
+  cooldown: 1.8
+  minRange: 0
+  maxRange: 4.6
+  weight: 3
+  needsSight: 1
+  trigger: Attack
+  eventTimeout: 1.2
+  telegraphSeconds: 0
+  damage: 9
+  knockback: 2
+  hitKey: hit
+  reach: 4
+  arc: 130
+  impactVfx: ClawImpact
+  vfxScale: 1
+  comboChance: 0.3
+  comboTrigger: Attack
+  comboKey: hit
+  comboDamageScale: 1.2
+  recovery: 0.35
+--- !u!114 &151746730782082842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5985829647914622085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 418aa9a9c22174ecdbed46189ef7a9e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyReposition
+  abilityName: Circle
+  cooldown: 3.5
+  minRange: 0
+  maxRange: 8
+  weight: 1.5
+  needsSight: 1
+  trigger: 
+  eventTimeout: 2.5
+  telegraphSeconds: 0
+  damage: 0
+  knockback: 0
+  duration: 1.1
+  speedMultiplier: 1.35
+  circleAngle: 65
+  keepDistance: 5
+  backOff: 0
 --- !u!1001 &7805138463663908154
 PrefabInstance:
   m_ObjectHideFlags: 0

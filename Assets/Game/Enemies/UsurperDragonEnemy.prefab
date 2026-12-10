@@ -19,6 +19,8 @@ GameObject:
   - component: {fileID: 6972457629846079510}
   - component: {fileID: 5144199485922894282}
   - component: {fileID: 2107272342357938702}
+  - component: {fileID: 8866036086328238057}
+  - component: {fileID: 4734959124440764385}
   m_Layer: 0
   m_Name: UsurperDragonEnemy
   m_TagString: Untagged
@@ -99,9 +101,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
-  maxHealth: 420
+  maxHealth: 360
   current: 0
-  armor: 1
+  armor: 1.3
 --- !u!114 &3739930161398161745
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -137,7 +139,7 @@ MonoBehaviour:
   heavyDamageMultiplier: 1.7
   heavyWindup: 0.8
   heavyDuration: 1.5
-  hurtStun: 0.4
+  hurtStun: 0.3
   despawnDelay: 4
   animator: {fileID: 5805523183288994505}
 --- !u!114 &8040273451945903883
@@ -152,10 +154,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af002f421dff54d38800690906c6ac02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyAbilityDirector
-  gapBetweenAbilities: 1.1
+  gapBetweenAbilities: 0.45
   firstDelay: 1.5
   cooldownScale: 1
   abilitiesReplaceBasicAttack: 1
+  flinchEvery: 4.5
+  counterDelay: 0.35
 --- !u!114 &7869339934056420583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -186,7 +190,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.UsurperCleaveBite
   abilityName: Cleave & Bite
-  cooldown: 5
+  cooldown: 5.5
   minRange: 0
   maxRange: 6
   weight: 3
@@ -194,7 +198,7 @@ MonoBehaviour:
   trigger: Hand
   eventTimeout: 2.5
   telegraphSeconds: 0
-  damage: 16
+  damage: 13
   knockback: 3.5
   altitude: 4.5
   cleaveRadius: 4.2
@@ -203,6 +207,7 @@ MonoBehaviour:
   biteArc: 80
   lunge: 2.6
   staggerSeconds: 0.5
+  biteDamage: 19
 --- !u!114 &6972457629846079510
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -216,7 +221,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.UsurperGroundInferno
   abilityName: Sweeping Inferno
-  cooldown: 11
+  cooldown: 12
   minRange: 2
   maxRange: 12
   weight: 2
@@ -224,13 +229,14 @@ MonoBehaviour:
   trigger: Flame
   eventTimeout: 2.5
   telegraphSeconds: 1.2
-  damage: 14
+  damage: 12
   knockback: 2
   altitude: 4.5
   length: 9.5
   arc: 120
   sweepSeconds: 2.2
   sliceWidth: 24
+  burnTickDamage: 2
 --- !u!114 &5144199485922894282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -252,14 +258,14 @@ MonoBehaviour:
   trigger: AirFlame
   eventTimeout: 2.5
   telegraphSeconds: 1.6
-  damage: 16
+  damage: 14
   knockback: 2.5
   altitude: 4.5
   zoneRadius: 6.5
   bombSeconds: 2.4
   columnRadius: 1.7
   columns: 14
-  unlockBelowHealth: 0.7
+  unlockBelowHealth: 0.65
 --- !u!114 &2107272342357938702
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -273,9 +279,70 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.UsurperAmbush
   wakeRadius: 9
-  attackSpeedBonus: 1.25
+  attackSpeedBonus: 1.15
   roarRadius: 11
   roarKnock: 4
+--- !u!114 &8866036086328238057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1650685803043967948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e542f61a1bf149eb98050a0bc263501, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyMeleeStrike
+  abilityName: Close Strike
+  cooldown: 1.8
+  minRange: 0
+  maxRange: 5.6
+  weight: 3
+  needsSight: 1
+  trigger: Attack
+  eventTimeout: 1.2
+  telegraphSeconds: 0
+  damage: 11
+  knockback: 2.5
+  hitKey: hit1
+  reach: 5
+  arc: 130
+  impactVfx: SlashCrimson
+  vfxScale: 1.2
+  comboChance: 0.4
+  comboTrigger: Attack2
+  comboKey: hit2
+  comboDamageScale: 1.2
+  recovery: 0.35
+--- !u!114 &4734959124440764385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1650685803043967948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 418aa9a9c22174ecdbed46189ef7a9e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyReposition
+  abilityName: Circle
+  cooldown: 4
+  minRange: 0
+  maxRange: 8
+  weight: 1
+  needsSight: 1
+  trigger: 
+  eventTimeout: 2.5
+  telegraphSeconds: 0
+  damage: 0
+  knockback: 0
+  duration: 1.1
+  speedMultiplier: 1.35
+  circleAngle: 65
+  keepDistance: 5
+  backOff: 0
 --- !u!1001 &5805523183296468397
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -11,6 +11,8 @@ namespace CombatGods
     public class TerrorFireRun : DragonAbility
     {
         public float runSpeed = 17f, overshoot = 9f, trailSpacing = 2.4f, zoneSeconds = 4f;
+        [Tooltip("Damage per tick of the burning trail.")]
+        public float burnTickDamage = 2f;
         Transform jaw;
 
         protected override void Awake() { base.Awake(); jaw = FindBone("jaw2", "jaw1", "head"); }
@@ -37,7 +39,7 @@ namespace CombatGods
                 if (Flat(p - last).magnitude >= trailSpacing)
                 {
                     last = p;
-                    BurnZone.Spawn(Fx.OnGround(p + transform.forward * 3f), 1.5f, zoneSeconds, damage * 0.3f, 1.25f, "BurningGround", new Color(1f, 0.55f, 0.1f));
+                    BurnZone.Spawn(Fx.OnGround(p + transform.forward * 3f), 1.5f, zoneSeconds, burnTickDamage, 1.25f, "BurningGround", new Color(1f, 0.55f, 0.1f));
                 }
                 foreach (var v in AbilityTargets.Within(p + transform.forward * 3.5f, 2.3f))
                     if (burned.Add(v))

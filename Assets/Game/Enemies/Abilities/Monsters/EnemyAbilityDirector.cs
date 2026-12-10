@@ -16,6 +16,12 @@ namespace CombatGods
         [Tooltip("The brain stops at its attack range and leaves the fighting to abilities.")]
         public bool abilitiesReplaceBasicAttack;
 
+        [Header("Poise")]
+        [Tooltip("After flinching, ignore further flinches for this long, so a sword combo can't keep the enemy frozen. 0 = flinch on every hit.")]
+        public float flinchEvery = 2.5f;
+        [Tooltip("When hit while between moves, act again this soon instead of waiting out the full gap.")]
+        public float counterDelay = 0.35f;
+
         public EnemyAbilityBase Current { get; private set; }
         public event System.Action<EnemyAbilityBase> AbilityStarted;
 
@@ -23,6 +29,7 @@ namespace CombatGods
         Health health;
         EnemyAbilityBase[] abilities;
         float nextAllowed;
+        bool flinchHandled;
         readonly List<EnemyAbilityBase> pool = new List<EnemyAbilityBase>();
 
         void Awake()
@@ -34,14 +41,29 @@ namespace CombatGods
         void OnEnable()
         {
             health.Died += Stop;
+            health.Damaged += OnHurt;
             nextAllowed = Time.time + firstDelay;
             if (abilitiesReplaceBasicAttack) brain.externalAttack = true;
         }
 
-        void OnDisable() { health.Died -= Stop; Stop(); }
+        void OnDisable() { health.Died -= Stop; health.Damaged -= OnHurt; Stop(); }
+
+        void OnHurt(float amount, Vector3 from)
+        {
+            // Being hit between moves makes the enemy answer quickly rather than stand there and take it.
+            if (Current == null && !health.IsDead) nextAllowed = Mathf.Min(nextAllowed, Time.time + counterDelay);
+        }
 
         void Update()
         {
+            // Poise: one flinch, then super armour for a while.
+            if (brain.State == EnemyState.Hurt)
+            {
+                if (!flinchHandled && flinchEvery > 0f) brain.AddSuperArmor(flinchEvery);
+                flinchHandled = true;
+            }
+            else flinchHandled = false;
+
             if (Current != null || health.IsDead || Time.time < nextAllowed) return;
             if (brain.State != EnemyState.Chase || !brain.Target) return;
 

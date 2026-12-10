@@ -12,6 +12,8 @@ namespace CombatGods
     {
         public int shots = 3;
         public float shotGap = 0.24f, fireballSpeed = 16f, zoneRadius = 2.1f, zoneSeconds = 5f, spread = 1.8f;
+        [Tooltip("Damage per tick of the cursed-fire patch each fireball leaves.")]
+        public float zoneTickDamage = 2f;
 
         public override IEnumerator Run()
         {
@@ -28,7 +30,7 @@ namespace CombatGods
                 var p = EnemyProjectile.Launch("SoulFireball", "SoulFireImpact", from, brain.Target, EnemyProjectile.Mode.Arc,
                     fireballSpeed, damage, 0.8f, knockback, aim);
                 p.arcHeight = 0.8f; p.impactRadius = 1.7f; p.owner = transform;
-                p.onImpact = at => BurnZone.Spawn(Fx.OnGround(at), zoneRadius, zoneSeconds, damage * 0.3f, 1.25f, "CursedFlame", new Color(0.55f, 0.25f, 1f));
+                p.onImpact = at => BurnZone.Spawn(Fx.OnGround(at), zoneRadius, zoneSeconds, zoneTickDamage, 1.25f, "CursedFlame", new Color(0.55f, 0.25f, 1f));
                 Fx.Spawn("SoulFireImpact", from, Quaternion.identity, 2f, null, 0.5f);
                 Fx.Shake(0.15f, from);
                 yield return new WaitForSeconds(shotGap);

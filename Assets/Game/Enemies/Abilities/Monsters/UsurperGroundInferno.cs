@@ -9,6 +9,8 @@ namespace CombatGods
     public class UsurperGroundInferno : DragonAbility
     {
         public float length = 9.5f, arc = 120f, sweepSeconds = 2.2f, sliceWidth = 24f;
+        [Tooltip("Damage per tick of the burning patches the sweep leaves.")]
+        public float burnTickDamage = 2f;
 
         public override IEnumerator Run()
         {
@@ -43,7 +45,7 @@ namespace CombatGods
                 if (t >= nextMark)
                 {
                     nextMark = t + 0.45f;
-                    BurnZone.Spawn(Fx.OnGround(transform.position + dir * length * 0.7f), 1.5f, 3.5f, damage * 0.25f, 1.25f, "BurningGround", new Color(1f, 0.5f, 0.1f));
+                    BurnZone.Spawn(Fx.OnGround(transform.position + dir * length * 0.7f), 1.5f, 3.5f, burnTickDamage, 1.25f, "BurningGround", new Color(1f, 0.5f, 0.1f));
                 }
                 yield return null;
             }

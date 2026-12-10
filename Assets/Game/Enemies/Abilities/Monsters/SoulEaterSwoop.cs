@@ -9,6 +9,9 @@ namespace CombatGods
     public class SoulEaterSwoop : DragonAbility
     {
         public float glideSpeed = 13f, overshoot = 7f, dropEvery = 0.5f, slamRadius = 3.6f;
+        [Tooltip("Damage of each fireball dropped during the glide (the landing slam uses Damage).")]
+        public float fireballDamage = 5f;
+        public float zoneTickDamage = 2f;
 
         public override IEnumerator Run()
         {
@@ -26,9 +29,9 @@ namespace CombatGods
                 nextDrop = clock + dropEvery;
                 var spot = Fx.OnGround(p + dir * 2.5f + Random.insideUnitSphere * 0.8f);
                 var from = p + Vector3.up * (flight.Lift - 0.5f);
-                var f = EnemyProjectile.Launch("SoulFireball", "SoulFireImpact", from, null, EnemyProjectile.Mode.Arc, 10f, damage * 0.6f, 0.8f, knockback * 0.6f, spot);
+                var f = EnemyProjectile.Launch("SoulFireball", "SoulFireImpact", from, null, EnemyProjectile.Mode.Arc, 10f, fireballDamage, 0.8f, knockback * 0.6f, spot);
                 f.arcHeight = 0.3f; f.impactRadius = 1.6f; f.owner = transform;
-                f.onImpact = at => BurnZone.Spawn(Fx.OnGround(at), 1.8f, 3.5f, damage * 0.2f, 1.25f, "CursedFlame", new Color(0.55f, 0.25f, 1f));
+                f.onImpact = at => BurnZone.Spawn(Fx.OnGround(at), 1.8f, 3.5f, zoneTickDamage, 1.25f, "CursedFlame", new Color(0.55f, 0.25f, 1f));
             });
             animator.SetBool("Glide", false);
             Reattach();
