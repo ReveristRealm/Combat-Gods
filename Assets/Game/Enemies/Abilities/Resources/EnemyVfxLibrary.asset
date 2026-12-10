@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 765aec32630e749ea87cef714f7e17e6, type: 3}
+  m_Name: EnemyVfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyVfxLibrary
+  entries:
+  - name: NecroticCharge
+    prefab: {fileID: 6658199164089781830, guid: a10e5f991248047e38c96acbf78c1155, type: 3}
+  - name: NecroticBolt
+    prefab: {fileID: 1476191692901978435, guid: c77a0f0df1e0d4cc8ac6b37f8f28b230, type: 3}
+  - name: NecroticImpact
+    prefab: {fileID: 3138850056995637536, guid: fa083f5a654e34627a4715abad0c4e6b, type: 3}
+  - name: GraveyardRunes
+    prefab: {fileID: 186123664773372277, guid: cda283c1f254746ffa80d9c495e389e8, type: 3}
+  - name: GraveyardEruption
+    prefab: {fileID: 4224653802748908507, guid: ebe4281b851514672a9815d5e219e121, type: 3}
+  - name: SoulTether
+    prefab: {fileID: 256472566643884894, guid: 4fdee2117edc24998acb367c5e499de6, type: 3}
+  - name: BoulderDust
+    prefab: {fileID: 7683819021226426053, guid: cdba827b292864b94b11428bf7d66760, type: 3}
+  - name: BoulderImpact
+    prefab: {fileID: 8211102797043117056, guid: 8adb9ebc450a24ce68a3f445f5184b6f, type: 3}
+  - name: CrackedEarth
+    prefab: {fileID: 4645540463807508076, guid: 6b6ba4c1d95f343c6a7fd54ee597d9cd, type: 3}
+  - name: RockSpike
+    prefab: {fileID: 581849498929248799, guid: 7e6f1aba40e9d47c3a80d33af9b12221, type: 3}
+  - name: CrumbleDebris
+    prefab: {fileID: 1547638061048123195, guid: 595ef4991af1a458097e2e5364873380, type: 3}
+  - name: ShockwaveDust
+    prefab: {fileID: 4710864584985982633, guid: c9eb8ff5ab185453d9b1acf8f6faa2b6, type: 3}
+  - name: MagmaFissure
+    prefab: {fileID: 6886125599760410384, guid: 8e34ef8fa91fe45788baacb63e573d53, type: 3}
+  - name: DirtTrail
+    prefab: {fileID: 8107680461006675986, guid: 16d780983151247e7ae395e8b2a0e4cb, type: 3}
+  - name: FieryCrater
+    prefab: {fileID: 1400658204727345960, guid: d42d6f1b60bde4a27badca7035eab048, type: 3}
+  - name: ShockwaveEmber
+    prefab: {fileID: 2194850128399768778, guid: ef881ed576fcf456e99b3fdc674fdd57, type: 3}
+  - name: RoarWave
+    prefab: {fileID: 1765840243167704860, guid: 3e36e8112e7db4f6f82daac711d343f6, type: 3}
+  - name: EmberBurst
+    prefab: {fileID: 7681117493872823494, guid: 5c2d23352b6324fda9c1d80a90bc4e59, type: 3}
+  - name: IronSheen
+    prefab: {fileID: 5371324140441871992, guid: 514b63ff77ee84cc8bb7c608627b95ad, type: 3}
+  - name: ShieldSpark
+    prefab: {fileID: 4479273278892183398, guid: d452e5299d24640abaf7275e1fdee72a, type: 3}
+  - name: ClawImpact
+    prefab: {fileID: 1511820392958469986, guid: 1d0245fb9251a496b8727f4dc87f669c, type: 3}
+  - name: SoulFireball
+    prefab: {fileID: 6067061674913297979, guid: a79df7f70f9e2434ba943e6bf5b199b8, type: 3}
+  - name: SoulFireImpact
+    prefab: {fileID: 4738532795160559284, guid: cc95a0fb49ec649aca16af1be93bef78, type: 3}
+  - name: CursedFlame
+    prefab: {fileID: 849369993552056816, guid: d1a277d6f76914abea9c6444203b162b, type: 3}
+  - name: TailSlashArc
+    prefab: {fileID: 2358415924670715069, guid: c4967deaa9db94a6da1eb44252b7fadb, type: 3}
+  - name: BurningGround
+    prefab: {fileID: 7515585757845621626, guid: 9823a8ca78bbf45b6a0f8c9118c3c71a, type: 3}
+  - name: WingTrail
+    prefab: {fileID: 596852752153924236, guid: c52c4ad9a228746e08e63726316d184b, type: 3}
+  - name: FlameStream
+    prefab: {fileID: 4735391004213924535, guid: b373433e00da0461899f03daa3eadbe9, type: 3}
+  - name: FlameCone
+    prefab: {fileID: 2751623765609996396, guid: 225271c5023ce49c29f2bbacfc73f4b0, type: 3}
+  - name: GaleCone
+    prefab: {fileID: 5279180713597902137, guid: 99e82e0bcba624644b076dca911a3f98, type: 3}
+  - name: FireColumn
+    prefab: {fileID: 3504031718406881370, guid: 99fca512c35724197b7ec0d3840c9c43, type: 3}
+  - name: SlashCrimson
+    prefab: {fileID: 3229061430222314281, guid: 355db6462826d43d6ac85e435f4f19cb, type: 3}
+  - name: SlashGold
+    prefab: {fileID: 5757714680828555356, guid: be1c84e4f924e43fdb8a59be4e974a85, type: 3}
+  - name: ShockwaveGold
+    prefab: {fileID: 5554630914783806668, guid: cc5953149728545698a1ae2088445615, type: 3}
+  - name: ShockwaveViolet
+    prefab: {fileID: 145428348477594489, guid: d106f5508eef04963b0bf8590bab7e56, type: 3}
+  - name: GolemBoulder
+    prefab: {fileID: 717754173416301032, guid: c0d9f442c18fb4e1ea34511f66e53ba3, type: 3}

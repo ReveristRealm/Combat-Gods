@@ -300,7 +300,7 @@ namespace CombatGods.EditorTools
             return m;
         }
 
-        static void MakeUrpRenderers(GameObject model, string prefix)
+        internal static void MakeUrpRenderers(GameObject model, string prefix)
         {
             var cache = new System.Collections.Generic.Dictionary<Material, Material>();
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
