@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: 8345474215330170438}
   - component: {fileID: 3759676181085978581}
   - component: {fileID: 6318184657626825277}
+  - component: {fileID: 7583081953006415893}
+  - component: {fileID: 7484011385993513711}
   m_Layer: 0
   m_Name: RockGolemEnemy
   m_TagString: Untagged
@@ -97,9 +99,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
-  maxHealth: 220
+  maxHealth: 210
   current: 0
-  armor: 1
+  armor: 1.2
 --- !u!114 &2681619490598170908
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,7 +137,7 @@ MonoBehaviour:
   heavyDamageMultiplier: 1.7
   heavyWindup: 0.8
   heavyDuration: 1.5
-  hurtStun: 0.4
+  hurtStun: 0.3
   despawnDelay: 4
   animator: {fileID: 7631950913401702945}
 --- !u!114 &6298485383375643040
@@ -150,10 +152,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af002f421dff54d38800690906c6ac02, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyAbilityDirector
-  gapBetweenAbilities: 1.1
+  gapBetweenAbilities: 0.45
   firstDelay: 1.5
   cooldownScale: 1
   abilitiesReplaceBasicAttack: 1
+  flinchEvery: 3.5
+  counterDelay: 0.35
 --- !u!114 &8345474215330170438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -167,7 +171,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.GolemSeismicSlam
   abilityName: Seismic Slam
-  cooldown: 6
+  cooldown: 6.5
   minRange: 0
   maxRange: 6
   weight: 2
@@ -175,12 +179,13 @@ MonoBehaviour:
   trigger: Attack2
   eventTimeout: 2.5
   telegraphSeconds: 1.1
-  damage: 20
+  damage: 16
   knockback: 3
   radius: 7
   ringSeconds: 0.7
   innerShock: 2.8
   ringWidth: 1.3
+  ringDamage: 11
 --- !u!114 &3759676181085978581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -194,7 +199,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.GolemBoulderToss
   abilityName: Boulder Toss
-  cooldown: 7
+  cooldown: 7.5
   minRange: 5
   maxRange: 18
   weight: 2
@@ -202,7 +207,7 @@ MonoBehaviour:
   trigger: Attack
   eventTimeout: 2.5
   telegraphSeconds: 0.8
-  damage: 18
+  damage: 15
   knockback: 2.5
   throwSpeed: 13
   arcHeight: 4
@@ -221,7 +226,68 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.GolemCrumblingArmor
   step: 0.25
-  speedBonus: 1.15
+  speedBonus: 1.1
+--- !u!114 &7583081953006415893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3280371713904430152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e542f61a1bf149eb98050a0bc263501, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyMeleeStrike
+  abilityName: Close Strike
+  cooldown: 1.8
+  minRange: 0
+  maxRange: 4.6
+  weight: 3
+  needsSight: 1
+  trigger: Attack
+  eventTimeout: 1.2
+  telegraphSeconds: 0
+  damage: 10
+  knockback: 3
+  hitKey: launch
+  reach: 4
+  arc: 130
+  impactVfx: BoulderImpact
+  vfxScale: 0.8
+  comboChance: 0.3
+  comboTrigger: Attack2
+  comboKey: impact
+  comboDamageScale: 1.2
+  recovery: 0.35
+--- !u!114 &7484011385993513711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3280371713904430152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 418aa9a9c22174ecdbed46189ef7a9e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyReposition
+  abilityName: Circle
+  cooldown: 4
+  minRange: 0
+  maxRange: 6
+  weight: 1
+  needsSight: 1
+  trigger: 
+  eventTimeout: 2.5
+  telegraphSeconds: 0
+  damage: 0
+  knockback: 0
+  duration: 1.1
+  speedMultiplier: 1.35
+  circleAngle: 65
+  keepDistance: 3.5
+  backOff: 0
 --- !u!1001 &7546055251424252637
 PrefabInstance:
   m_ObjectHideFlags: 0

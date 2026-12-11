@@ -96,7 +96,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
-  maxHealth: 80
+  maxHealth: 75
   current: 0
   armor: 1
 --- !u!114 &832955372312361144
@@ -125,13 +125,13 @@ MonoBehaviour:
   wanderSpeedFactor: 0.45
   wanderPause: {x: 1, y: 3.5}
   attackRange: 1.7
-  attackDamage: 16
+  attackDamage: 12
   attackWindup: 0.4
   attackDuration: 0.85
   attackCooldown: 1.8
   attackArc: 100
   heavyChance: 0.3
-  heavyDamageMultiplier: 1.7
+  heavyDamageMultiplier: 1.5833334
   heavyWindup: 0.55
   heavyDuration: 1.1500001
   hurtStun: 0.4

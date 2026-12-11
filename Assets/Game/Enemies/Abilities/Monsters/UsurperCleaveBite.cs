@@ -11,6 +11,8 @@ namespace CombatGods
     public class UsurperCleaveBite : DragonAbility
     {
         public float cleaveRadius = 4.2f, cleaveArc = 150f, biteRadius = 4f, biteArc = 80f, lunge = 2.6f, staggerSeconds = 0.5f;
+        [Tooltip("Damage of the lunging bite that follows the cleave (the cleave uses Damage).")]
+        public float biteDamage = 19f;
 
         public override IEnumerator Run()
         {
@@ -36,7 +38,7 @@ namespace CombatGods
             var bite = transform.position + Forward * 2.2f;
             Fx.Spawn("ClawImpact", bite + Vector3.up * 1.2f, Quaternion.identity, 2f, null, 1.6f);
             Fx.Shake(0.6f, bite);
-            Fx.Blast(bite, biteRadius, damage * 1.45f, knockback + 1f, transform.position, biteArc, Forward);
+            Fx.Blast(bite, biteRadius, biteDamage, knockback + 1f, transform.position, biteArc, Forward);
             yield return new WaitForSeconds(0.7f);
         }
     }

@@ -27,6 +27,10 @@ namespace CombatGods
         [Range(0, 1)] public float blockMovementMultiplier = .5f;
         [Min(.01f)] public float animationBlendSeconds = .1f;
         public bool allowJumpCancel = true, allowBlockCancel = true, allowSprintCancel = true;
+        [Tooltip("Hits weaker than this still hurt but don't play the movement-locking Hurt reaction (damage-over-time ticks, chip damage).")]
+        [Min(0)] public float hurtStunThreshold = 10f;
+        [Tooltip("Minimum seconds between two Hurt reactions, so chained hits can't stun-lock the player.")]
+        [Min(0)] public float hurtStunCooldown = 1.2f;
         public string State { get; private set; } = "Ready";
         public int ComboIndex { get; private set; } = -1;
         public float Progress { get; private set; }
@@ -44,6 +48,7 @@ namespace CombatGods
         float layerWeight;
         Func<float, Vector3, bool> previousBlocker;
         readonly HashSet<Health> struck = new HashSet<Health>();
+        float lastHurtStun = -100f;
         bool Staggered => TryGetComponent<PlayerSlow>(out var slow) && slow.IsStaggered;
         bool CanControl => player.enabled && Time.timeScale > 0 && !health.IsDead && !Staggered;
         bool HasFocus => Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
@@ -181,6 +186,9 @@ namespace CombatGods
         void OnDamaged(float amount, Vector3 from)
         {
             if(health.IsDead) return;
+            // Small hits and hits right after another stun don't lock movement.
+            if(amount < hurtStunThreshold || Time.time < lastHurtStun + hurtStunCooldown) return;
+            lastHurtStun = Time.time;
             bufferedUntil=-1; Begin("Hurt","Player Hit");
         }
         void OnDied() {wasDead=true;bufferedUntil=-1;Begin("Dead","Player Death");player.ResetVerticalMotion();}
