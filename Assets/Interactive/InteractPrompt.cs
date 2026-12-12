@@ -92,7 +92,8 @@ namespace CombatGods
 
             // timeScale is 0 while the pause menu is open. The player script is switched off while
             // a mini game (fishing) drives the camera, and then E belongs to that game.
-            bool canAct = player && player.isActiveAndEnabled && Time.timeScale > 0f;
+            // While locked on to an enemy, E and Q switch targets, so E does not interact then.
+            bool canAct = player && player.isActiveAndEnabled && Time.timeScale > 0f && !IsLockedOn(player);
             bool messageOpen = messagePanel.activeSelf;
 
             if (messageOpen && (!canAct || MessageExpired()))
@@ -115,6 +116,23 @@ namespace CombatGods
             SetPrompt(current);
             if (pressed && current)
                 current.Interact(player);
+        }
+
+        private static System.Reflection.PropertyInfo lockedTargetProperty;
+        private static bool lockedTargetLooked;
+
+        // ExplorerPlayer.LockedTarget only exists once the team's lock-on (team main) is merged,
+        // so it is read by name here and this file compiles with or without it.
+        private static bool IsLockedOn(ExplorerPlayer p)
+        {
+            if (!lockedTargetLooked)
+            {
+                lockedTargetLooked = true;
+                lockedTargetProperty = typeof(ExplorerPlayer).GetProperty("LockedTarget");
+            }
+            if (lockedTargetProperty == null)
+                return false;
+            return lockedTargetProperty.GetValue(p) is Object target && target;
         }
 
         private bool MessageExpired()
