@@ -27,11 +27,11 @@ Material:
     m_Floats:
     - _Clarity: 0.7
     - _DepthDistance: 1.8
-    - _EdgeFade: 0.12
+    - _EdgeFade: 0.03
     - _FallSpeed: 3.5
     - _FlowSpeed: 0
     - _FlowStreaks: 0
-    - _FoamDistance: 0.22
+    - _FoamDistance: 0.05
     - _GlintPower: 220
     - _GlintStrength: 1.8
     - _ReflectionStrength: 0.6
@@ -41,6 +41,7 @@ Material:
     - _RippleStretch: 1
     - _SlopeFoam: 0.6
     - _Smoothness: 0.9
+    - _ThinTint: 0.6
     m_Colors:
     - _DeepColor: {r: 0.06, g: 0.25, b: 0.33, a: 1}
     - _FlowDir: {r: 1, g: 0, b: 0, a: 0}

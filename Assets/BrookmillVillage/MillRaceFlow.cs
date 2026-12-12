@@ -4,8 +4,8 @@ namespace CombatGods
 {
     /// <summary>
     /// Moves the ripples along the water under the mill wheel and churns the foam where
-    /// the paddles hit it. Visual only. Water flows along local +X, the same way the
-    /// bottom of the wheel moves when WaterwheelSpin has a positive speed.
+    /// the paddles hit it. Visual only. Water flows along local X in the direction of
+    /// flowSpeed; give WaterwheelSpin the same sign so the bottom of the wheel moves with it.
     /// </summary>
     public sealed class MillRaceFlow : MonoBehaviour
     {
@@ -45,6 +45,8 @@ namespace CombatGods
                     position.x += flowSpeed * SpeedScale * Time.deltaTime;
                     if (position.x > halfLength)
                         position.x -= halfLength * 2f;
+                    else if (position.x < -halfLength)
+                        position.x += halfLength * 2f;
                     ripple.localPosition = position;
                 }
             }

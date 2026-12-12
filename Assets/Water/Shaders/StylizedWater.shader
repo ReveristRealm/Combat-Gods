@@ -15,6 +15,7 @@ Shader "CombatGods/Stylized Water"
         _DeepColor ("Deep Colour", Color) = (0.06, 0.25, 0.33, 1)
         _DepthDistance ("Depth To Full Colour (m)", Float) = 1.4
         _Clarity ("Clarity (see the bed)", Range(0, 1)) = 0.75
+        _ThinTint ("Colour In Thin Water", Range(0, 1)) = 0
         _EdgeFade ("Shore Fade (m)", Range(0.001, 1)) = 0.12
 
         [Header(Flow and Ripples)]
@@ -77,6 +78,7 @@ Shader "CombatGods/Stylized Water"
                 half4 _DeepColor;
                 half _DepthDistance;
                 half _Clarity;
+                half _ThinTint;
                 half _EdgeFade;
                 float4 _FlowDir;
                 float _FlowSpeed;
@@ -186,7 +188,9 @@ Shader "CombatGods/Stylized Water"
                 float3 downhill = float3(0, -1, 0) - geoN * dot(float3(0, -1, 0), geoN);
                 float3 flatFlow = input.flowWS - geoN * dot(input.flowWS, geoN);
                 float steep = smoothstep(0.08, 0.35, slope);
-                float3 along = lerp(flatFlow, downhill, steep);
+                // Even a gentle slope must run downhill, so the direction turns long before the foam starts.
+                float sloped = smoothstep(0.002, 0.03, slope);
+                float3 along = lerp(flatFlow, downhill, sloped);
                 along = dot(along, along) > 1e-5 ? normalize(along) : normalize(cross(geoN, float3(0, 0, 1)) + 1e-4);
                 float3 across = normalize(cross(geoN, along));
                 float speed = lerp(_FlowSpeed, _FallSpeed, steep);
@@ -218,6 +222,8 @@ Shader "CombatGods/Stylized Water"
 
                 // Colour: the bed seen through tinted water, fading to the deep colour.
                 half depthT = saturate(refrDepth / max(_DepthDistance, 0.01));
+                // Streams only a few centimetres deep would show nothing but the bed, so keep some water colour.
+                depthT = max(depthT, _ThinTint * smoothstep(0.0, 0.05, refrDepth));
                 half3 bed = SampleSceneColor(refrUV) * _ShallowColor.rgb;
                 half3 body = lerp(lerp(_DeepColor.rgb, bed, _Clarity), _DeepColor.rgb, smoothstep(0.0, 1.0, depthT));
 
@@ -254,6 +260,22 @@ Shader "CombatGods/Stylized Water"
 
                 half foam = saturate(max(max(shoreFoam, slopeFoam), streaks));
                 colour = lerp(colour, _FoamColor.rgb * (ambient + lightCol * 0.85), foam * _FoamColor.a);
+
+                // Falling water: long white strands over blue, running straight down. The pattern is
+                // placed by height and world x+z, so it cannot swirl as the surface curves, and
+                // nothing behind the fall shows through as dark spots.
+                if (steep > 0.0)
+                {
+                    float u = input.positionWS.x + input.positionWS.z;
+                    float v = -input.positionWS.y - t * _FallSpeed * 0.6;
+                    float strands = ValueNoise(float2(u * 2.3, v * 0.28)) * 0.6
+                                  + ValueNoise(float2(u * 6.1, v * 0.75)) * 0.3
+                                  + ValueNoise(float2(u * 13.0, v * 1.6)) * 0.1;
+                    half white = saturate(0.25 + smoothstep(0.3, 0.75, strands) * _SlopeFoam);
+                    half3 fall = lerp(_ShallowColor.rgb * 0.75, _FoamColor.rgb, white) * (ambient + lightCol * 0.8);
+                    colour = lerp(colour, fall, steep);
+                    foam = lerp(foam, white, steep);
+                }
 
                 // Soft edge where the water meets the ground (not on waterfall faces, which hang in the air).
                 half alpha = lerp(smoothstep(0.0, _EdgeFade, waterDepth), 1.0, steep);
