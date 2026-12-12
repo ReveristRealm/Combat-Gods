@@ -26,6 +26,8 @@ namespace CombatGods
             public Vector2[] points;
             [Tooltip("Plant a line of trees and bushes along this wall so it is never seen.")]
             public bool plant = true;
+            [Tooltip("No wall here: the player can walk through. The planting stays.")]
+            public bool open;
         }
 
         [Serializable]
@@ -207,7 +209,7 @@ namespace CombatGods
 
             foreach (WallRun run in branch.walls)
             {
-                if (run.points == null)
+                if (run.points == null || run.open)
                     continue;
 
                 for (int i = 1; i < run.points.Length; i++)

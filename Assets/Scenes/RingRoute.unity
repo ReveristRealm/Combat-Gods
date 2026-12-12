@@ -158,39 +158,45 @@ MonoBehaviour:
       path: Ruins Boundaries/Edge 2
     walls:
     - name: West Rim West
-      plant: 1
       points:
       - {x: -55.6, y: 34.3}
       - {x: -24, y: 34.3}
-    - name: West Rim East
       plant: 1
+      open: 0
+    - name: West Rim East
       points:
       - {x: -18, y: 34.3}
       - {x: -14.6, y: 34.3}
-    - name: West Trail Left
       plant: 1
+      open: 1
+    - name: West Trail Left
       points:
       - {x: -24, y: 34.3}
       - {x: -24, y: 45}
       - {x: -16, y: 58.5}
       - {x: -1.13, y: 64.782}
-    - name: West Trail Right
       plant: 1
+      open: 0
+    - name: West Trail Right
       points:
       - {x: -18, y: 34.3}
       - {x: -18, y: 43}
       - {x: -11.5, y: 53.5}
       - {x: 1.716, y: 60.67}
+      plant: 1
+      open: 1
     - name: Edge 2 South
-      plant: 0
       points:
       - {x: 4.557, y: 56.567}
       - {x: 1.716, y: 60.67}
-    - name: Edge 2 North
       plant: 0
+      open: 1
+    - name: Edge 2 North
       points:
       - {x: -1.13, y: 64.782}
       - {x: -3.971, y: 68.885}
+      plant: 0
+      open: 0
     dressing:
     - prefab: {fileID: 6472482104993175197, guid: 4baf439e20a1137478e3847de0c8a43f, type: 3}
       position: {x: -27, y: 42}
@@ -229,14 +235,14 @@ MonoBehaviour:
       path: Ruins Boundaries/Edge 44
     walls:
     - name: East Trail Left
-      plant: 1
       points:
       - {x: 30.173, y: 32.98}
       - {x: 26, y: 39}
       - {x: 19.5, y: 52}
       - {x: 10.13, y: 62.218}
-    - name: East Trail Right
       plant: 1
+      open: 1
+    - name: East Trail Right
       points:
       - {x: 34.021, y: 31.595}
       - {x: 34.5, y: 36}
@@ -244,16 +250,20 @@ MonoBehaviour:
       - {x: 28.5, y: 41}
       - {x: 25, y: 55}
       - {x: 7.284, y: 66.33}
+      plant: 1
+      open: 0
     - name: Edge 44 South
-      plant: 0
       points:
       - {x: 13.728, y: 57.022}
       - {x: 10.13, y: 62.218}
-    - name: Edge 44 North
       plant: 0
+      open: 1
+    - name: Edge 44 North
       points:
       - {x: 7.284, y: 66.33}
       - {x: 3.687, y: 71.527}
+      plant: 0
+      open: 0
     dressing:
     - prefab: {fileID: 3123003154188008992, guid: 99f6aebd3e6bc8c4393eeddffbdcb03b, type: 3}
       position: {x: 21.6, y: 42.6}
@@ -271,6 +281,9 @@ MonoBehaviour:
       position: {x: 5.2, y: 67.93}
       yaw: -34.7
       scale: 1
+  wallHeight: 22
+  wallThickness: 0.8
+  wallCentreY: 9
   edgeTrees:
   - {fileID: 6472482104993175197, guid: 4baf439e20a1137478e3847de0c8a43f, type: 3}
   - {fileID: 3123003154188008992, guid: 99f6aebd3e6bc8c4393eeddffbdcb03b, type: 3}
@@ -287,9 +300,6 @@ MonoBehaviour:
   edgeJitter: 0.5
   edgeScaleRange: {x: 0.85, y: 1.15}
   edgeSeed: 23
-  wallHeight: 22
-  wallThickness: 0.8
-  wallCentreY: 9
   waitSeconds: 15
 --- !u!4 &1100000003
 Transform:
