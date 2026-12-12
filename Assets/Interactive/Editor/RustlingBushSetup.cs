@@ -57,6 +57,9 @@ namespace CombatGods.EditorTools
 
         static bool IsBush(Transform t)
         {
+            // "Rocks Bushes and Plants" and the like are groups, not bushes.
+            if (t.name.Contains("Bushes"))
+                return false;
             if (t.name.Contains("Bush"))
                 return true;
             GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject);
