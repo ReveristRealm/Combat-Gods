@@ -109,9 +109,9 @@ namespace CombatGods.EditorTools
             AssetDatabase.Refresh();
             // Slime: fast, fragile, weak bites.  Turtle: slow, tanky, heavy hits.
             var slimeCtrl = BuildController("Slime", 1.5f, 3.5f);
-            BuildPrefab("Slime", slimeCtrl, hp: 40, speed: 3.2f, damage: 8, range: 1.5f, windup: 0.4f, duration: 0.9f, cooldown: 1.1f, scale: 1f, radius: 0.5f, height: 1f);
+            BuildPrefab("Slime", slimeCtrl, hp: 36, speed: 3.2f, damage: 6, range: 1.5f, windup: 0.4f, duration: 0.9f, cooldown: 1.3f, scale: 1f, radius: 0.5f, height: 1f);
             var turtleCtrl = BuildController("TurtleShell", 1f, 2.5f);
-            BuildPrefab("TurtleShell", turtleCtrl, hp: 120, speed: 2f, damage: 20, range: 2f, windup: 0.6f, duration: 1.3f, cooldown: 2f, scale: 1f, radius: 0.7f, height: 1.4f);
+            BuildPrefab("TurtleShell", turtleCtrl, hp: 105, speed: 2f, damage: 12, range: 2f, windup: 0.6f, duration: 1.3f, cooldown: 2.2f, scale: 1f, radius: 0.7f, height: 1.4f);
             AssetDatabase.SaveAssets();
             ApplyAbilities();
             Debug.Log("Enemy prefabs rebuilt in " + Root);
@@ -178,9 +178,9 @@ namespace CombatGods.EditorTools
                 Ensure<MiniSlimeAbility>(root);
                 root.name = "MiniSlimeEnemy";
                 root.transform.localScale = Vector3.one * 0.6f;
-                root.GetComponent<Health>().maxHealth = 16;
+                root.GetComponent<Health>().maxHealth = 14;
                 var b = root.GetComponent<EnemyBrain>();
-                b.moveSpeed = 3.8f; b.attackDamage = 4; b.attackRange = 1.1f; b.heavyChance = 0; b.eyeHeight = 0.7f; b.wanderRadius = 4;
+                b.moveSpeed = 3.8f; b.attackDamage = 3; b.attackRange = 1.1f; b.heavyChance = 0; b.eyeHeight = 0.7f; b.wanderRadius = 4;
                 PrefabUtility.SaveAsPrefabAsset(root, mini);
                 PrefabUtility.UnloadPrefabContents(root);
                 EditPrefab(slime, go =>
@@ -259,7 +259,68 @@ namespace CombatGods.EditorTools
             }
             AssetDatabase.SaveAssets();
             if (File.Exists(knight)) KnightVisualsBuilder.Apply();
+            ApplyBalance();
             Debug.Log("Enemy abilities applied.");
+        }
+
+        // ---------------------------------------------------------------- Balance
+        /// <summary>
+        /// The balance numbers for the older enemies, in one place. Every builder calls this at the end, so a rebuild
+        /// keeps them; run it on its own after editing the values here.
+        /// </summary>
+        [MenuItem("Combat Gods/Enemies/Apply Balance (older enemies)")]
+        public static void ApplyBalance()
+        {
+            void Edit(string name, System.Action<GameObject, Health, EnemyBrain> change)
+            {
+                var path = $"{Root}/{name}.prefab";
+                if (File.Exists(path)) EditPrefab(path, go => change(go, go.GetComponent<Health>(), go.GetComponent<EnemyBrain>()));
+            }
+
+            Edit("MiniSlimeEnemy", (go, h, b) =>
+            {
+                h.maxHealth = 14; b.attackDamage = 3;
+                if (go.TryGetComponent<MiniSlimeAbility>(out var a)) a.popDamage = 4;
+            });
+            Edit("SlimeEnemy", (go, h, b) =>
+            {
+                h.maxHealth = 36; b.attackDamage = 6; b.attackCooldown = 1.3f;
+                if (go.TryGetComponent<MitosisAbility>(out var m)) m.impactDamage = 7;
+                if (go.TryGetComponent<SlimeArtsAbility>(out var a))
+                {
+                    a.lungeDamage = 8; a.siphonDamage = 8;
+                    a.healShare = 0.75f;   // 8 damage heals 6
+                    a.attackSlow = 0.75f;  // 25% slower attacks
+                }
+            });
+            Edit("BeholderEnemy", (go, h, b) =>
+            {
+                h.maxHealth = 55; b.attackDamage = 10;
+                if (go.TryGetComponent<BeholderBeamAbility>(out var a)) a.stunDuration = 1.5f;
+            });
+            Edit("ChestMonsterEnemy", (go, h, b) =>
+            {
+                h.maxHealth = 75; b.attackDamage = 12; b.heavyDamageMultiplier = 19f / 12f;   // heavy 19
+            });
+            Edit("TurtleShellEnemy", (go, h, b) =>
+            {
+                h.maxHealth = 105; h.armor = 1.25f; b.attackDamage = 12; b.attackCooldown = 2.2f;
+                if (go.TryGetComponent<FortifyAbility>(out var f)) f.spinDamage = 11;
+                if (go.TryGetComponent<ThermalShockwaveAbility>(out var t)) t.damage = 16;
+                if (go.TryGetComponent<DreadnoughtSnapAbility>(out var d)) d.damage = 20;
+            });
+            Edit("CorruptedKnightEnemy", (go, h, b) =>
+            {
+                h.maxHealth = 115; h.armor = 1.15f; b.attackDamage = 11;
+                if (go.TryGetComponent<CleaveAbility>(out var c)) c.damageMultiplier = 17f / 11f;   // cleave 17
+                if (go.TryGetComponent<KnightArtsAbility>(out var k))
+                {
+                    k.lungeDamage = 17; k.slamDamage = 14; k.corruptionTick = 2;
+                    k.phantomDamage = 11; k.eruptionDamage = 16; k.counterDamage = 6;
+                }
+            });
+            AssetDatabase.SaveAssets();
+            Debug.Log("Older enemy balance applied.");
         }
 
         // ---------------------------------------------------------------- Corrupted Knight
@@ -300,7 +361,7 @@ namespace CombatGods.EditorTools
             return m;
         }
 
-        static void MakeUrpRenderers(GameObject model, string prefix)
+        internal static void MakeUrpRenderers(GameObject model, string prefix)
         {
             var cache = new System.Collections.Generic.Dictionary<Material, Material>();
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
@@ -429,9 +490,9 @@ namespace CombatGods.EditorTools
             var agent = root.AddComponent<NavMeshAgent>();
             agent.radius = 0.35f; agent.height = 1.5f; agent.baseOffset = 0; agent.acceleration = 16; agent.angularSpeed = 420;
             var col = root.AddComponent<CapsuleCollider>(); col.radius = 0.35f; col.height = 1.5f; col.center = new Vector3(0, 0.75f, 0);
-            var health = root.AddComponent<Health>(); health.maxHealth = 90;
+            var health = root.AddComponent<Health>(); health.maxHealth = 115; health.armor = 1.15f;
             var brain = root.AddComponent<EnemyBrain>();
-            brain.animator = animator; brain.moveSpeed = 3.2f; brain.attackDamage = 14; brain.attackRange = 1.8f;
+            brain.animator = animator; brain.moveSpeed = 3.2f; brain.attackDamage = 11; brain.attackRange = 1.8f;
             brain.attackWindup = 0.5f; brain.attackDuration = 1f; brain.attackCooldown = 1.4f;
 
             PrefabUtility.SaveAsPrefabAsset(root, $"{Root}/CorruptedKnightEnemy.prefab");
@@ -549,12 +610,13 @@ namespace CombatGods.EditorTools
         {
             // Beholder: floats, ranged, medium health.  Chest Monster: slower, tougher, hard bite.
             BuildPartner("Beholder", "Beholder", "Attack03", 1.3f, 3f,
-                hp: 60, speed: 2.8f, damage: 14, range: 8f, windup: 0.45f, duration: 0.8f, cooldown: 1.5f,
+                hp: 55, speed: 2.8f, damage: 10, range: 8f, windup: 0.45f, duration: 0.8f, cooldown: 1.5f,
                 radius: 0.6f, height: 2.2f, eyeHeight: 1.4f, abilityParam: "Dizzy", abilityClip: "Dizzy");
             BuildPartner("ChestMonster", "Chest Monster", "Attack02", 1.2f, 2.8f,
-                hp: 80, speed: 2.6f, damage: 16, range: 1.7f, windup: 0.4f, duration: 0.85f, cooldown: 1.8f,
+                hp: 75, speed: 2.6f, damage: 12, range: 1.7f, windup: 0.4f, duration: 0.85f, cooldown: 1.8f,
                 radius: 0.6f, height: 1.4f, eyeHeight: 1f, abilityParam: "Hiding", abilityClip: "IdleChest");
             ApplyPartnerAbilities();
+            ApplyBalance();
             AssetDatabase.SaveAssets();
             Debug.Log("Built Beholder and Chest Monster prefabs.");
         }

@@ -21,3 +21,15 @@ MonoBehaviour:
     prefab: {fileID: 7589493524203344971, guid: aeffc4c0124e545019d13ce4a32b3e88, type: 3}
   - label: Mini Slime
     prefab: {fileID: 7843014194301310693, guid: 24db4ef81d96e4361b56e9c156e6e990, type: 3}
+  - label: Lich
+    prefab: {fileID: 5427313798762956810, guid: cdd5c2c8f9426450f91056d2ea0a50d5, type: 3}
+  - label: Rock Golem
+    prefab: {fileID: 2681619490598170908, guid: 7a93371fa92ed42ecb39ebde1fcf7a99, type: 3}
+  - label: Nightmare Dragon
+    prefab: {fileID: 4745713409524041847, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}
+  - label: Soul Eater Dragon
+    prefab: {fileID: 4860801016025169188, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+  - label: Terror Bringer Dragon
+    prefab: {fileID: 7695399574457575094, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+  - label: Usurper Dragon
+    prefab: {fileID: 3739930161398161745, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}

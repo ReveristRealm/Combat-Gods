@@ -23,13 +23,20 @@ namespace CombatGods
         public float range = 2.1f, arc = 110, blockArc = 120, bufferSeconds = .35f;
         [Range(0, 1)] public float comboLinkTime = .9f;
         [Range(0, 1)] public float attackMovementMultiplier = .5f;
+        [Tooltip("Walking speed while holding the shield up. Sprint is disabled while blocking.")]
+        [Range(0, 1)] public float blockMovementMultiplier = .5f;
         [Min(.01f)] public float animationBlendSeconds = .1f;
         public bool allowJumpCancel = true, allowBlockCancel = true, allowSprintCancel = true;
+        [Tooltip("Hits weaker than this still hurt but don't play the movement-locking Hurt reaction (damage-over-time ticks, chip damage).")]
+        [Min(0)] public float hurtStunThreshold = 10f;
+        [Tooltip("Minimum seconds between two Hurt reactions, so chained hits can't stun-lock the player.")]
+        [Min(0)] public float hurtStunCooldown = 1.2f;
         public string State { get; private set; } = "Ready";
         public int ComboIndex { get; private set; } = -1;
         public float Progress { get; private set; }
-        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack"));
-        public float MovementMultiplier => State == "Attack" ? attackMovementMultiplier : 1f;
+        public bool IsBlocking => State == "Block" || State == "BlockHit";
+        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack" && State != "Block"));
+        public float MovementMultiplier => IsBlocking ? blockMovementMultiplier : State == "Attack" ? attackMovementMultiplier : 1f;
         ExplorerPlayer player;
         Health health;
         Animator animator;
@@ -41,6 +48,7 @@ namespace CombatGods
         float layerWeight;
         Func<float, Vector3, bool> previousBlocker;
         readonly HashSet<Health> struck = new HashSet<Health>();
+        float lastHurtStun = -100f;
         bool Staggered => TryGetComponent<PlayerSlow>(out var slow) && slow.IsStaggered;
         bool CanControl => player.enabled && Time.timeScale > 0 && !health.IsDead && !Staggered;
         bool HasFocus => Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
@@ -178,6 +186,9 @@ namespace CombatGods
         void OnDamaged(float amount, Vector3 from)
         {
             if(health.IsDead) return;
+            // Small hits and hits right after another stun don't lock movement.
+            if(amount < hurtStunThreshold || Time.time < lastHurtStun + hurtStunCooldown) return;
+            lastHurtStun = Time.time;
             bufferedUntil=-1; Begin("Hurt","Player Hit");
         }
         void OnDied() {wasDead=true;bufferedUntil=-1;Begin("Dead","Player Death");player.ResetVerticalMotion();}

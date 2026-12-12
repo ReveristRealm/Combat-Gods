@@ -886,9 +886,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
-  maxHealth: 90
+  maxHealth: 115
   current: 0
-  armor: 1
+  armor: 1.15
 --- !u!114 &7589493524203344971
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -915,7 +915,7 @@ MonoBehaviour:
   wanderSpeedFactor: 0.45
   wanderPause: {x: 1, y: 3.5}
   attackRange: 1.8
-  attackDamage: 14
+  attackDamage: 11
   attackWindup: 0.5
   attackDuration: 1
   attackCooldown: 1.4
@@ -948,7 +948,7 @@ MonoBehaviour:
   lockTime: 0.35
   swingReach: 2.7
   swingArc: 200
-  damageMultiplier: 1.7
+  damageMultiplier: 1.5454545
   recovery: 0.8
 --- !u!114 &7591615755346411649
 MonoBehaviour:
@@ -984,7 +984,7 @@ MonoBehaviour:
   meleeRange: 3
   guardTime: 1.5
   guardCooldown: 9
-  counterDamage: 8
+  counterDamage: 6
   staggerTime: 1
   veilTime: 1.5
   veilCooldown: 10
@@ -993,20 +993,20 @@ MonoBehaviour:
   lungeMaxDistance: 10
   lungeSpeed: 30
   lungeWidth: 1.5
-  lungeDamage: 24
+  lungeDamage: 17
   lungeCooldown: 8
   slamWindUp: 1.1
   slamLength: 11
   slamWidth: 1.8
-  slamDamage: 18
+  slamDamage: 14
   corruptionTime: 5
-  corruptionTick: 4
+  corruptionTick: 2
   slamCooldown: 11
   phantomWindUp: 0.55
   phantomReach: 2.6
-  phantomDamage: 14
+  phantomDamage: 11
   eruptionDelay: 0.5
-  eruptionDamage: 22
+  eruptionDamage: 16
   phantomCooldown: 7
 --- !u!1 &7106797517928590964
 GameObject:
