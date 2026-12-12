@@ -15,6 +15,9 @@ namespace CombatGods
         [SerializeField] private float halfLength = 3.5f;
         [SerializeField] private float foamBobHeight = 0.05f;
 
+        /// <summary>0 stills the water, 1 is full flow. MillLever eases this.</summary>
+        public float SpeedScale { get; set; } = 1f;
+
         private Vector3[] foamPositions;
         private Vector3[] foamScales;
 
@@ -39,7 +42,7 @@ namespace CombatGods
                 foreach (Transform ripple in ripples)
                 {
                     Vector3 position = ripple.localPosition;
-                    position.x += flowSpeed * Time.deltaTime;
+                    position.x += flowSpeed * SpeedScale * Time.deltaTime;
                     if (position.x > halfLength)
                         position.x -= halfLength * 2f;
                     ripple.localPosition = position;
@@ -53,8 +56,9 @@ namespace CombatGods
             {
                 float wave = Mathf.Sin(Time.time * (5f + i % 3) + i * 1.7f);
                 Transform bubble = foam.GetChild(i);
-                bubble.localPosition = foamPositions[i] + Vector3.up * (Mathf.Max(0f, wave) * foamBobHeight);
-                bubble.localScale = foamScales[i] * (1f + 0.3f * wave);
+                bubble.localPosition = foamPositions[i] + Vector3.up * (Mathf.Max(0f, wave) * foamBobHeight * SpeedScale);
+                // Foam shrinks away as the wheel stops churning it.
+                bubble.localScale = foamScales[i] * ((1f + 0.3f * wave) * SpeedScale);
             }
         }
     }
