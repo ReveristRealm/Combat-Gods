@@ -16,6 +16,12 @@ namespace CombatGods
 
         public bool IsAwaitingCompletion => hasEntered && !isComplete;
 
+        /// <summary>The grille that shuts behind the player.</summary>
+        public GameObject EntranceGrille => entranceGrille;
+
+        /// <summary>The gates that stay shut until the boss falls.</summary>
+        public GameObject[] ExitGates => new[] { mountainPassGate, passGrille };
+
         /// <summary>The player stepped in and the entrance grille closed.</summary>
         public event Action Entered;
 
