@@ -38,6 +38,8 @@ namespace CombatGods
         public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack" && State != "Block"));
         public float MovementMultiplier => IsBlocking ? blockMovementMultiplier : State == "Attack" ? attackMovementMultiplier : 1f;
         ExplorerPlayer player;
+        [Tooltip("Scales ALL damage the player takes from enemies. 1 = original, 0.75 = 25% less.")]
+        [Range(0.1f, 1.5f)] public float incomingDamageScale = 0.75f;
         Health health;
         Animator animator;
         int layer;
@@ -56,6 +58,7 @@ namespace CombatGods
         void Awake()
         {
             player = GetComponent<ExplorerPlayer>(); health = GetComponent<Health>(); animator = player.animator;
+            health.armor /= Mathf.Max(0.01f, incomingDamageScale);
             layer = animator.GetLayerIndex("Player Combat");
             attack = new InputAction("Sword attack", InputActionType.Button, "<Mouse>/leftButton");
             block = new InputAction("Shield block", InputActionType.Button, "<Mouse>/rightButton");
