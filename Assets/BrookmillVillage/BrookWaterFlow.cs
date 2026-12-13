@@ -35,6 +35,10 @@ namespace CombatGods
                 }
             }
 
+            // The stylized water shader scrolls its own ripples; the old flow texture is only for URP Lit.
+            if (brookMat != null && !brookMat.HasProperty("_BaseMap"))
+                brookMat = null;
+
             if (brookMat != null)
             {
                 flowTex = CreateStylizedFlowTexture();
@@ -70,6 +74,8 @@ namespace CombatGods
                 lp.x += rippleSpeed * dt;
                 if (lp.x > halfSpanX)
                     lp.x -= span;
+                else if (lp.x < -halfSpanX)
+                    lp.x += span;
 
                 lp.y = rippleBaseY[i] + Mathf.Sin(t * 2.4f + i * 0.9f) * 0.008f;
                 rp.localPosition = lp;

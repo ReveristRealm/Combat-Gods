@@ -10,9 +10,12 @@ namespace CombatGods
     {
         [SerializeField] private float degreesPerSecond = 24f;
 
+        /// <summary>0 stops the wheel, 1 is full speed. MillLever eases this.</summary>
+        public float SpeedScale { get; set; } = 1f;
+
         private void Update()
         {
-            transform.Rotate(0f, 0f, degreesPerSecond * Time.deltaTime, Space.Self);
+            transform.Rotate(0f, 0f, degreesPerSecond * SpeedScale * Time.deltaTime, Space.Self);
         }
     }
 }

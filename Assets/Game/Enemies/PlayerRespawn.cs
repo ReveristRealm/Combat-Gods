@@ -33,8 +33,12 @@ namespace CombatGods
         {
             Debug.Log("Player defeated - respawning.");
             yield return new WaitForSeconds(respawnDelay);
+            var position = spawnPosition; var rotation = spawnRotation;
+            // Last route checkpoint touched, if any (Assets/Checkpoints); otherwise where the player started.
+            if (Checkpoint.TryGetRespawn(out var checkpointPosition, out var checkpointRotation))
+            { position = checkpointPosition; rotation = checkpointRotation; }
             controller.enabled = false;
-            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+            transform.SetPositionAndRotation(position, rotation);
             controller.enabled = true;
             health.ResetHealth();
             foreach (var seal in FindObjectsByType<ShrineArenaSeal>(FindObjectsSortMode.None))
