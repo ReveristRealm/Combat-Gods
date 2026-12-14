@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace CombatGods
@@ -8,32 +7,46 @@ namespace CombatGods
         public GameObject barPrefab;
         public Vector3 offset = new Vector3(0, 2.2f, 0);
 
-        readonly HashSet<Health> done = new();
-
-        void Start()
+        void OnEnable()
         {
-            InvokeRepeating(nameof(Scan), 0f, 1f);
+            InvokeRepeating(nameof(Scan), 0f, 0.25f);
+        }
+
+        void OnDisable()
+        {
+            CancelInvoke(nameof(Scan));
         }
 
         void Scan()
         {
-            var player = FindAnyObjectByType<ExplorerPlayer>();
+            if (!barPrefab)
+                return;
 
-            foreach (var h in FindObjectsByType<Health>())
+            foreach (var health in FindObjectsByType<Health>())
             {
-                if (done.Contains(h) || h.IsDead)
+                if (health.IsDead || health.GetComponent<TrainingDummy>())
                     continue;
 
-                if (player && h.gameObject == player.gameObject)
-                    continue;
+                // Preserve the player's authored bar and do not duplicate bars
+                // when arena enemies spawn or more than one spawner is active.
+                var ui = health.GetComponentInChildren<HealthBarUI>(true);
+                if (!ui)
+                {
+                    var bar = Instantiate(barPrefab, health.transform, false);
+                    bar.transform.localPosition = offset;
+                    ui = bar.GetComponentInChildren<HealthBarUI>(true);
 
-                var bar = Instantiate(barPrefab, h.transform);
-                bar.transform.localPosition = offset;
+                    if (!ui)
+                    {
+                        Debug.LogError("Floating health bar prefab is missing HealthBarUI.", this);
+                        Destroy(bar);
+                        CancelInvoke(nameof(Scan));
+                        return;
+                    }
+                }
 
-                var ui = bar.GetComponentInChildren<HealthBarUI>();
-                ui.target = h;
-
-                done.Add(h);
+                if (!ui.target)
+                    ui.target = health;
             }
         }
     }

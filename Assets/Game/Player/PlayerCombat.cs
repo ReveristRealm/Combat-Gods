@@ -18,7 +18,15 @@ namespace CombatGods
             [Tooltip("Normalized recovery window. Cancels never open before the damage window ends.")]
             [Range(0, 1)] public float cancelStart = .65f, cancelEnd = 1f;
         }
+        public const int ExperiencePerLevel = 100;
+        public static int SessionExperience { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetExperience() => SessionExperience = 0;
+
         public Swing[] combo = new Swing[4];
+        [SerializeField] AudioSource swordAudio;
+        [SerializeField] AudioClip[] swordSwingClips;
         public AnimationClip hitReaction, defend, defendHit, death;
         public float range = 2.1f, arc = 110, blockArc = 120, bufferSeconds = .35f;
         [Range(0, 1)] public float comboLinkTime = .9f;
@@ -107,6 +115,11 @@ namespace CombatGods
         {
             ComboIndex = index; struck.Clear(); bufferedUntil = -1;
             Begin("Attack", "Sword " + (index + 1));
+            if (combo[index].clip && swordAudio && swordSwingClips != null && swordSwingClips.Length > 0)
+            {
+                var sound = swordSwingClips[index % swordSwingClips.Length];
+                if (sound) swordAudio.PlayOneShot(sound);
+            }
         }
         void Begin(string state, string animatorState)
         {
@@ -174,10 +187,21 @@ namespace CombatGods
                     if(!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(target.transform)) {obstructed=true;break;}
                 if(obstructed) continue;
                 struck.Add(target);
-                target.TakeDamage(damage,transform.position);
+                ApplyPlayerDamage(target, damage, transform.position, awardExperience: true);
                 if(State != "Attack" || health.IsDead) break;
             }
         }
+        internal static void ApplyPlayerDamage(Health target, float damage, Vector3 origin, bool awardExperience)
+        {
+            if (!target || target.IsDead) return;
+            bool eligible = target.GetComponent<EnemyBrain>() && !target.GetComponent<TrainingDummy>();
+            target.TakeDamage(damage, origin);
+            if (!target || !eligible || !target.IsDead) return;
+
+            if (awardExperience) SessionExperience += 10;
+            EnemyHealingOrb.DropOnce(target, origin);
+        }
+
         bool TryBlock(float amount, Vector3 from)
         {
             if(previousBlocker != null && previousBlocker(amount,from)) return true;

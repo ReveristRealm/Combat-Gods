@@ -60,7 +60,7 @@ namespace CombatGods
 
             if (!Running)
             {
-                if (Use.WasPressedThisFrame() && Active == null && PlayerInRange())
+                if (!FishingHUD.CapturesUse && Use.WasPressedThisFrame() && Active == null && PlayerInRange())
                     Begin();
                 return;
             }

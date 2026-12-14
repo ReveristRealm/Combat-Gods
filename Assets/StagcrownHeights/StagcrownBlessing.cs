@@ -171,7 +171,7 @@ namespace CombatGods
 
             captionText = new GameObject("Caption Text", typeof(RectTransform)).AddComponent<Text>();
             captionText.transform.SetParent(inset, false);
-            captionText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            captionText.font = GameUIFont.Legacy;
             captionText.fontSize = 28;
             captionText.fontStyle = FontStyle.Bold;
             captionText.alignment = TextAnchor.MiddleCenter;

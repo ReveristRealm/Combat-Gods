@@ -47,6 +47,7 @@ namespace CombatGods
 
         private void OnOpenGate(InputAction.CallbackContext context)
         {
+            if (FishingHUD.CapturesUse) return;
             if (!IsInReach)
                 return;
 

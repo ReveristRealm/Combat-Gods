@@ -24,6 +24,8 @@ namespace CombatGods
         {
             public Health health;
             public bool isPlayer;
+            public bool hasOwnDummyBar;
+            public HealthBarUI worldBar;
             public float height;
             public System.Action<float, Vector3> onDamaged;
         }
@@ -67,7 +69,12 @@ namespace CombatGods
 
         void Track(Health h)
         {
-            var t = new Tracked { health = h, isPlayer = h.GetComponent<PlayerCombat>() != null };
+            var t = new Tracked
+            {
+                health = h,
+                isPlayer = h.GetComponent<PlayerCombat>() || h.GetComponent<ExplorerPlayer>(),
+                hasOwnDummyBar = h.GetComponent<TrainingDummy>()
+            };
             t.height = MeasureHeight(h.transform);
             t.onDamaged = (amount, from) => Spawn(t, amount);
             h.Damaged += t.onDamaged;
@@ -113,10 +120,10 @@ namespace CombatGods
             if (!cam) return;
             if (label == null)
             {
-                label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, richText = false };
+                label = new GUIStyle(GUI.skin.label) { font = GameUIFont.Legacy, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, richText = false };
             }
 
-            if (showHealthBars) DrawBars();
+            if (showHealthBars && Time.timeScale != 0f) DrawBars();
             if (showDamageNumbers) DrawNumbers();
         }
 
@@ -125,7 +132,9 @@ namespace CombatGods
             foreach (var kv in tracked)
             {
                 var t = kv.Value; var h = kv.Key;
-                if (!h || t.isPlayer || h.IsDead || !h.gameObject.activeInHierarchy) continue;
+                if (!h || !h.isActiveAndEnabled || t.isPlayer || t.hasOwnDummyBar || h.IsDead) continue;
+                if (!t.worldBar) t.worldBar = h.GetComponentInChildren<HealthBarUI>();
+                if (t.worldBar && t.worldBar.IsWorldBarFor(h)) continue;
                 var world = h.transform.position + Vector3.up * t.height;
                 if (!ToScreen(world, out var p)) continue;
                 if ((world - cam.transform.position).sqrMagnitude > barMaxDistance * barMaxDistance) continue;

@@ -25,7 +25,8 @@ public class AudioSettingsManager : MonoBehaviour
 
     public void SetAmbienceVolume(float value)
     {
-        SetVolume("AmbienceVolume", value);
+        // The original forest recording averages about -41 dBFS.
+        SetVolume("AmbienceVolume", value, 10f);
     }
 
     public void SetSFXVolume(float value)
@@ -33,11 +34,11 @@ public class AudioSettingsManager : MonoBehaviour
         SetVolume("SFXVolume", value);
     }
 
-    private void SetVolume(string parameter, float value)
+    private void SetVolume(string parameter, float value, float gainDb = 0f)
     {
         float db = value <= 0
             ? -80f
-            : Mathf.Log10(value / 100f) * 20f;
+            : Mathf.Log10(value / 100f) * 20f + gainDb;
 
         audioMixer.SetFloat(parameter, db);
 

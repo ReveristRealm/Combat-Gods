@@ -69,6 +69,7 @@ namespace CombatGods
         public int CurrentWave { get; private set; } = -1;
         public int WaveCount => waves.Length;
         public bool IsRunning => running != null;
+        internal bool OccupiersDeployed { get; private set; }
 
         /// <summary>Wave index (0-based) and label, raised when a wave starts. For a UI to show "Wave 2/3".</summary>
         public event Action<int, string> WaveStarted;
@@ -93,6 +94,9 @@ namespace CombatGods
 
         private IEnumerator Start()
         {
+            if (gameObject.scene.name == "MossgateShrine" && name == "Shrine Court Waves" && seal && boss)
+                gameObject.AddComponent<MossgateStory>().Initialize(this, seal, boss);
+
             // Additively loaded scenes are moved and their enemies switched on a frame after Start
             // (ShrinePassage, RuinsSceneSetup). Wait for that, then hold the boss back.
             yield return null;
@@ -137,9 +141,11 @@ namespace CombatGods
                     SpawnOne(s);
                 }
 
+                OccupiersDeployed = true;
                 while (AnyAlive())
                     yield return null;
 
+                OccupiersDeployed = false;
                 HealPlayer(w);
                 yield return new WaitForSeconds(breatherSeconds);
             }
@@ -214,14 +220,19 @@ namespace CombatGods
             spawned.Add(enemy.gameObject);
         }
 
-        private bool AnyAlive()
+        // Only authored arena enemies and their split offspring count, never ambient world enemies.
+        internal int LivingOccupiers
         {
-            // Count everything under this object, not only what was spawned here: slimes split into
-            // minis that are parented next to them (MitosisAbility / MiniSlimeAbility).
-            foreach (Health h in GetComponentsInChildren<Health>())
-                if (!h.IsDead) return true;
-            return false;
+            get
+            {
+                var count = 0;
+                foreach (Health h in GetComponentsInChildren<Health>())
+                    if (!h.IsDead) count++;
+                return count;
+            }
         }
+
+        private bool AnyAlive() => LivingOccupiers > 0;
 
         private void ReleaseBoss()
         {
@@ -252,6 +263,7 @@ namespace CombatGods
             foreach (EnemyBrain child in GetComponentsInChildren<EnemyBrain>(true))
                 Destroy(child.gameObject); // split minis
             spawned.Clear();
+            OccupiersDeployed = false;
             CurrentWave = -1;
 
             if (boss && bossReady && waves.Length > 0 && boss.TryGetComponent(out Health bossHealth) && !bossHealth.IsDead)

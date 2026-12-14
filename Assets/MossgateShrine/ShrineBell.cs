@@ -38,7 +38,7 @@ namespace CombatGods
         private void Update()
         {
             // timeScale is 0 while the pause menu is open.
-            if (use.WasPressedThisFrame() && Time.timeScale > 0f && PlayerInRange())
+            if (!FishingHUD.CapturesUse && use.WasPressedThisFrame() && Time.timeScale > 0f && PlayerInRange())
                 Ring();
 
             if (!swinging)

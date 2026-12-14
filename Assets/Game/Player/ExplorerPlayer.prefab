@@ -160,6 +160,8 @@ GameObject:
   - component: {fileID: 4759319832659451835}
   - component: {fileID: 4134656876549206179}
   - component: {fileID: 889659501748703340}
+  - component: {fileID: 762837104965292167}
+  - component: {fileID: 880000005}
   m_Layer: 0
   m_Name: ExplorerPlayer
   m_TagString: Untagged
@@ -275,6 +277,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cc37e16279a46d743b8d0afda3d83a4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.PlayerCombat
+  swordAudio: {fileID: 880000005}
+  swordSwingClips:
+  - {fileID: 8300000, guid: a8f4257d8fb6b4f6d8dd08415d88f39e, type: 3}
+  - {fileID: 8300000, guid: c515c22c37e2744e485349bed951f7bf, type: 3}
   combo:
   - clip: {fileID: 1827226128182048838, guid: db509ad77f9b4f84a8eb1989f589b24c, type: 3}
     damage: 12
@@ -711,3 +717,114 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2368494953678750392, guid: d53bf061f8c6f42f2b4418e81641131d, type: 3}
   m_PrefabInstance: {fileID: 8189365107231463931}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &762837104965292167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5514152997900916185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4089548c8332c466baf4ba51e3014070, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.HealthBarSpawner
+  barPrefab: {fileID: 1630334284956237436, guid: d53bf061f8c6f42f2b4418e81641131d, type: 3}
+  offset: {x: 0, y: 2.2, z: 0}
+--- !u!82 &880000005
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5514152997900916185}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -1137780669854485095, guid: 413c001f9549445199fefba025a43a14, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.62
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 4
+  MaxDistance: 24
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

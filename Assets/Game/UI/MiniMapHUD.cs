@@ -81,9 +81,7 @@ namespace CombatGods
 
         private void Awake()
         {
-            uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (!uiFont)
-                uiFont = Font.CreateDynamicFontFromOSFont("Arial", 14);
+            uiFont = GameUIFont.Legacy;
 
             dotSprite = MakeDotSprite(32);
             arrowSprite = MakeArrowSprite(32);

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
@@ -14,7 +15,44 @@ public Sprite soundOffIcon;
     public AudioClip[] playlist;
     public TMP_Text soundButtonText;
 
+    [SerializeField] private AudioSource forestAmbience;
+    private static BackgroundMusicManager persistent;
     private AudioSource audioSource;
+
+    void Awake()
+    {
+        if (!forestAmbience) return;
+        if (persistent && persistent != this)
+        {
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+            return;
+        }
+
+        persistent = this;
+        DontDestroyOnLoad(gameObject);
+        SceneManager.activeSceneChanged += OnSceneChanged;
+    }
+
+    void OnSceneChanged(Scene previous, Scene current)
+    {
+        if (current.name == "MossgateShrine")
+        {
+            if (!forestAmbience.isPlaying) forestAmbience.Play();
+        }
+        else
+        {
+            forestAmbience.Stop();
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (persistent != this) return;
+        SceneManager.activeSceneChanged -= OnSceneChanged;
+        persistent = null;
+        AudioListener.volume = 1f;
+    }
     private int currentSong = 0;
     private bool isMuted = false;
 
@@ -22,6 +60,12 @@ public Sprite soundOffIcon;
     {
         audioSource = GetComponent<AudioSource>();
         audioSource.loop = false;
+        audioSource.ignoreListenerPause = true;
+        if (forestAmbience)
+        {
+            forestAmbience.ignoreListenerPause = true;
+            forestAmbience.Play();
+        }
 
         isMuted = PlayerPrefs.GetInt("Muted", 0) == 1;
         UpdateAudio();

@@ -15,6 +15,8 @@ public class PauseMenuManager : MonoBehaviour
 
     void Update()
     {
+        if (CombatGods.MossgateStory.OpeningActive) return;
+
         if (Keyboard.current != null &&
             Keyboard.current.escapeKey.wasPressedThisFrame)
         {

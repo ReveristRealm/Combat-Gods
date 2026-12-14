@@ -42,6 +42,7 @@ namespace CombatGods.LocalPlaytest
 
         private void OnCommaPressed(InputAction.CallbackContext context)
         {
+            if (MossgateStory.OpeningActive) return;
             if (!player)
                 player = FindAnyObjectByType<ExplorerPlayer>();
             if (!player)
@@ -75,7 +76,7 @@ namespace CombatGods.LocalPlaytest
                 return;
 
             float damage = Mathf.Max(1f, Mathf.Ceil(targetHealth.maxHealth / 3f));
-            targetHealth.TakeDamage(damage, origin);
+            PlayerCombat.ApplyPlayerDamage(targetHealth, damage, origin, awardExperience: false);
         }
     }
 }

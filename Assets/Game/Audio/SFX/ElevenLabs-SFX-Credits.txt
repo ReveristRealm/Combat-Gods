@@ -1,0 +1,4 @@
+Corrupted Knight sound effects from ElevenLabs Sound Effects:
+
+Knight_Boots_Gravel.wav: https://elevenlabs.io/sound-effects/gravel
+Knight_Hurt_Sharp.wav and Knight_Hurt_Strained.wav: https://elevenlabs.io/sound-effects/grunt

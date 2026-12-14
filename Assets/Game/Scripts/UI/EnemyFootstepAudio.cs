@@ -7,33 +7,70 @@ namespace CombatGods
         public AudioSource audioSource;
         public Transform enemy;
         public Health health;
+        [SerializeField] private AudioClip footstepClip;
+        [SerializeField] private float startOffset;
+        [SerializeField] private float stepInterval;
 
-        private Vector3 lastPosition;
+        Vector3 lastPosition;
+        float nextStep;
+        float lastMoved;
 
-        void Start()
+        void OnEnable()
         {
-            lastPosition = enemy.position;
+            if (audioSource && footstepClip)
+                audioSource.clip = footstepClip;
+            if (enemy)
+                lastPosition = enemy.position;
+            nextStep = 0f;
+            lastMoved = float.NegativeInfinity;
         }
 
-        void Update()
+        void OnDisable()
         {
+            if (audioSource) audioSource.Stop();
+        }
+
+        void LateUpdate()
+        {
+            if (!audioSource || !audioSource.clip || !enemy || !health)
+                return;
+
             Vector3 movement = enemy.position - lastPosition;
             movement.y = 0;
-
             lastPosition = enemy.position;
 
-            bool moving = movement.sqrMagnitude > 0.000001f;
-
-            if (PauseMenuManager.IsPaused || health.IsDead || !moving)
+            if (Time.timeScale <= 0f || PauseMenuManager.IsPaused || health.IsDead)
             {
-                if (audioSource.isPlaying)
-                    audioSource.Stop();
-
+                audioSource.Stop();
+                nextStep = 0f;
+                lastMoved = float.NegativeInfinity;
                 return;
             }
 
-            if (!audioSource.isPlaying)
+            float minDistance = 0.1f * Time.deltaTime;
+            if (movement.sqrMagnitude > minDistance * minDistance)
+                lastMoved = Time.time;
+
+            if (Time.time - lastMoved > 0.12f)
+            {
+                if (audioSource.isPlaying) audioSource.Stop();
+                nextStep = 0f;
+                return;
+            }
+
+            if (stepInterval > 0f)
+            {
+                if (Time.time >= nextStep)
+                {
+                    audioSource.PlayOneShot(audioSource.clip);
+                    nextStep = Time.time + stepInterval;
+                }
+            }
+            else if (!audioSource.isPlaying)
+            {
+                audioSource.time = Mathf.Min(startOffset, audioSource.clip.length);
                 audioSource.Play();
+            }
         }
     }
 }

@@ -111,7 +111,7 @@ namespace CombatGods
 
             var label = new GameObject("Hint Text", typeof(RectTransform)).AddComponent<Text>();
             label.transform.SetParent(inset, false);
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = GameUIFont.Legacy;
             label.text = Message;
             label.fontSize = 32;
             label.fontStyle = FontStyle.Bold;

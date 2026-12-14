@@ -175,7 +175,8 @@ namespace CombatGods
         private void Awake()
         {
             timeOfDay = Mathf.Repeat(startTimeOfDay, 1f);
-            skipPhaseAction = new InputAction("NextTimePhase", InputActionType.Button, "<Keyboard>/t");
+            skipPhaseAction = new InputAction("NextTimePhase", InputActionType.Button);
+            skipPhaseAction.AddCompositeBinding("ButtonWithOneModifier").With("Modifier", "<Keyboard>/shift").With("Button", "<Keyboard>/t");
 
             if (!directionalLight)
             {
@@ -443,8 +444,7 @@ namespace CombatGods
 
         private void BuildHUD()
         {
-            var uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (!uiFont) uiFont = Font.CreateDynamicFontFromOSFont("Arial", 14);
+            var uiFont = GameUIFont.Legacy;
 
             var canvasGo = new GameObject("TimeOfDayCanvas");
             canvasGo.transform.SetParent(transform, false);

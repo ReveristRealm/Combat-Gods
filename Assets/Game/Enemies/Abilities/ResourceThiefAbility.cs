@@ -45,7 +45,7 @@ namespace CombatGods
             var go = new GameObject("Floating Text");
             go.transform.position = position;
             var text = go.AddComponent<TextMesh>();
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            var font = GameUIFont.Legacy;
             text.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
             text.text = message; text.color = color; text.fontStyle = FontStyle.Bold;
             text.anchor = TextAnchor.MiddleCenter; text.fontSize = 64; text.characterSize = 0.04f;

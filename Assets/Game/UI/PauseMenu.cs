@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.EventSystems;
@@ -10,7 +12,7 @@ using TMPro;
 namespace CombatGods
 {
     /// <summary>
-    /// Warm parchment and oak-wood Pause Menu (top-right Pause button + centered panel).
+    /// Warm parchment and oak-wood pause panel with an experience HUD.
     /// Esc or P toggles pause.
     /// </summary>
     [DefaultExecutionOrder(-100)]
@@ -31,21 +33,20 @@ namespace CombatGods
 
         static string returnScene;
         ExplorerPlayer pausedPlayer;
-        bool dummyPage;
-        bool enemyPage;
+        bool enemyPage, audioPage;
         int spawnCount, enemySpawnCount;
-        GameObject enemyPageObj;
+        GameObject enemyPageObj, audioPageObj, audioButtonObj;
         TMP_Text enemyStatsText;
-        TMP_Text arenaBtnLabel;
 
         TMP_FontAsset uiFont;
-        GameObject pauseBtnObj;
+        GameObject experienceHud;
+        TMP_Text experienceLabel;
+        RectTransform experienceFill;
+        int shownExperience = -1;
         GameObject overlayObj;
         GameObject mainPageObj;
-        GameObject dummyPageObj;
         TMP_Text titleText;
-        TMP_Text dummyStatsText;
-        TMP_Text spawnBtnLabel;
+        RectTransform menuFrame, menuCard;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { returnScene = null; SceneManager.sceneLoaded -= OnSceneLoaded; }
@@ -65,21 +66,12 @@ namespace CombatGods
 
        void Awake()
 {
-    uiFont = Resources.Load<TMP_FontAsset>(
-    "Fonts & Materials/LiberationSans SDF"
-);
-
-if (!uiFont)
-    uiFont = TMP_Settings.defaultFontAsset;
+    uiFont = GameUIFont.Tmp;
 
     EnsureEventSystem();
     BuildUI();
     RefreshView();
 
-    if (FindAnyObjectByType<PauseMenuManager>() != null)
-    {
-        pauseBtnObj.SetActive(false);
-    }
 }
 
         static void EnsureEventSystem()
@@ -93,6 +85,8 @@ if (!uiFont)
 
        void Update()
 {
+        if (MossgateStory.OpeningActive) return;
+
     if (FindAnyObjectByType<PauseMenuManager>() != null)
         return;
 
@@ -109,8 +103,8 @@ if (!uiFont)
 public void OpenFromSettings()
 {
     IsPaused = true;
-    dummyPage = false;
     enemyPage = false;
+    audioPage = false;
 
     RefreshView();
 }
@@ -121,9 +115,6 @@ public void CloseToSettings()
 
     if (overlayObj)
         overlayObj.SetActive(false);
-
-    if (pauseBtnObj)
-        pauseBtnObj.SetActive(false);
 
     var settings = FindAnyObjectByType<PauseMenuManager>();
 
@@ -149,7 +140,8 @@ if (settings != null)
     return;
 }
             IsPaused = paused;
-            dummyPage = false;
+            enemyPage = false;
+            audioPage = false;
             Time.timeScale = paused ? 0f : 1f;
             AudioListener.pause = paused;
 
@@ -172,24 +164,19 @@ if (settings != null)
 
         void RefreshView()
         {
-            if (pauseBtnObj)
-{
-    bool hasSettingsMenu =
-        FindAnyObjectByType<PauseMenuManager>() != null;
-
-    pauseBtnObj.SetActive(!IsPaused && !hasSettingsMenu);
-}
             if (overlayObj) overlayObj.SetActive(IsPaused);
             if (!IsPaused) return;
 
-            if (titleText) titleText.text = dummyPage ? "Spawn Dummies" : enemyPage ? "Spawn Enemy" : "Paused";
-            if (mainPageObj) mainPageObj.SetActive(!dummyPage && !enemyPage);
-            if (dummyPageObj) dummyPageObj.SetActive(dummyPage);
+            if (titleText) titleText.text = enemyPage ? "Spawn Enemy" : audioPage ? "Audio Settings" : "Paused";
+            if (mainPageObj) mainPageObj.SetActive(!enemyPage && !audioPage);
+            if (audioPageObj) audioPageObj.SetActive(audioPage);
+            if (audioButtonObj) audioButtonObj.SetActive(FindAnyObjectByType<AudioSettingsManager>());
             if (enemyPageObj) enemyPageObj.SetActive(enemyPage);
 
-            bool inArena = InArena;
-            if (spawnBtnLabel) spawnBtnLabel.text = inArena ? "Back to Level" : "Back to Spawn";
-            if (arenaBtnLabel) arenaBtnLabel.text = inArena ? "Spawn Enemy" : "Arena";
+            bool expanded = audioPage || enemyPage;
+            menuFrame.sizeDelta = new Vector2(400f, expanded ? 512f : 258f);
+            menuCard.sizeDelta = new Vector2(376f, expanded ? 488f : 234f);
+            titleText.rectTransform.anchoredPosition = new Vector2(0f, expanded ? 198f : 73f);
 
             if (enemyPage && enemyStatsText)
             {
@@ -199,16 +186,6 @@ if (settings != null)
                 enemyStatsText.text = $"Enemies in arena: {alive}\nResume to fight";
             }
 
-            if (dummyPage && dummyStatsText)
-            {
-                int enemies = 0, players = 0;
-                foreach (var dummy in TrainingDummy.All)
-                {
-                    if (dummy.isPlayerDummy) players++;
-                    else enemies++;
-                }
-                dummyStatsText.text = $"Enemy: {enemies}   Player: {players}\nResume to watch";
-            }
         }
 
         void Load(string sceneName)
@@ -357,6 +334,7 @@ if (settings != null)
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 50;
+            canvas.pixelPerfect = true;
 
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -366,13 +344,7 @@ if (settings != null)
             canvasGo.AddComponent<GraphicRaycaster>();
             var rootRect = canvasGo.GetComponent<RectTransform>();
 
-            // Top-right Pause button
-            var pauseBtn = CreateStyledButton("PauseButton", rootRect, new Vector2(148f, 48f), new Vector2(-24f, -18f), "II  Pause", 19, () => SetPaused(true));
-            var pRect = pauseBtn.GetComponent<RectTransform>();
-            pRect.anchorMin = new Vector2(1f, 1f);
-            pRect.anchorMax = new Vector2(1f, 1f);
-            pRect.pivot = new Vector2(1f, 1f);
-            pauseBtnObj = pauseBtn.gameObject;
+            BuildExperienceHud(rootRect);
 
             // Dimmed overlay
             var dimRect = CreateRect("PauseOverlay", rootRect, Vector2.zero, Vector2.zero);
@@ -383,54 +355,54 @@ if (settings != null)
             overlayObj = dimRect.gameObject;
 
             // Outer oak wood panel
-            var woodFrame = CreateRect("WoodPanel", dimRect, new Vector2(400f, 460f), Vector2.zero);
+            var woodFrame = CreateRect("WoodPanel", dimRect, new Vector2(400f, 512f), Vector2.zero);
+            menuFrame = woodFrame;
             woodFrame.gameObject.AddComponent<Image>().color = WoodDark;
             var woodOut = woodFrame.gameObject.AddComponent<Outline>();
             woodOut.effectColor = BronzeTrim;
             woodOut.effectDistance = new Vector2(2f, -2f);
 
             // Inner parchment panel
-            var card = CreateRect("ParchmentCard", woodFrame, new Vector2(376f, 436f), Vector2.zero);
+            var card = CreateRect("ParchmentCard", woodFrame, new Vector2(376f, 488f), Vector2.zero);
+            menuCard = card;
             card.gameObject.AddComponent<Image>().color = Parchment;
             var cardOut = card.gameObject.AddComponent<Outline>();
             cardOut.effectColor = new Color(0.55f, 0.39f, 0.20f, 0.7f);
             cardOut.effectDistance = new Vector2(1.5f, -1.5f);
 
             // Title
-            var titleRect = CreateRect("Title", card, new Vector2(340f, 52f), new Vector2(0f, 165f));
+            var titleRect = CreateRect("Title", card, new Vector2(340f, 52f), new Vector2(0f, 198f));
             titleText = titleRect.gameObject.	AddComponent<TextMeshProUGUI>();
             titleText.font = uiFont;
-            titleText.fontSize = 32;
+            titleText.fontSize = 34;
             titleText.fontStyle = FontStyles.Bold;
             titleText.alignment = TextAlignmentOptions.Center;
             titleText.color = InkDark;
 
             // Main page
-            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 300f), new Vector2(0f, -24f));
+            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 135f), new Vector2(0f, -27f));
             mainPageObj = mainRect.gameObject;
             var mainSize = new Vector2(280f, 50f);
             CreateStyledButton("ResumeBtn", mainRect, mainSize,
-    new Vector2(0f, 112f), "Back to Settings", 21, () =>
+    new Vector2(0f, 30f), FindAnyObjectByType<PauseMenuManager>() ? "Back to Settings" : "Resume", 21, () =>
 {
     if (FindAnyObjectByType<PauseMenuManager>() != null)
         CloseToSettings();
     else
         SetPaused(false);
 });
-            var arenaBtn = CreateStyledButton("ArenaBtn", mainRect, mainSize, new Vector2(0f, 52f), "Arena", 21, () =>
-            {
-                if (InArena) { enemyPage = true; RefreshView(); }
-                else OpenArena();
-            });
-            arenaBtnLabel = arenaBtn.GetComponentInChildren<TextMeshProUGUI>();
-            CreateStyledButton("DummiesBtn", mainRect, mainSize, new Vector2(0f, -8f), "Spawn Dummies", 21, () => { dummyPage = true; RefreshView(); });
-            var spawnBtn = CreateStyledButton("SpawnBtn", mainRect, mainSize, new Vector2(0f, -68f), "Back to Spawn", 21, () =>
-            {
-                if (InArena) GoBack();
-                else GoToArena();
-            });
-            spawnBtnLabel = spawnBtn.GetComponentInChildren<TextMeshProUGUI>();
-            CreateStyledButton("HitEnemiesBtn", mainRect, mainSize, new Vector2(0f, -128f), "Test: Hit Enemies", 21, () => HitNearbyEnemies());
+
+            audioButtonObj = CreateStyledButton("AudioSettingsBtn", mainRect, mainSize, new Vector2(0f, -34f),
+                "Audio Settings", 21, () => { audioPage = true; RefreshView(); }).gameObject;
+
+            var audioRect = CreateRect("AudioSettingsPage", card, new Vector2(340f, 350f), new Vector2(0f, -24f));
+            audioPageObj = audioRect.gameObject;
+            CreateVolumeSlider(audioRect, "Master", "MasterVolume", 126f, (m, v) => m.SetMasterVolume(v));
+            CreateVolumeSlider(audioRect, "Music", "MusicVolume", 61f, (m, v) => m.SetMusicVolume(v));
+            CreateVolumeSlider(audioRect, "Forest ambience", "AmbienceVolume", -4f, (m, v) => m.SetAmbienceVolume(v));
+            CreateVolumeSlider(audioRect, "Sound effects", "SFXVolume", -69f, (m, v) => m.SetSFXVolume(v));
+            CreateStyledButton("AudioBackBtn", audioRect, mainSize, new Vector2(0f, -143f), "Back", 19,
+                () => { audioPage = false; RefreshView(); });
 
             // Enemy spawn page (arena only): one button per roster entry.
             var enemyRect = CreateRect("EnemyPage", card, new Vector2(340f, 340f), new Vector2(0f, -34f));
@@ -455,20 +427,95 @@ if (settings != null)
             enemyStatsText.alignment = TextAlignmentOptions.Center;
             enemyStatsText.color = InkDark;
 
-            // Dummies page
-            var dummyRect = CreateRect("DummyPage", card, new Vector2(340f, 340f), new Vector2(0f, -34f));
-            dummyPageObj = dummyRect.gameObject;
-            CreateStyledButton("EnemyDummyBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, 108f), "+ Enemy Dummy", 19, () => SpawnDummy(false));
-            CreateStyledButton("PlayerDummyBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, 44f), "+ Player Dummy", 19, () => SpawnDummy(true));
-            CreateStyledButton("ClearDummiesBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, -20f), "Clear Dummies", 19, ClearDummies);
-            CreateStyledButton("BackBtn", dummyRect, new Vector2(280f, 52f), new Vector2(0f, -84f), "Back", 19, () => { dummyPage = false; RefreshView(); });
+        }
 
-            var statsRect = CreateRect("DummyStats", dummyRect, new Vector2(320f, 48f), new Vector2(0f, -142f));
-            dummyStatsText = statsRect.gameObject.	AddComponent<TextMeshProUGUI>();
-            dummyStatsText.font = uiFont;
-            dummyStatsText.fontSize = 15;
-            dummyStatsText.alignment = TextAlignmentOptions.Center;
-            dummyStatsText.color = InkDark;
+        void BuildExperienceHud(RectTransform root)
+        {
+            var frame = CreateRect("Experience HUD", root, new Vector2(216f, 58f), Vector2.zero);
+            frame.anchorMin = frame.anchorMax = frame.pivot = Vector2.one;
+            frame.anchoredPosition = new Vector2(-24f, -18f);
+            var background = frame.gameObject.AddComponent<Image>();
+            background.color = WoodDark;
+            background.raycastTarget = false;
+            var trim = frame.gameObject.AddComponent<Outline>();
+            trim.effectColor = BronzeTrim;
+            trim.effectDistance = new Vector2(1.5f, -1.5f);
+            experienceHud = frame.gameObject;
+
+            experienceLabel = CreateRect("Experience Label", frame, new Vector2(194f, 26f), new Vector2(0f, 10f))
+                .gameObject.AddComponent<TextMeshProUGUI>();
+            experienceLabel.font = uiFont;
+            experienceLabel.fontSize = 18f;
+            experienceLabel.fontStyle = FontStyles.Bold;
+            experienceLabel.color = Parchment;
+            experienceLabel.alignment = TextAlignmentOptions.Center;
+            experienceLabel.raycastTarget = false;
+
+            var track = CreateRect("Experience Track", frame, new Vector2(194f, 10f), new Vector2(0f, -13f));
+            var trackImage = track.gameObject.AddComponent<Image>();
+            trackImage.color = new Color32(30, 20, 16, 255);
+            trackImage.raycastTarget = false;
+
+            experienceFill = CreateRect("Experience Progress", track, Vector2.zero, Vector2.zero);
+            experienceFill.anchorMin = Vector2.zero;
+            experienceFill.anchorMax = new Vector2(0f, 1f);
+            var fill = experienceFill.gameObject.AddComponent<Image>();
+            fill.color = BronzeTrim;
+            fill.raycastTarget = false;
+            UpdateExperienceHud();
+        }
+
+        void LateUpdate() => UpdateExperienceHud();
+
+        void UpdateExperienceHud()
+        {
+            if (!experienceHud) return;
+            bool show = Time.timeScale > 0f;
+            if (experienceHud.activeSelf != show) experienceHud.SetActive(show);
+            int xp = PlayerCombat.SessionExperience;
+            if (xp == shownExperience) return;
+            shownExperience = xp;
+            int threshold = PlayerCombat.ExperiencePerLevel;
+            int progress = xp % threshold;
+            experienceLabel.text = $"Lv {1 + xp / threshold}   •   {progress} / {threshold} XP";
+            experienceFill.anchorMax = new Vector2((float)progress / threshold, 1f);
+        }
+
+        void CreateVolumeSlider(RectTransform parent, string label, string preference, float y, System.Action<AudioSettingsManager, float> apply)
+        {
+            var text = CreateRect(label + " Label", parent, new Vector2(280f, 24f), new Vector2(0f, y + 18f))
+                .gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = uiFont;
+            text.fontSize = 20f;
+            text.fontStyle = FontStyles.Bold;
+            text.color = InkDark;
+            text.raycastTarget = false;
+
+            var rect = CreateRect(label + " Slider", parent, new Vector2(280f, 24f), new Vector2(0f, y - 8f));
+            var track = CreateRect("Track", rect, Vector2.zero, Vector2.zero);
+            track.anchorMin = new Vector2(0f, 0.3f);
+            track.anchorMax = new Vector2(1f, 0.7f);
+            track.gameObject.AddComponent<Image>().color = WoodDark;
+            var area = CreateRect("Handle Area", rect, new Vector2(-18f, 0f), Vector2.zero);
+            area.anchorMin = Vector2.zero;
+            area.anchorMax = Vector2.one;
+            var handle = CreateRect("Handle", area, new Vector2(18f, 22f), Vector2.zero);
+            var image = handle.gameObject.AddComponent<Image>();
+            image.color = BronzeTrim;
+
+            var slider = rect.gameObject.AddComponent<Slider>();
+            slider.targetGraphic = image;
+            slider.handleRect = handle;
+            slider.maxValue = 100f;
+            slider.wholeNumbers = true;
+            slider.SetValueWithoutNotify(PlayerPrefs.GetFloat(preference, 100f));
+            text.text = $"{label}: {slider.value:0}%";
+            slider.onValueChanged.AddListener(value =>
+            {
+                text.text = $"{label}: {value:0}%";
+                var manager = FindAnyObjectByType<AudioSettingsManager>();
+                if (manager) apply(manager, value);
+            });
         }
 
         Button CreateStyledButton(string name, RectTransform parent, Vector2 size, Vector2 pos, string label, int fontSize, UnityEngine.Events.UnityAction onClick)
@@ -495,7 +542,8 @@ if (settings != null)
             var txt = txtRect.gameObject.	AddComponent<TextMeshProUGUI>();
             txt.font = uiFont;
             txt.text = label;
-            txt.fontSize = fontSize;
+            txt.fontSize = fontSize + 2;
+            txt.margin = new Vector4(10f, 1f, 10f, 1f);
             txt.fontStyle = FontStyles.Bold;
             txt.alignment = TextAlignmentOptions.Center;
             txt.color = InkDark;
@@ -512,6 +560,80 @@ if (settings != null)
             rt.sizeDelta = size;
             rt.anchoredPosition = pos;
             return rt;
+        }
+    }
+
+    internal static class GameUIFont
+    {
+        static Font inter;
+        static Font builtIn;
+        static TMP_FontAsset interSdf;
+        static TMP_FontAsset originalDefault;
+        static bool isReady;
+
+        static void EnsureFont()
+        {
+            if (isReady) return;
+            isReady = true;
+            builtIn = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            inter = Resources.Load<Font>("CombatGodsInter");
+            originalDefault = TMP_Settings.defaultFontAsset;
+            if (!inter) return;
+            interSdf = TMP_FontAsset.CreateFontAsset(inter, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024);
+            if (interSdf)
+            {
+                interSdf.name = "Combat Gods Inter SDF";
+                if (originalDefault)
+                    interSdf.fallbackFontAssetTable = new List<TMP_FontAsset> { originalDefault };
+            }
+        }
+
+        public static Font Legacy
+        {
+            get { EnsureFont(); return inter ? inter : builtIn; }
+        }
+
+        public static TMP_FontAsset Tmp
+        {
+            get { EnsureFont(); return interSdf ? interSdf : originalDefault; }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            EnsureFont();
+            if (interSdf) TMP_Settings.defaultFontAsset = interSdf;
+            SceneManager.sceneLoaded -= ApplyAuthoredText;
+            SceneManager.sceneLoaded += ApplyAuthoredText;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void ApplyFirstScene() => ApplyAuthoredText(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
+        // Only game scenes; explicitly different/icon fonts and sample scenes retain their own typography.
+        static void ApplyAuthoredText(Scene scene, LoadSceneMode mode)
+        {
+            if (!scene.IsValid() || !scene.isLoaded || !scene.path.StartsWith("Assets/Scenes/")) return;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (inter)
+                {
+                    foreach (var text in root.GetComponentsInChildren<Text>(true))
+                        if (!text.font || text.font == builtIn) text.font = inter;
+
+                    foreach (var text in root.GetComponentsInChildren<TextMesh>(true))
+                    {
+                        if (text.font && text.font != builtIn) continue;
+                        text.font = inter;
+                        if (text.TryGetComponent<MeshRenderer>(out var renderer))
+                            renderer.sharedMaterial = inter.material;
+                    }
+                }
+
+                if (interSdf)
+                    foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+                        if (!text.font || text.font == originalDefault) text.font = interSdf;
+            }
         }
     }
 }

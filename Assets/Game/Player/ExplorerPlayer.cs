@@ -70,6 +70,8 @@ public AudioClip runClip;
 
         void Update()
         {
+        if (MossgateStory.OpeningActive) return;
+
             
     if (PauseMenuManager.IsPaused)
 {
@@ -105,7 +107,7 @@ public AudioClip runClip;
             speed *= movementMultiplier;
             Grounded = controller.isGrounded;
             if(Grounded && VerticalSpeed < 0) VerticalSpeed = -2;
-            if(canMove && !blocking && Grounded && jump.WasPressedThisFrame()
+            if(canMove && !blocking && Grounded && jump.WasPressedThisFrame() && !MossgateStory.ConsumedJumpThisFrame
                 && (!combat || !combat.enabled || combat.State != "Attack" || (combat.allowJumpCancel && combat.TryCancelAttack())))
             {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false;}
             VerticalSpeed += gravity * Time.deltaTime;
@@ -216,7 +218,7 @@ public AudioClip runClip;
             }
             if(!input) return;
             if(lockToggle.WasPressedThisFrame()) {if(LockedTarget)ClearLockTarget();else SelectLockTarget();}
-            if(LockedTarget && nextTarget.WasPressedThisFrame())SelectLockTarget(1);
+            if(LockedTarget && !FishingHUD.CapturesUse && nextTarget.WasPressedThisFrame())SelectLockTarget(1);
             if(LockedTarget && previousTarget.WasPressedThisFrame())SelectLockTarget(-1);
         }
         void OnGUI()

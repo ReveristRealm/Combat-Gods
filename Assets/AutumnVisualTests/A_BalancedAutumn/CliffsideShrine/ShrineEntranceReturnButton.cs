@@ -48,6 +48,7 @@ namespace CombatGods
 
         private void OnGoBack(InputAction.CallbackContext context)
         {
+            if (FishingHUD.CapturesUse) return;
             if (!CanUse)
                 return;
 

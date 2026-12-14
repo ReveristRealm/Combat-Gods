@@ -6,6 +6,7 @@ namespace CombatGods
     {
         public Health health;
         public AudioSource audioSource;
+        [SerializeField] private AudioClip hurtClip;
         [Header("Additional Damage Sounds")]
         public AudioClip heavyHurtClip;
         public AudioClip deathClip;
@@ -53,10 +54,9 @@ namespace CombatGods
     return;
 }
 
-    if (audioSource.clip != null)
-{
-    audioSource.PlayOneShot(audioSource.clip);
-}
+    var clip = hurtClip ? hurtClip : audioSource.clip;
+    if (clip)
+        audioSource.PlayOneShot(clip);
 
 if (heavyHurtClip != null)
 {

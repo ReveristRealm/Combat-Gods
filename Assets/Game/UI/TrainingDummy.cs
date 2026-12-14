@@ -86,10 +86,12 @@ namespace CombatGods
             body.localRotation = Quaternion.Euler(-tilt, 0, 0); // wobble, or fall over when "dead"
         }
 
+        GUIStyle barLabel;
+
         void OnGUI()
         {
             var cam = Camera.main;
-            if (!cam || Time.timeScale == 0f) return; // don't draw over the pause panel
+            if (!cam || !Health || Health.IsDead || Time.timeScale == 0f) return;
             var screen = cam.WorldToScreenPoint(transform.position + Vector3.up * 1.9f);
             if (screen.z <= 0 || screen.z > 30) return;
 
@@ -100,7 +102,8 @@ namespace CombatGods
             GUI.color = isPlayerDummy ? new Color(0.3f, 0.7f, 1f) : new Color(1f, 0.3f, 0.25f);
             GUI.DrawTexture(new Rect(x + 1, y + 1, 98 * Health.Normalized, 8), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(x - 20, y - 20, 160, 20), $"{name}  {Mathf.CeilToInt(Health.Current)}");
+            barLabel ??= new GUIStyle(GUI.skin.label) { font = GameUIFont.Legacy, fontStyle = FontStyle.Bold };
+            GUI.Label(new Rect(x - 20, y - 20, 160, 20), $"{name}  {Mathf.CeilToInt(Health.Current)}", barLabel);
             GUI.color = old;
         }
     }

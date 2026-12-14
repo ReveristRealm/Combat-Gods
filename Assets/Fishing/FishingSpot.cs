@@ -6,7 +6,7 @@ namespace CombatGods
     /// <summary>
     /// A place to fish. Press E to cast, wait for the bobber to dip, press E in time to hook,
     /// then hold E to reel and let go when the line strains. Q puts the rod away.
-    /// Catches heal the player a little and are recorded in <see cref="FishingLog"/>.
+    /// Catches are stored for healing and are recorded in <see cref="FishingLog"/>.
     /// </summary>
     public sealed class FishingSpot : MiniGameZone
     {
@@ -75,6 +75,7 @@ namespace CombatGods
         public float Progress { get; private set; }
         public FishType Hooked { get; private set; }
         public string Message { get; private set; } = "";
+        public bool CanChooseCatch => CurrentPhase == Phase.Showing && !catchChoiceMade;
         public bool Nibbling => CurrentPhase == Phase.Waiting && nibbleTimer > 0f;
 
         /// <summary>Fires on every catch with the fish's name (for sounds, objectives, story flags).</summary>
@@ -85,6 +86,7 @@ namespace CombatGods
         GameObject rod, bobber, shownFish;
         Transform rodTip;
         LineRenderer line;
+        bool eatReady, catchChoiceMade;
         float timer, nibbleTimer, nextNibble, reelTime, surgeTimer;
         bool surging;
         Vector3 castStart;
@@ -274,8 +276,9 @@ namespace CombatGods
             line.enabled = false;
             Message = "You caught a " + caught.displayName + "!";
 
-            Health health = Player.GetComponent<Health>();
-            if (health) health.Heal(caught.heal);
+            FishingLog.Store(caught.displayName, caught.heal);
+            FishingHUD.Ensure();
+            eatReady = catchChoiceMade = false;
             FishingLog.Record(caught.displayName);
             FishCaught?.Invoke(caught.displayName);
 
@@ -295,7 +298,21 @@ namespace CombatGods
         {
             if (shownFish)
                 shownFish.transform.Rotate(0f, 120f * Time.deltaTime, 0f, Space.World);
-            if (timer >= 2.2f)
+            if (!Use.IsPressed()) eatReady = true;
+            if (CanChooseCatch && eatReady && Use.WasPressedThisFrame())
+            {
+                if (FishingLog.TryEat(Player.GetComponent<Health>(), latest: true))
+                    Message = "Ate a fish and restored health.";
+                else
+                    Message = "Fish kept in inventory.";
+                // Keep the minigame input lock until the next frame, so E cannot
+                // also interact with an object or switch a combat target.
+                catchChoiceMade = true;
+                timer = 3.4f;
+                return;
+            }
+
+            if (timer >= 4f)
                 Finish(true);
         }
 

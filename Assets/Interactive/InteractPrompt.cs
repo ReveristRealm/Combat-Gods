@@ -103,7 +103,7 @@ namespace CombatGods
             }
 
             current = canAct ? FindNearest() : null;
-            bool pressed = canAct && use.WasPressedThisFrame();
+            bool pressed = canAct && !FishingHUD.CapturesUse && use.WasPressedThisFrame();
 
             if (messageOpen)
             {
@@ -219,7 +219,7 @@ namespace CombatGods
 
             label = new GameObject("Text", typeof(RectTransform)).AddComponent<Text>();
             label.transform.SetParent(inset, false);
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = GameUIFont.Legacy;
             label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.24f, 0.14f, 0.06f);

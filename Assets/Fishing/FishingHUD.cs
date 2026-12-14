@@ -1,5 +1,10 @@
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace CombatGods
 {
@@ -11,14 +16,51 @@ namespace CombatGods
     public sealed class FishingHUD : MonoBehaviour
     {
         static FishingHUD instance;
+        static bool TogglePressed(Keyboard keyboard) => keyboard != null &&
+            keyboard.tKey.wasPressedThisFrame && !keyboard.leftShiftKey.isPressed && !keyboard.rightShiftKey.isPressed;
+
+        public static bool CapturesUse => instance && MiniGameZone.Active == null &&
+            Time.timeScale > 0f && !PauseMenuManager.IsPaused &&
+            (instance.inventoryOpen || instance.toggleFrame == Time.frameCount ||
+             (instance.inventory.activeSelf && TogglePressed(Keyboard.current)));
+
+        int toggleFrame = -1, selectedIndex, catchesShown;
+        float shortcutRemaining, eatFeedbackUntil;
+        string eatFeedback;
+        bool showedShortcut;
+        GameObject inventoryShortcut;
 
         GameObject panel, bars;
-        Text label;
+        TextMeshProUGUI label, inventoryTitle, inventoryItems, inventoryHint;
+        GameObject inventory, inventoryDetails;
+        RectTransform detailsRect;
+        bool inventoryOpen;
+        int inventoryVersion = -1, inventoryPage;
+        const int ItemsPerPage = 5;
+        readonly Dictionary<(string Name, float Heal), int> stacks =
+            new Dictionary<(string, float), int>();
+        readonly StringBuilder itemText = new StringBuilder();
+        ExplorerPlayer inventoryPlayer;
         RectTransform tensionFill, progressFill;
         Image tensionImage;
         FishingSpot[] spots = new FishingSpot[0];
         float nextSearch, messageUntil;
         string lastMessage = "";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            SceneManager.sceneLoaded -= EnsureForGameplayScene;
+            SceneManager.sceneLoaded += EnsureForGameplayScene;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void EnsureForFirstScene() => EnsureForGameplayScene(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+
+        static void EnsureForGameplayScene(Scene scene, LoadSceneMode mode)
+        {
+            if (!instance && FindAnyObjectByType<ExplorerPlayer>()) Ensure();
+        }
 
         public static void Ensure()
         {
@@ -38,6 +80,7 @@ namespace CombatGods
                 spots = FindObjectsByType<FishingSpot>();
             }
 
+            UpdateInventory();
             string text = null;
             bool showBars = false;
             FishingSpot active = MiniGameZone.Active as FishingSpot;
@@ -45,6 +88,8 @@ namespace CombatGods
             if (active)
             {
                 text = active.Message;
+                if (active.CanChooseCatch && FishingLog.StoredFish > 0)
+                    text += "  |  E: Eat  /  Wait: Keep";
                 showBars = active.CurrentPhase == FishingSpot.Phase.Reeling;
                 if (showBars)
                 {
@@ -75,6 +120,109 @@ namespace CombatGods
             if (bars.activeSelf != (show && showBars)) bars.SetActive(show && showBars);
         }
 
+        void UpdateInventory()
+        {
+            if (!inventoryPlayer || !inventoryPlayer.isActiveAndEnabled)
+                inventoryPlayer = FindAnyObjectByType<ExplorerPlayer>();
+            var health = inventoryPlayer ? inventoryPlayer.GetComponent<Health>() : null;
+            bool show = health && !health.IsDead && Time.timeScale > 0f && !PauseMenuManager.IsPaused;
+            if (inventory.activeSelf != show) inventory.SetActive(show);
+            if (!show) return;
+
+            var keyboard = Keyboard.current;
+            bool busy = MiniGameZone.Active != null;
+            if (busy) inventoryOpen = false;
+            bool toggled = !busy && TogglePressed(keyboard);
+            if (toggled)
+            {
+                inventoryOpen = !inventoryOpen;
+                toggleFrame = Time.frameCount;
+                eatFeedbackUntil = 0f;
+            }
+
+            bool hintReady = !busy && !inventoryOpen && Application.isFocused &&
+                Cursor.lockState == CursorLockMode.Locked && inventory.activeInHierarchy;
+            if (hintReady && (!showedShortcut || FishingLog.Total > catchesShown))
+            {
+                showedShortcut = true;
+                catchesShown = FishingLog.Total;
+                shortcutRemaining = 3f;
+            }
+            bool showShortcut = hintReady && shortcutRemaining > 0f;
+            if (inventoryShortcut.activeSelf != showShortcut) inventoryShortcut.SetActive(showShortcut);
+            if (showShortcut) shortcutRemaining -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            inventoryDetails.SetActive(inventoryOpen);
+            if (!inventoryOpen) return;
+
+            bool changed = inventoryVersion != FishingLog.InventoryVersion;
+            if (changed)
+            {
+                inventoryVersion = FishingLog.InventoryVersion;
+                FishingLog.GetInventory(stacks);
+            }
+
+            int oldIndex = selectedIndex;
+            if (keyboard != null)
+            {
+                if (keyboard.upArrowKey.wasPressedThisFrame) selectedIndex--;
+                if (keyboard.downArrowKey.wasPressedThisFrame) selectedIndex++;
+            }
+            selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, stacks.Count - 1));
+            if (changed || oldIndex != selectedIndex || toggled)
+            {
+                inventoryPage = selectedIndex / ItemsPerPage;
+                itemText.Clear();
+                int index = -1, rows = 0;
+                foreach (var entry in stacks)
+                {
+                    ++index;
+                    if (index < inventoryPage * ItemsPerPage) continue;
+                    if (rows == ItemsPerPage) break;
+                    if (rows++ > 0) itemText.AppendLine();
+                    itemText.Append(index == selectedIndex ? "▶ " : "    ");
+                    itemText.Append(entry.Key.Name).Append(" ×").Append(entry.Value)
+                            .Append("  ·  Restores ").Append(entry.Key.Heal.ToString("0.#")).Append(" HP");
+                }
+                if (rows == 0) itemText.Append("Nothing stored yet");
+                inventoryItems.text = itemText.ToString();
+                detailsRect.sizeDelta = new Vector2(detailsRect.sizeDelta.x, 106f + 33f * Mathf.Max(1, rows));
+            }
+
+            if (!toggled && keyboard != null && keyboard.eKey.wasPressedThisFrame)
+            {
+                eatFeedback = "Nothing to eat yet";
+                eatFeedbackUntil = Time.unscaledTime + 2.5f;
+                int index = 0;
+                foreach (var entry in stacks)
+                {
+                    if (index++ != selectedIndex) continue;
+                    if (health.Current >= health.maxHealth)
+                    {
+                        eatFeedback = "Already at full health. Fish kept.";
+                        break;
+                    }
+
+                    float before = health.Current;
+                    eatFeedback = FishingLog.TryEatStack(health, entry.Key)
+                        ? $"Ate {entry.Key.Name}. Restored {health.Current - before:0.#} HP."
+                        : "Couldn't eat that fish. Fish kept.";
+                    break;
+                }
+            }
+
+            string hint = Time.unscaledTime < eatFeedbackUntil ? eatFeedback :
+                          FishingLog.StoredFish == 0 ? "Catch fish to fill your inventory" :
+                          "↑ ↓ Select  ·  E Eat";
+            if (inventoryHint.text != hint || changed || oldIndex != selectedIndex || toggled)
+            {
+                inventoryHint.text = hint;
+                float itemsWidth = inventoryItems.GetPreferredValues(inventoryItems.text, 10000f, 0f).x;
+                float hintWidth = inventoryHint.GetPreferredValues(hint, 10000f, 0f).x;
+                detailsRect.sizeDelta = new Vector2(Mathf.Max(230f, Mathf.Ceil(Mathf.Max(itemsWidth, hintWidth)) + 42f),
+                    detailsRect.sizeDelta.y);
+            }
+        }
+
         static void SetFill(RectTransform fill, float value) => fill.anchorMax = new Vector2(Mathf.Clamp01(value), 1f);
 
         void Build()
@@ -82,6 +230,7 @@ namespace CombatGods
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 6;
+            canvas.pixelPerfect = true;
             var scaler = gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -95,15 +244,7 @@ namespace CombatGods
             var inset = (RectTransform)NewImage("Parchment", frame, new Color(0.93f, 0.85f, 0.66f, 0.97f)).transform;
             Stretch(inset, 6f);
 
-            label = new GameObject("Text", typeof(RectTransform)).AddComponent<Text>();
-            label.transform.SetParent(inset, false);
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 30;
-            label.fontStyle = FontStyle.Bold;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = new Color(0.24f, 0.14f, 0.06f);
-            label.raycastTarget = false;
-            Stretch((RectTransform)label.transform, 0f);
+            label = NewText("Prompt", inset, 34, TextAlignmentOptions.Center, new Color(0.24f, 0.14f, 0.06f));
 
             bars = new GameObject("Bars", typeof(RectTransform));
             var barsRect = (RectTransform)bars.transform;
@@ -116,6 +257,49 @@ namespace CombatGods
             tensionFill = Bar("Line Tension", barsRect, 34f, out tensionImage);
             progressFill = Bar("Reel", barsRect, 0f, out Image reelImage);
             reelImage.color = new Color(0.25f, 0.5f, 0.75f);
+
+            var edge = new Color(0.49f, 0.32f, 0.16f, 1f);
+            var backing = new Color(0.12f, 0.08f, 0.055f, 0.99f);
+            var cream = new Color(1f, 0.94f, 0.79f);
+            inventory = NewImage("Inventory", transform, edge);
+            var slot = (RectTransform)inventory.transform;
+            slot.anchorMin = slot.anchorMax = slot.pivot = Vector2.zero;
+            slot.anchoredPosition = new Vector2(28f, 26f);
+            var slotInset = (RectTransform)NewImage("Inventory Backing", slot, backing).transform;
+            Stretch(slotInset, 3f);
+            inventoryTitle = NewText("Inventory Title", slotInset, 30, TextAlignmentOptions.MidlineLeft, cream);
+            Stretch(inventoryTitle.rectTransform, 14f);
+            inventoryTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            inventoryTitle.text = "Inventory";
+            float titleWidth = inventoryTitle.GetPreferredValues(inventoryTitle.text, 10000f, 0f).x;
+            slot.sizeDelta = new Vector2(Mathf.Max(215f, Mathf.Ceil(titleWidth) + 40f), 56f);
+            inventoryShortcut = NewImage("Inventory Shortcut", slot, backing);
+            var shortcutRect = (RectTransform)inventoryShortcut.transform;
+            shortcutRect.anchorMin = shortcutRect.anchorMax = shortcutRect.pivot = Vector2.zero;
+            shortcutRect.anchoredPosition = new Vector2(0f, 64f);
+            var shortcutText = NewText("Shortcut Label", shortcutRect, 22, TextAlignmentOptions.Center, cream);
+            shortcutText.textWrappingMode = TextWrappingModes.NoWrap;
+            shortcutText.text = "Press T to open Inventory";
+            float shortcutWidth = shortcutText.GetPreferredValues(shortcutText.text, 10000f, 0f).x;
+            shortcutRect.sizeDelta = new Vector2(Mathf.Max(240f, Mathf.Ceil(shortcutWidth) + 28f), 41f);
+            inventoryShortcut.SetActive(false);
+
+            inventoryDetails = NewImage("Inventory Contents", slot, edge);
+            detailsRect = (RectTransform)inventoryDetails.transform;
+            detailsRect.anchorMin = detailsRect.anchorMax = detailsRect.pivot = Vector2.zero;
+            detailsRect.anchoredPosition = new Vector2(0f, 64f);
+            var body = (RectTransform)NewImage("Contents Backing", detailsRect, backing).transform;
+            Stretch(body, 3f);
+            inventoryItems = NewText("Item List", body, 28, TextAlignmentOptions.TopLeft, cream);
+            inventoryItems.richText = false;
+            inventoryItems.rectTransform.offsetMin = new Vector2(15f, 60f);
+            inventoryItems.rectTransform.offsetMax = new Vector2(-15f, -14f);
+            inventoryHint = NewText("Item Controls", body, 24, TextAlignmentOptions.BottomLeft, new Color(0.94f, 0.79f, 0.55f));
+            inventoryHint.richText = false;
+            inventoryHint.rectTransform.offsetMin = new Vector2(15f, 12f);
+            inventoryHint.rectTransform.offsetMax = new Vector2(-15f, -12f);
+            inventoryDetails.SetActive(false);
+            inventory.SetActive(false);
 
             bars.SetActive(false);
             panel.SetActive(false);
@@ -138,17 +322,24 @@ namespace CombatGods
             fill.offsetMin = new Vector2(4f, 4f);
             fill.offsetMax = new Vector2(-4f, -4f);
 
-            var text = new GameObject("Label", typeof(RectTransform)).AddComponent<Text>();
-            text.transform.SetParent(back, false);
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 18;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = new Color(0.95f, 0.9f, 0.78f);
-            text.text = title;
-            text.raycastTarget = false;
-            Stretch((RectTransform)text.transform, 0f);
+            NewText(title + " Label", back, 21, TextAlignmentOptions.Center, new Color(0.98f, 0.94f, 0.85f)).text = title;
             return fill;
+        }
+
+        static TextMeshProUGUI NewText(string title, Transform parent, float size, TextAlignmentOptions alignment, Color color)
+        {
+            var text = new GameObject(title, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            text.transform.SetParent(parent, false);
+            var font = GameUIFont.Tmp;
+            if (font) text.font = font;
+            text.fontSize = size;
+            text.fontStyle = FontStyles.Bold;
+            text.margin = new Vector4(4f, 1f, 4f, 1f);
+            text.alignment = alignment;
+            text.color = color;
+            text.raycastTarget = false;
+            Stretch(text.rectTransform, 0f);
+            return text;
         }
 
         static GameObject NewImage(string objectName, Transform parent, Color color)
