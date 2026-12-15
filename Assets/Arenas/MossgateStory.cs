@@ -97,8 +97,29 @@ namespace CombatGods
             var host = new GameObject("Mossgate Story");
             DontDestroyOnLoad(host);
             var story = host.AddComponent<MossgateStory>();
+            SceneManager.sceneLoaded += (scene, mode) =>
+            {
+                // Play Again reloads Mossgate on its own: start the story, and the blessings, afresh.
+                if (story && mode == LoadSceneMode.Single && scene.name == "MossgateShrine") story.NewRun();
+            };
             StagcrownBlessing.BlessingGranted += () => story.Tell(Stag, 2.5f);
             FoxBlessing.Granted += () => story.Tell(Fox, 2.5f);
+        }
+
+        void NewRun()
+        {
+            Dismiss();
+            seen.Clear();
+            waiting.Clear();
+            player = null;
+            shrineBell = null;
+            well = null;
+            ruinsSeal = shrineSeal = null;
+            stillmereTerrain = frostveilTerrain = stagcrownHill = stagcrownSkirt = null;
+            fighting = shrineFighting = false;
+            nextSearch = 0f;
+            FoxBlessing.ResetRun();
+            StagcrownBlessing.ResetRun();
         }
 
         /// <summary>Queues a card, unless it has been told already.</summary>

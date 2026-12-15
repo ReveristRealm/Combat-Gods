@@ -38,6 +38,9 @@ namespace CombatGods
         /// <summary>Fires once, when the blessing is first granted.</summary>
         public static event Action BlessingGranted;
 
+        /// <summary>Forgets the blessing for a new run (Play Again). Leaves listeners subscribed.</summary>
+        internal static void ResetRun() => Granted = false;
+
         private DayNightAtmosphere sky;
         private float nextSkySearch;
         private bool wasSwinging;
