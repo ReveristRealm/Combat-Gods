@@ -19,7 +19,7 @@ namespace CombatGods
         public static RectTransform Build(Transform parent)
         {
             var panel = Box("Controls Guide", parent, Panel);
-            panel.sizeDelta = new Vector2(1500f, 760f);
+            panel.sizeDelta = new Vector2(1500f, 800f);
             var trim = panel.gameObject.AddComponent<Outline>();
             trim.effectColor = Trim;
             trim.effectDistance = new Vector2(3f, -3f);
@@ -46,9 +46,9 @@ namespace CombatGods
             Mouse(panel, 560f, 320f, 2);
             Text(panel, "Hold right click: block\nEnemies in front cannot hurt you", 24f, 660f, 340f, 340f, Body, TextAlignmentOptions.Left);
             Row(panel, "Tab", 120f, "Lock on to an enemy", 560f, 480f);
-            Key(panel, "Q", 560f, 560f, 68f);
-            Key(panel, "E", 636f, 560f, 68f);
-            Text(panel, "Switch target", 24f, 724f, 578f, 280f, Body, TextAlignmentOptions.Left);
+            Row(panel, "R", 68f, "Switch target", 560f, 560f);
+            Row(panel, "Q", 68f, "Spin attack", 560f, 640f);
+            Row(panel, "E", 68f, "Shield charge", 560f, 710f);
 
             // World
             Text(panel, "WORLD", 30f, 1060f, 110f, 400f, Heading, TextAlignmentOptions.Left);

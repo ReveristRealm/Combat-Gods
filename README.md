@@ -62,9 +62,11 @@ Side areas and extra scenery are separate scenes that load when their neighbour 
 | **Left mouse button** | Sword attack (click again for a combo) |
 | **Right mouse button** (hold) | Block with the shield |
 | **Tab** or **middle mouse button** | Lock on to an enemy |
-| **Q / E** | Switch the locked target |
+| **R** | Switch the locked target (**Z** goes back) |
+| **E** | Shield charge when there is nothing to use: a short rush forward that bumps the first enemy for 1.5x a normal attack (8 second cooldown) |
+| **Q** | Spin attack: spin for 5 seconds, hitting nearby enemies for 1.2x a normal attack each turn (10 second cooldown) |
 | **E** | Use, read, take, fish; equip or eat in the inventory |
-| **Q** | Stop fishing |
+| **Q** | Stop fishing (inside the fishing spot) |
 | **T** | Open the inventory |
 | **N** | Full map |
 | **Shift + T** | Skip to the next time of day |
