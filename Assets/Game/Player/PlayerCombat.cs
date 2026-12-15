@@ -44,7 +44,7 @@ namespace CombatGods
         float spinEndsAt, spinReadyAt;
 
         [Header("Shield charge (E)")]
-        [Tooltip("Damage, as a multiple of the first auto attack.")] public float chargeDamageScale = 1.5f;
+        [Tooltip("Damage, as a multiple of the first auto attack.")] public float chargeDamageScale = 4f;
         [Min(0)] public float chargeRushSpeed = 18f;
         [Min(.05f)] public float chargeRushSeconds = .5f;
         [Tooltip("Seconds before the charge can be used again.")] public float chargeCooldown = 8f;
@@ -304,7 +304,7 @@ namespace CombatGods
             if (!target || target.IsDead) return;
             bool eligible = target.GetComponent<EnemyBrain>() && !target.GetComponent<TrainingDummy>();
             Vector3 origin = transform.position;
-            target.TakeDamage(damage * WeaponDamage * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
+            target.TakeDamage(damage * WeaponDamage * Difficulty.DamageDealt * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
             if (!target || !eligible || !target.IsDead) return;
 
             AwardExperience(10);
