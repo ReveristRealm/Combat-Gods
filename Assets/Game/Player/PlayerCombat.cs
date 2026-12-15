@@ -114,6 +114,8 @@ namespace CombatGods
             charge = new InputAction("Shield charge", InputActionType.Button, "<Keyboard>/e");
             if(layer < 0) { Debug.LogError("Player Combat Animator layer is missing.", this); enabled = false; }
         }
+        void Start() => PlayerWeapons.ApplyEquipped(player);
+
         void OnEnable()
         {
             if(layer < 0) return;

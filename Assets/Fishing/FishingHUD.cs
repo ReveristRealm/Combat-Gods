@@ -37,8 +37,8 @@ namespace CombatGods
         bool inventoryOpen;
         int inventoryVersion = -1, inventoryPage, weaponVersion = -1;
         readonly List<KeyValuePair<(string Name, float Heal), int>> fishRows = new List<KeyValuePair<(string Name, float Heal), int>>();
-        // Swords come first in the list once the Great Blade is found: row 0 Knight Sword, row 1 Great Blade.
-        static int WeaponRows => PlayerWeapons.HasGreatBlade ? 2 : 0;
+        // Owned swords precede fish, regardless of which pickup was found first.
+        static int WeaponRows => PlayerWeapons.InventoryCount;
         const int ItemsPerPage = 5;
         readonly Dictionary<(string Name, float Heal), int> stacks =
             new Dictionary<(string, float), int>();
@@ -186,9 +186,11 @@ namespace CombatGods
                     itemText.Append(index == selectedIndex ? "▶ " : "    ");
                     if (index < weaponRows)
                     {
-                        bool great = index == 1;
-                        itemText.Append(great ? "Great Blade  ·  heavy, longer reach" : "Knight Sword  ·  fast");
-                        if (great == PlayerWeapons.GreatBladeEquipped) itemText.Append("  ·  Equipped");
+                        var weapon = PlayerWeapons.InventoryWeapon(index);
+                        itemText.Append(PlayerWeapons.Name(weapon)).Append(weapon == PlayerWeapons.Weapon.Oblivion
+                            ? "  ·  +30% damage, normal speed" : weapon == PlayerWeapons.Weapon.GreatBlade
+                            ? "  ·  heavy, longer reach" : "  ·  fast");
+                        if (weapon == PlayerWeapons.Equipped) itemText.Append("  ·  Equipped");
                         continue;
                     }
                     var entry = fishRows[index - weaponRows];
@@ -202,9 +204,10 @@ namespace CombatGods
 
             if (!toggled && keyboard != null && keyboard.eKey.wasPressedThisFrame && selectedIndex < weaponRows)
             {
-                bool great = selectedIndex == 1;
-                PlayerWeapons.Equip(great);
-                eatFeedback = great ? "Equipped the Great Blade." : "Equipped the Knight Sword.";
+                var weapon = PlayerWeapons.InventoryWeapon(selectedIndex);
+                eatFeedback = PlayerWeapons.TryEquip(weapon)
+                    ? "Equipped " + PlayerWeapons.Name(weapon) + "."
+                    : "Finish your current action before switching weapons.";
                 eatFeedbackUntil = Time.unscaledTime + 2.5f;
             }
             else if (!toggled && keyboard != null && keyboard.eKey.wasPressedThisFrame)
