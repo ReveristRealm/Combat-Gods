@@ -53,6 +53,7 @@ namespace CombatGods
         {
             Close();
             PlayerCombat.ResetExperience();
+            PlayerWeapons.Reset();
             SceneManager.LoadScene(FirstScene, LoadSceneMode.Single);
         }
 

@@ -27,6 +27,12 @@ namespace CombatGods
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void ResetExperience() => SessionExperience = 0;
 
+        /// <summary>Set by the equipped weapon (see <see cref="WeaponStand"/>): damage and swing-speed multipliers, extra reach in metres.</summary>
+        public float WeaponDamage { get; set; } = 1f;
+        public float WeaponSpeed { get; set; } = 1f;
+        public float WeaponReach { get; set; }
+        float Reach => range + WeaponReach;
+
         public Swing[] combo = new Swing[4];
         [SerializeField] AudioSource swordAudio;
         [SerializeField] AudioClip[] swordSwingClips;
@@ -66,12 +72,19 @@ namespace CombatGods
         bool CanControl => player.enabled && Time.timeScale > 0 && !health.IsDead && !Staggered;
         bool HasFocus => Application.isFocused && Cursor.lockState == CursorLockMode.Locked;
 
+        float baseArmor = 1f;
+        internal void ApplyDifficulty()
+        {
+            if (health) health.armor = baseArmor / Mathf.Max(0.01f, incomingDamageScale * Difficulty.DamageTaken);
+        }
+
         void Awake()
         {
             player = GetComponent<ExplorerPlayer>(); health = GetComponent<Health>(); animator = player.animator;
             // Health.Awake fills to this maximum after PlayerCombat.Awake runs.
             health.maxHealth += (SessionLevel - 1) * HealthPerLevel;
-            health.armor /= Mathf.Max(0.01f, incomingDamageScale);
+            baseArmor = health.armor;
+            ApplyDifficulty();
             layer = animator.GetLayerIndex("Player Combat");
             attack = new InputAction("Sword attack", InputActionType.Button, "<Mouse>/leftButton");
             block = new InputAction("Shield block", InputActionType.Button, "<Mouse>/rightButton");
@@ -160,7 +173,7 @@ namespace CombatGods
             AnimationClip clip = State == "Attack" ? combo[ComboIndex].clip : State == "Hurt" ? hitReaction : State == "BlockHit" ? defendHit : State == "Dead" ? death : defend;
             if(!clip) { Ready(); return; }
             float old = Progress;
-            float rate = State == "Attack" ? Mathf.Clamp(PlayerSlow.AttackSpeed(player), .05f, 2f) : 1;
+            float rate = State == "Attack" ? Mathf.Clamp(PlayerSlow.AttackSpeed(player), .05f, 2f) * WeaponSpeed : 1;
             Progress += Time.deltaTime * rate / Mathf.Max(.01f, clip.length);
             animator.SetFloat(timeParameter, State == "Block" ? Progress % 1 : Mathf.Min(Progress,.9999f));
             if(State == "Attack")
@@ -178,14 +191,14 @@ namespace CombatGods
         void HitTargets(float damage)
         {
             Vector3 origin = transform.position + Vector3.up * .8f;
-            foreach(var col in Physics.OverlapSphere(origin, range, ~0, QueryTriggerInteraction.Ignore))
+            foreach(var col in Physics.OverlapSphere(origin, Reach, ~0, QueryTriggerInteraction.Ignore))
             {
                 var target = col.GetComponentInParent<Health>();
                 if(!target || target == health || target.IsDead || struck.Contains(target)) continue;
                 bool enemy = target.GetComponent<EnemyBrain>() || (target.TryGetComponent<TrainingDummy>(out var dummy) && !dummy.isPlayerDummy);
                 if(!enemy) continue;
                 Vector3 aim = col.ClosestPoint(origin), flat = aim - origin; flat.y = 0;
-                if(flat.magnitude > range || Vector3.Angle(player.visual.forward,flat) > arc*.5f) continue;
+                if(flat.magnitude > Reach || Vector3.Angle(player.visual.forward,flat) > arc*.5f) continue;
                 Vector3 delta = aim-origin;
                 bool obstructed = false;
                 foreach(var hit in Physics.RaycastAll(origin,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
@@ -201,11 +214,22 @@ namespace CombatGods
             if (!target || target.IsDead) return;
             bool eligible = target.GetComponent<EnemyBrain>() && !target.GetComponent<TrainingDummy>();
             Vector3 origin = transform.position;
-            target.TakeDamage(damage * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
+            target.TakeDamage(damage * WeaponDamage * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
             if (!target || !eligible || !target.IsDead) return;
 
             AwardExperience(10);
             EnemyHealingOrb.DropOnce(target, origin);
+            RewardRoamingDragon(target);
+        }
+
+        // The guardians of the side loops (dragons, and the golem at the east tip) are optional, so beating one pays well.
+        const int RoamingDragonBonus = 100;
+        void RewardRoamingDragon(Health target)
+        {
+            string area = target.gameObject.scene.name;
+            if ((area != "BrookmillWest" && area != "BrookmillEast") || !(target.name.Contains("Dragon") || target.name.Contains("Golem"))) return;
+            AwardExperience(RoamingDragonBonus);
+            InteractPrompt.ShowMessage($"Guardian slain!  +{RoamingDragonBonus} XP", 5f);
         }
 
         void AwardExperience(int amount)
