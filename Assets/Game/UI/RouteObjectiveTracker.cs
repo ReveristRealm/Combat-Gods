@@ -219,8 +219,8 @@ namespace CombatGods
         static string SideText(Stage currentStage, bool fox, bool stag)
         {
             if (currentStage == Stage.Victory || (fox && stag)) return "";
-            return "Optional:  Fox blessing at Stillmere " + (fox ? "(done)" : "(night bell)") +
-                   "   •   Stag blessing at Stagcrown " + (stag ? "(done)" : "(day bell)");
+            if (!fox && !stag) return "Optional: Fox and Stag blessings";
+            return fox ? "Optional: Stag blessing" : "Optional: Fox blessing";
         }
 
         static string GoalText(Stage currentStage)
@@ -231,9 +231,9 @@ namespace CombatGods
                 case Stage.DefeatKing: return "Defeat Zogratis";
                 case Stage.ReachRuins: return "Go to the Autumn Ruins";
                 case Stage.DefeatUsurper: return "Slay the Usurper Dragon";
-                case Stage.ReachFrostveil: return "Climb Frostveil Pass, through the Stone Door";
-                case Stage.RingWinterBell: return "Ring the Winter Bell at the Winter Gate";
-                case Stage.Victory: return "Victory! The seasons turn again.";
+                case Stage.ReachFrostveil: return "Climb Frostveil Pass";
+                case Stage.RingWinterBell: return "Ring the Winter Bell";
+                case Stage.Victory: return "Victory!";
                 default: return "Enter the shrine";
             }
         }
