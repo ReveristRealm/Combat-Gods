@@ -33,6 +33,15 @@ namespace CombatGods
         /// <summary>Shown while the player is in range and the game is idle.</summary>
         public abstract string IdlePrompt { get; }
 
+        /// <summary>Shown while the game runs (timer, score, what to do next).</summary>
+        public virtual string StatusText => "";
+
+        /// <summary>Last result line, kept on screen for a moment after the run ends.</summary>
+        public string ResultText { get; protected set; } = "";
+
+        /// <summary>Fishing holds the player still; games you walk around in return false.</summary>
+        protected virtual bool LocksPlayer => true;
+
         PlayerCombat lockedCombat;
         bool explorerWasEnabled, combatWasEnabled;
 
@@ -94,7 +103,8 @@ namespace CombatGods
         {
             Running = true;
             Active = this;
-            LockPlayer(true);
+            ResultText = "";
+            if (LocksPlayer) LockPlayer(true);
             OnBegin();
             Started.Invoke();
         }
@@ -109,7 +119,7 @@ namespace CombatGods
             if (Active == this)
                 Active = null;
             OnFinish(success);
-            LockPlayer(false);
+            if (LocksPlayer) LockPlayer(false);
             if (notify)
                 (success ? Succeeded : Failed).Invoke();
             Ended.Invoke();
