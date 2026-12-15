@@ -9,8 +9,8 @@ namespace CombatGods
 
         public static Level Current { get; private set; } = Level.Normal;
 
-        /// <summary>Multiplies the damage the player takes. Easy is the game's original balance.</summary>
-        public static float DamageTaken => Current == Level.Easy ? 1f : Current == Level.Normal ? 1.4f : 1.9f;
+        /// <summary>Multiplies the damage the player takes. Normal is the game's original balance.</summary>
+        public static float DamageTaken => Current == Level.Easy ? 0.65f : Current == Level.Normal ? 1f : 1.5f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() => Current = Level.Normal;
