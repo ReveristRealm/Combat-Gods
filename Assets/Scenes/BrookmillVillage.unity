@@ -5125,6 +5125,7 @@ GameObject:
   m_Component:
   - component: {fileID: 59998926}
   - component: {fileID: 59998927}
+  - component: {fileID: 59998928}
   m_Layer: 0
   m_Name: Mill Crate
   m_TagString: Untagged
@@ -5169,6 +5170,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.84000015, y: 0.8400004, z: 0.84000015}
   m_Center: {x: 0, y: 0.4200002, z: 0}
+--- !u!114 &59998928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 59998925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 1
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &62712576
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8533,6 +8566,7 @@ GameObject:
   m_Component:
   - component: {fileID: 79834043}
   - component: {fileID: 79834044}
+  - component: {fileID: 79834045}
   m_Layer: 0
   m_Name: Bridge Crate
   m_TagString: Untagged
@@ -8577,6 +8611,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.79800034, y: 0.79800034, z: 0.79800034}
   m_Center: {x: 0, y: 0.39900017, z: 0}
+--- !u!114 &79834045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79834042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 1
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &81916635
 GameObject:
   m_ObjectHideFlags: 0
@@ -17792,6 +17858,7 @@ GameObject:
   m_Component:
   - component: {fileID: 164726889}
   - component: {fileID: 164726890}
+  - component: {fileID: 164726891}
   m_Layer: 0
   m_Name: Cottage Open Crate
   m_TagString: Untagged
@@ -17836,6 +17903,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0610175, y: 0.6580465, z: 0.6399994}
   m_Center: {x: -0.21050882, y: 0.32902324, z: 0}
+--- !u!114 &164726891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 164726888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 1
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &165186601
 GameObject:
   m_ObjectHideFlags: 0
@@ -30592,6 +30691,7 @@ GameObject:
   m_Component:
   - component: {fileID: 414594103}
   - component: {fileID: 414594104}
+  - component: {fileID: 414594105}
   m_Layer: 0
   m_Name: Mill Crate Stacked
   m_TagString: Untagged
@@ -30636,6 +30736,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.5600004, y: 0.5600002, z: 0.55999947}
   m_Center: {x: 0, y: 0.2800001, z: 0}
+--- !u!114 &414594105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 414594102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 2
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 8
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &414749527
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -48392,6 +48524,7 @@ GameObject:
   m_Component:
   - component: {fileID: 792951027}
   - component: {fileID: 792951028}
+  - component: {fileID: 792951029}
   m_Layer: 0
   m_Name: Cottage Barrel B
   m_TagString: Untagged
@@ -48436,6 +48569,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.7656102, y: 0.80450606, z: 0.76560974}
   m_Center: {x: 0.0000042915344, y: 0.40225303, z: 0}
+--- !u!114 &792951029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 792951026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 2
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &797325111
 GameObject:
   m_ObjectHideFlags: 0
@@ -70347,6 +70512,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1221023517}
   - component: {fileID: 1221023518}
+  - component: {fileID: 1221023519}
   m_Layer: 0
   m_Name: Mill Barrel A
   m_TagString: Untagged
@@ -70391,6 +70557,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.84620094, y: 0.8891908, z: 0.84620094}
   m_Center: {x: 0.0000047683716, y: 0.4445954, z: 0}
+--- !u!114 &1221023519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1221023516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 2
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1221287111
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74936,6 +75134,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1291993854}
   - component: {fileID: 1291993855}
+  - component: {fileID: 1291993856}
   m_Layer: 0
   m_Name: Cottage Barrel A
   m_TagString: Untagged
@@ -74980,6 +75179,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.84620094, y: 0.8891908, z: 0.84619904}
   m_Center: {x: 0.000004529953, y: 0.4445954, z: 0}
+--- !u!114 &1291993856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1291993853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 2
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1292343193
 GameObject:
   m_ObjectHideFlags: 0
@@ -75731,6 +75962,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4451512319082080202, guid: 4d48d3be2eed8514eb95c2137be4da7a, type: 3}
   m_PrefabInstance: {fileID: 1308533711}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1309593535
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1309593537}
+  - component: {fileID: 1309593536}
+  m_Layer: 0
+  m_Name: Bird Scatter Spot (Village Well)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1309593536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1309593535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7366746ec2004f3ebb2f54b826df3591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.BirdScatter
+  birdPrefab: {fileID: 8964943484039919619, guid: 1d41d3802567a5f4db503887ca7c950b, type: 3}
+  birdCount: 7
+  spread: 1.5
+  runRadius: 9
+  walkRadius: 4
+  noiseRadius: 12
+  flySpeed: 7
+  climb: 0.6
+  flightSeconds: 7
+  cooldownSeconds: 45
+  onScatter:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1309593537
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1309593535}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.79999995, y: 0.7239474, z: 18.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1311777438
 GameObject:
   m_ObjectHideFlags: 0
@@ -90373,6 +90661,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1677775980}
   - component: {fileID: 1677775981}
+  - component: {fileID: 1677775982}
   m_Layer: 0
   m_Name: Bridge Barrel
   m_TagString: Untagged
@@ -90417,6 +90706,38 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.80590534, y: 0.8468485, z: 0.8059063}
   m_Center: {x: 0.0000042915344, y: 0.42342424, z: 0}
+--- !u!114 &1677775982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1677775979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2a2ec46ed74226806d60d367c6f68e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Breakable
+  hitsToBreak: 2
+  debrisPrefabs:
+  - {fileID: 1073605030272890485, guid: 56a033a83a985fb469942e49fe1e57d8, type: 3}
+  - {fileID: 8650158226188110612, guid: 57855d9d32778264289b046ed321b331, type: 3}
+  - {fileID: 2769414030689905438, guid: d3b33ea152b307846b26d769e8ee161f, type: 3}
+  - {fileID: 8704677111482920594, guid: 3363d9f7093335944a138a4d0d6b85c0, type: 3}
+  debrisCount: 5
+  debrisScale: 0.35
+  debrisSpeed: 3.5
+  debrisLifetime: 4
+  dropPrefab: {fileID: 0}
+  dropChance: 0.35
+  respawnSeconds: 90
+  respawnMinPlayerDistance: 18
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onBreak:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1678146650
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -105513,6 +105834,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 210996817431107503, guid: 02207e26e3164584198d70543ab7df23, type: 3}
   m_PrefabInstance: {fileID: 1984257334}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1986170408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1986170410}
+  - component: {fileID: 1986170409}
+  m_Layer: 0
+  m_Name: Bird Scatter Spot (Ruins Road)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1986170409
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986170408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7366746ec2004f3ebb2f54b826df3591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.BirdScatter
+  birdPrefab: {fileID: 8964943484039919619, guid: 1d41d3802567a5f4db503887ca7c950b, type: 3}
+  birdCount: 7
+  spread: 1.5
+  runRadius: 9
+  walkRadius: 4
+  noiseRadius: 12
+  flySpeed: 7
+  climb: 0.6
+  flightSeconds: 7
+  cooldownSeconds: 45
+  onScatter:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1986170410
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986170408}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.4000001, y: 0.9598335, z: 34.45}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1986540322
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -113677,3 +114055,5 @@ SceneRoots:
   - {fileID: 626780002}
   - {fileID: 1652542596}
   - {fileID: 110525579}
+  - {fileID: 1309593537}
+  - {fileID: 1986170410}
