@@ -407,6 +407,7 @@ namespace CombatGods.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Saved switched off; the add-on moves it beside the village and switches it on.
+            Vector3 fishingSpotAt = fishingSpot ? fishingSpot.position : Vector3.zero;
             content.SetActive(false);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -414,7 +415,7 @@ namespace CombatGods.EditorTools
                 SceneManager.SetActiveScene(previousActive);
             EditorSceneManager.CloseScene(scene, true);
 
-            Debug.Log($"Stillmere Lake: dock fishing spot at village-local {fishingSpot.position}.");
+            Debug.Log($"Stillmere Lake: dock fishing spot at village-local {fishingSpotAt}.");
         }
 
         private static Transform Group(GameObject parent, string name) => Group(parent.transform, name);
