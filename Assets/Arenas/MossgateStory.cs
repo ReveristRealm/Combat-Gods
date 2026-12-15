@@ -36,12 +36,30 @@ namespace CombatGods
             "\n\nHe feared a winter hard enough to kill the valley. So he silenced the bells and sealed the door, to keep winter out forever.");
         static readonly Card Stag = new Card("stag", "The Stag's Blessing",
             "The bell rings out by daylight and the beacon catches. The Stag, guardian of strength and harvest, has judged you worthy.");
-        static readonly Card StoneDoor = new Card("stone_door", "The Stone Door",
-            "A knight stands where Ser Corwin once kept watch. Rot has hollowed him out. He holds the door, and no longer remembers why he shut it." +
-            "\n\nFree him.");
         static readonly Card Corwin = new Card("corwin", "Corwin Kneels",
             "The Corrupted Knight falls to one knee, and for a moment Ser Corwin looks out again." +
-            "\n\n\"The door was never meant to be held.\"\n\nThe Stone Door opens. Winter is waiting, and after it, spring.");
+            "\n\n\"I feared the winter, so I silenced the bells and sealed the Stone Door. I set a dragon to hold it, and I cannot call it off. The door was never meant to be held.\"" +
+            "\n\nThe pass to Brookmill opens. The ruins lie to the north.");
+        static readonly Card StoneDoor = new Card("stone_door", "The Stone Door",
+            "The Terror Bringer coils before the Stone Door, set there by Corwin's fear. It holds the door he sealed, and no longer remembers why." +
+            "\n\nBreak its hold.");
+        static readonly Card DoorOpens = new Card("door_opens", "The Door Opens",
+            "The Terror Bringer falls and the Stone Door grinds open. Cold breathes out of the dark." +
+            "\n\nWinter is waiting, and after it, spring.");
+        static readonly Card Stillmere = new Card("stillmere", "Stillmere Lake",
+            "The lake lies quiet, and the Fox's island shrine sits dark on the water. Fish from the dock if you like. A giant slime, the Mire King, stirs along the shore." +
+            "\n\nThe Fox answers only at night. Ring its bell then.");
+        static readonly Card Fox = new Card("fox", "The Fox's Blessing",
+            "The bell rings out in the dark and the shrine's statue lights. Fireflies gather. The Fox, guardian of night and water, has judged you worthy.");
+        static readonly Card Frostveil = new Card("frostveil", "Frostveil Pass",
+            "Snow lies deep beyond the Stone Door. Above, the Winter Gate waits, where each year ends." +
+            "\n\nSomething has taken the Gate for its own. Climb.");
+        static readonly Card UsurperAppears = new Card("usurper", "The Usurper",
+            "The waves break, and the sky darkens. A white dragon descends on the Winter Gate. It has held the year in its claws, and the rot began with it." +
+            "\n\nEnd it.");
+        static readonly Card Ending = new Card("ending", "The Wheel Turns",
+            "The Usurper falls. The Winter Gate opens, the bells ring out together, and the Fox and the Stag speak at last." +
+            "\n\nWinter ends. Spring comes to the valley, and Ser Corwin's silence is over. Well rung, Bellbearer.");
 
         const float InputDelay = .5f, VillageRange = 24f;
 
@@ -55,8 +73,9 @@ namespace CombatGods
         ExplorerPlayer player;
         ShrineBell shrineBell;
         Transform well;
-        ShrineArenaSeal ruinsSeal;
-        bool fighting;
+        ShrineArenaSeal ruinsSeal, shrineSeal;
+        bool fighting, shrineFighting;
+        Terrain stillmereTerrain, frostveilTerrain;
         float nextSearch, oldTimeScale, shownAt;
         GameObject card, panelObject;
         // The opening also asks for a difficulty, then shows the controls guide.
@@ -76,6 +95,7 @@ namespace CombatGods
             DontDestroyOnLoad(host);
             var story = host.AddComponent<MossgateStory>();
             StagcrownBlessing.BlessingGranted += () => story.Tell(Stag, 2.5f);
+            FoxBlessing.Granted += () => story.Tell(Fox, 2.5f);
         }
 
         /// <summary>Queues a card, unless it has been told already.</summary>
@@ -140,6 +160,12 @@ namespace CombatGods
                 foreach (var seal in FindObjectsByType<ShrineArenaSeal>(FindObjectsSortMode.None))
                     if (seal.name == "Ruins Arena Entry") { ruinsSeal = seal; fighting = false; }
 
+            if (!shrineSeal)
+                foreach (var seal in FindObjectsByType<ShrineArenaSeal>(FindObjectsSortMode.None))
+                    if (seal.name == "Arena Entry") { shrineSeal = seal; shrineFighting = false; }
+            if (!stillmereTerrain) stillmereTerrain = NewAreaSetup.FindTerrain("Stillmere Terrain");
+            if (!frostveilTerrain) frostveilTerrain = NewAreaSetup.FindTerrain("Frostveil Terrain");
+
             var head = GameObject.Find("Old Stone Head");
             if (head && !head.GetComponent<RuneStone>()) head.AddComponent<RuneStone>().story = this;
         }
@@ -155,6 +181,27 @@ namespace CombatGods
                 if (away.sqrMagnitude < VillageRange * VillageRange) Tell(Brookmill, 0f);
             }
 
+            if (player)
+            {
+                if (OnTerrain(stillmereTerrain)) Tell(Stillmere, 1f);
+                if (OnTerrain(frostveilTerrain)) Tell(Frostveil, 1f);
+            }
+            if (FrostveilArena.Current == FrostveilArena.Phase.Boss) Tell(UsurperAppears, 1.5f);
+            else if (FrostveilArena.Current == FrostveilArena.Phase.Won) Tell(Ending, 1.5f);
+
+            // The shrine's guardian is the Corrupted Knight: Corwin's reveal.
+            if (shrineSeal)
+            {
+                if (shrineSeal.IsAwaitingCompletion) shrineFighting = true;
+                else if (shrineFighting)
+                {
+                    shrineFighting = false;
+                    // The exit gate is only gone if the knight fell; dying just reopens the entrance.
+                    var gate = shrineSeal.ExitGates[0];
+                    if (gate && !gate.activeSelf) Tell(Corwin, 2f);
+                }
+            }
+
             if (!ruinsSeal) return;
             if (ruinsSeal.IsAwaitingCompletion)
             {
@@ -166,8 +213,15 @@ namespace CombatGods
                 fighting = false;
                 // The exit gate is only gone if the knight fell; dying just reopens the entrance.
                 var gate = ruinsSeal.ExitGates[0];
-                if (gate && !gate.activeSelf) Tell(Corwin, 2f);
+                if (gate && !gate.activeSelf) Tell(DoorOpens, 2f);
             }
+        }
+
+        bool OnTerrain(Terrain t)
+        {
+            if (!t || !t.gameObject.activeInHierarchy || !t.terrainData) return false;
+            Vector3 min = t.transform.position, size = t.terrainData.size, at = player.transform.position;
+            return at.x >= min.x && at.x <= min.x + size.x && at.z >= min.z && at.z <= min.z + size.z;
         }
 
         void Dismiss()
