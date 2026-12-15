@@ -26,7 +26,7 @@ namespace CombatGods
         [SerializeField] private float cameraHeight = 60f;
         [SerializeField] private int textureSize = 256;
         [Tooltip("Render the map every Nth frame to save GPU time.")]
-        [SerializeField, Min(1)] private int renderEveryNFrames = 2;
+        [SerializeField, Min(1)] private int renderEveryNFrames = 4; // the map redraws the world, so this is costly
 
         [Header("Icons")]
         [SerializeField] private float iconSize = 12f;
@@ -41,6 +41,10 @@ namespace CombatGods
         private Camera mapCam;
         private RenderTexture mapTexture;
         private RectTransform mapRect;
+        private RectTransform frameRect;
+        private bool fullMap;
+        private const float FullMapScale = 3.6f;
+        private const float FullMapSpan = 220f; // metres across when the big map is open
         private RectTransform iconLayer;
         private RectTransform playerArrow;
         private RectTransform northMarker;
@@ -55,6 +59,8 @@ namespace CombatGods
         private CloudDrift[] cloudRoots = new CloudDrift[0];
         private float nextCloudSearch;
         private bool fogWasOn;
+        private float lodBiasBefore;
+        private const float MapLodScale = 0.35f; // trees are a few pixels on the map: draw their cheap versions
 
         // ---------- Bootstrap: attach next to the compass on the playable route ----------
 
@@ -131,14 +137,20 @@ namespace CombatGods
             float yaw = view ? view.transform.eulerAngles.y : player.transform.eulerAngles.y;
             Vector3 center = player.transform.position;
 
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.nKey.wasPressedThisFrame)
+                SetFullMap(!fullMap);
+            float span = fullMap ? FullMapSpan : worldSpan;
+            if (fullMap) yaw = 0f; // the big map keeps north up
+
             mapCam.enabled = Time.frameCount % renderEveryNFrames == 0;
-            mapCam.orthographicSize = worldSpan * 0.5f;
+            mapCam.orthographicSize = span * 0.5f;
             mapCam.transform.SetPositionAndRotation(center + Vector3.up * cameraHeight, Quaternion.Euler(90f, yaw, 0f));
 
             Transform facing = player.visual ? player.visual : player.transform;
             playerArrow.localRotation = Quaternion.Euler(0f, 0f, yaw - facing.eulerAngles.y);
 
-            float pxPerMetre = mapSize / worldSpan;
+            float pxPerMetre = mapSize / span;
             Quaternion toMap = Quaternion.Euler(0f, -yaw, 0f);
             float half = mapSize * 0.5f;
             float rim = half - iconSize * 0.6f;
@@ -148,6 +160,12 @@ namespace CombatGods
             northMarker.anchoredPosition = ClampToSquare(new Vector2(north.x, north.z) * mapSize, half - 9f);
 
             UpdateIcons(center, toMap, pxPerMetre, half, rim);
+
+            // Keep markers readable instead of letting the big map blow them up with the frame.
+            var markerScale = Vector3.one * (fullMap ? 0.45f : 1f);
+            playerArrow.localScale = northMarker.localScale = markerScale;
+            foreach (var icon in icons.Values)
+                if (icon) icon.rectTransform.localScale = markerScale;
         }
 
         private void UpdateIcons(Vector3 center, Quaternion toMap, float pxPerMetre, float half, float rim)
@@ -198,11 +216,28 @@ namespace CombatGods
 
         // ---------- Map camera: no fog, no clouds ----------
 
+        // Same map, moved to the middle of the screen, zoomed out and drawn at a higher resolution.
+        private void SetFullMap(bool full)
+        {
+            fullMap = full;
+            var corner = full ? new Vector2(0.5f, 0.5f) : new Vector2(1f, 0f);
+            frameRect.anchorMin = frameRect.anchorMax = frameRect.pivot = corner;
+            frameRect.anchoredPosition = full ? Vector2.zero : new Vector2(-cornerMargin.x, cornerMargin.y);
+            frameRect.localScale = Vector3.one * (full ? FullMapScale : 1f);
+            canvas.sortingOrder = full ? 45 : 19; // the big map covers the HUD but not the pause menu
+
+            mapTexture.Release();
+            mapTexture.width = mapTexture.height = full ? textureSize * 3 : textureSize;
+            mapTexture.Create();
+        }
+
         private void OnBeginCamera(ScriptableRenderContext context, Camera cam)
         {
             if (cam != mapCam)
                 return;
 
+            lodBiasBefore = QualitySettings.lodBias;
+            QualitySettings.lodBias = lodBiasBefore * MapLodScale;
             fogWasOn = RenderSettings.fog;
             RenderSettings.fog = false;
 
@@ -229,6 +264,7 @@ namespace CombatGods
                 return;
 
             RenderSettings.fog = fogWasOn;
+            QualitySettings.lodBias = lodBiasBefore;
             for (int i = 0; i < hiddenDuringMapRender.Count; i++)
                 if (hiddenDuringMapRender[i])
                     hiddenDuringMapRender[i].enabled = true;
@@ -287,6 +323,7 @@ namespace CombatGods
             var frame = CreateUIObject("MiniMapFrame", root, new Vector2(mapSize + 12f, mapSize + 12f), new Vector2(-cornerMargin.x, cornerMargin.y));
             frame.anchorMin = frame.anchorMax = new Vector2(1f, 0f);
             frame.pivot = new Vector2(1f, 0f);
+            frameRect = frame;
             var frameImg = frame.gameObject.AddComponent<Image>();
             frameImg.color = WoodDark;
             frameImg.raycastTarget = false;
