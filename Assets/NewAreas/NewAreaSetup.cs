@@ -56,7 +56,7 @@ namespace CombatGods
             new Area
             {
                 Title = "Frostveil Pass",
-                Description = "A snowy climb behind the ruins' Stone Door, open once the Corrupted Knight falls. Reach the Winter Gate and ring the Winter Bell.",
+                Description = "A snowy climb behind the ruins' Stone Door, open once the Usurper Dragon falls. Reach the Winter Gate and ring the Winter Bell.",
                 Terrains = new[] { "Frostveil Terrain" },
             },
         };

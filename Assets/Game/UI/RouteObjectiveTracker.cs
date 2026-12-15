@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 namespace CombatGods
 {
-    /// <summary>Read-only HUD for the authored Mossgate-to-Ruins route.</summary>
+    /// <summary>Read-only HUD for the authored route: Mossgate, the Autumn Ruins, then Frostveil Pass and the
+    /// Winter Bell. A second, smaller line lists the optional blessings (Fox at Stillmere, Stag at Stagcrown).</summary>
     public sealed class RouteObjectiveTracker : MonoBehaviour
     {
         const string ShrineScene = "MossgateShrine";
@@ -18,7 +19,7 @@ namespace CombatGods
         readonly Action[] deathHandlers = new Action[2];
         const int King = 0, Usurper = 1;
 
-        internal enum Stage { EnterShrine, ClearWaves, DefeatKing, ReachRuins, DefeatUsurper, Victory }
+        internal enum Stage { EnterShrine, ClearWaves, DefeatKing, ReachRuins, DefeatUsurper, ReachFrostveil, RingWinterBell, Victory }
         Stage stage = Stage.EnterShrine;
         ArenaWaves shrineWaves;
         ShrineArenaSeal shrineEntry;
@@ -27,6 +28,8 @@ namespace CombatGods
         ExplorerPlayer player;
         Canvas canvas;
         TMP_Text goal;
+        TMP_Text sideGoal;
+        Terrain frostveilTerrain;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset()
@@ -136,23 +139,38 @@ namespace CombatGods
                     (player && IsOnRuinsTerrain(player.transform.position));
             }
 
+            bool atFrostveil = false;
+            if (stage == Stage.ReachFrostveil)
+            {
+                if (!player) player = FindAnyObjectByType<ExplorerPlayer>();
+                if (!frostveilTerrain)
+                    foreach (var t in Terrain.activeTerrains)
+                        if (t && t.name == "Frostveil Terrain") frostveilTerrain = t;
+                atFrostveil = player && IsOnTerrain(frostveilTerrain, player.transform.position);
+            }
+
             bool inShrine = shrineEntry && shrineEntry.IsAwaitingCompletion;
             bool wavesCleared = shrineWaves && shrineWaves.WaveCount > 0 &&
                                 shrineWaves.CurrentWave >= shrineWaves.WaveCount;
             stage = Advance(stage, inShrine, wavesCleared, defeated[King], atRuins, defeated[Usurper]);
+            stage = AdvanceWinter(stage, Application.CanStreamedLevelBeLoaded("FrostveilPass"), atFrostveil, FrostveilPassAddOn.WinterBellRung);
             string next = GoalText(stage);
             if (goal.text != next) goal.text = next;
+            string side = SideText(stage, FoxBlessing.IsGranted, StagcrownBlessing.Granted);
+            if (sideGoal.text != side) sideGoal.text = side;
         }
 
-        bool IsOnRuinsTerrain(Vector3 world)
+        bool IsOnRuinsTerrain(Vector3 world) => IsOnTerrain(ruinsTerrain, world);
+
+        static bool IsOnTerrain(Terrain terrain, Vector3 world)
         {
-            if (!ruinsTerrain || !ruinsTerrain.terrainData) return false;
-            Vector3 local = ruinsTerrain.transform.InverseTransformPoint(world);
-            Vector3 size = ruinsTerrain.terrainData.size;
+            if (!terrain || !terrain.terrainData) return false;
+            Vector3 local = terrain.transform.InverseTransformPoint(world);
+            Vector3 size = terrain.terrainData.size;
             if (local.x < 0 || local.z < 0 || local.x > size.x || local.z > size.z) return false;
             // The map is loaded additively in advance. Check the player's actual position,
             // including height so passing under an overlapping map doesn't count as arrival.
-            float surface = ruinsTerrain.terrainData.GetInterpolatedHeight(local.x / size.x, local.z / size.z);
+            float surface = terrain.terrainData.GetInterpolatedHeight(local.x / size.x, local.z / size.z);
             return local.y >= surface - 2f && local.y <= surface + 8f;
         }
 
@@ -180,6 +198,31 @@ namespace CombatGods
             }
         }
 
+        /// <summary>After the dragon: through the Stone Door, up Frostveil Pass, ring the Winter Bell.
+        /// Without Frostveil in the build, the dragon stays the ending.</summary>
+        internal static Stage AdvanceWinter(Stage currentStage, bool frostveilInGame, bool atFrostveil, bool winterRung)
+        {
+            switch (currentStage)
+            {
+                case Stage.Victory:
+                    return frostveilInGame && !winterRung ? Stage.ReachFrostveil : currentStage;
+                case Stage.ReachFrostveil:
+                    if (winterRung) return Stage.Victory;
+                    return atFrostveil ? Stage.RingWinterBell : currentStage;
+                case Stage.RingWinterBell:
+                    return winterRung ? Stage.Victory : currentStage;
+                default:
+                    return currentStage;
+            }
+        }
+
+        static string SideText(Stage currentStage, bool fox, bool stag)
+        {
+            if (currentStage == Stage.Victory || (fox && stag)) return "";
+            return "Optional:  Fox blessing at Stillmere " + (fox ? "(done)" : "(night bell)") +
+                   "   •   Stag blessing at Stagcrown " + (stag ? "(done)" : "(day bell)");
+        }
+
         static string GoalText(Stage currentStage)
         {
             switch (currentStage)
@@ -188,7 +231,9 @@ namespace CombatGods
                 case Stage.DefeatKing: return "Defeat Zogratis";
                 case Stage.ReachRuins: return "Go to the Autumn Ruins";
                 case Stage.DefeatUsurper: return "Slay the Usurper Dragon";
-                case Stage.Victory: return "Victory! Usurper Dragon slain.";
+                case Stage.ReachFrostveil: return "Climb Frostveil Pass, through the Stone Door";
+                case Stage.RingWinterBell: return "Ring the Winter Bell at the Winter Gate";
+                case Stage.Victory: return "Victory! The seasons turn again.";
                 default: return "Enter the shrine";
             }
         }
@@ -207,6 +252,9 @@ namespace CombatGods
 
             goal = MakeLine("Current Objective", 80, 25, new Color32(255, 235, 189, 255), FontStyles.Bold);
             goal.text = GoalText(Stage.EnterShrine);
+            sideGoal = MakeLine("Optional Objectives", 112, 17, new Color32(226, 205, 160, 255), FontStyles.Normal);
+            sideGoal.rectTransform.sizeDelta = new Vector2(820, 26);
+            sideGoal.text = SideText(Stage.EnterShrine, false, false);
         }
 
         TMP_Text MakeLine(string label, float top, float size, Color32 color, FontStyles weight)

@@ -99,6 +99,9 @@ namespace CombatGods
 
         private static bool requested;
 
+        /// <summary>True once the Winter Bell has been rung this run: the end of the story.</summary>
+        public static bool WinterBellRung { get; private set; }
+
         private Layout layout;
         private Terrain passTerrain;
         private Terrain ruinsTerrain;
@@ -112,6 +115,7 @@ namespace CombatGods
         private static void ResetLoader()
         {
             requested = false;
+            WinterBellRung = false;
             SceneManager.sceneLoaded -= LoadWithRuins;
             SetSnowCover(false);
         }
@@ -134,7 +138,10 @@ namespace CombatGods
         private static void LoadWithRuins(Scene scene, LoadSceneMode mode)
         {
             if (mode == LoadSceneMode.Single)
+            {
                 requested = false;
+                WinterBellRung = false; // Play Again starts a new run.
+            }
             if (scene.name == AddOnScene)
                 requested = false;
             if (scene.name != RuinsScene || requested || SceneManager.GetSceneByName(AddOnScene).isLoaded)
@@ -439,7 +446,11 @@ namespace CombatGods
             bool inPass = local.z > layout.markers.snowStartZ && local.x > t.x && local.x < t.x + t.width && local.z < t.z + t.length + 10f;
 
             if (bell && !winterRung && bell.IsSwinging)
+            {
                 winterRung = true;
+                WinterBellRung = true;
+                VictoryScreen.ShowWinterBell();
+            }
 
             bool snowing = inPass && !winterRung;
             if (snow)
