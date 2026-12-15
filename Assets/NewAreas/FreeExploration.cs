@@ -24,7 +24,7 @@ namespace CombatGods
         private static readonly string[] KeepNames =
         {
             "Gate", "Grille", "Wing", "Seal", "Railing", "Deep Water", "Edge 23", "Tower Colliders", "Collisions",
-            "Statue", "Fox Shrine", "Blocker", "Arena", "Courtyard", "Blockout",
+            "Statue", "Fox Shrine", "Blocker", "Arena", "Courtyard", "Blockout", "Barrier",
         };
 
         private static FreeExploration instance;
