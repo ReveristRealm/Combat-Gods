@@ -33,6 +33,9 @@ namespace CombatGods
         /// <summary>Raised when the island bell is rung by day, before the blessing is given.</summary>
         public static event Action RungByDay;
 
+        /// <summary>Forgets the blessing for a new run (Play Again). Leaves listeners subscribed.</summary>
+        internal static void ResetRun() => IsGranted = false;
+
         private DayNightAtmosphere sky;
         private float nextSkySearch;
         private bool wasSwinging;
