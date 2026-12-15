@@ -39,7 +39,7 @@ namespace CombatGods
         static readonly Card Corwin = new Card("corwin", "Corwin Kneels",
             "The Corrupted Knight falls to one knee, and for a moment Ser Corwin looks out again." +
             "\n\n\"I feared the winter, so I silenced the bells and sealed the Stone Door. I set a dragon to hold it, and I cannot call it off. The door was never meant to be held.\"" +
-            "\n\nThe pass to Brookmill opens. The ruins lie to the north.");
+            "\n\nThe pass to Brookmill opens.");
         static readonly Card StoneDoor = new Card("stone_door", "The Stone Door",
             "The Terror Bringer coils before the Stone Door, set there by Corwin's fear. It holds the door he sealed, and no longer remembers why." +
             "\n\nBreak its hold.");
@@ -51,6 +51,9 @@ namespace CombatGods
             "\n\nThe Fox answers only at night. Ring its bell then.");
         static readonly Card Fox = new Card("fox", "The Fox's Blessing",
             "The bell rings out in the dark and the shrine's statue lights. Fireflies gather. The Fox, guardian of night and water, has judged you worthy.");
+        static readonly Card Stagcrown = new Card("stagcrown", "Stagcrown Heights",
+            "The hill rises north-east of Brookmill, watched over by guards. At its summit the Day Bell waits beside the beacon." +
+            "\n\nThe Stag answers by daylight. Climb, and ring it.");
         static readonly Card Frostveil = new Card("frostveil", "Frostveil Pass",
             "Snow lies deep beyond the Stone Door. Above, the Winter Gate waits, where each year ends." +
             "\n\nSomething has taken the Gate for its own. Climb.");
@@ -75,7 +78,7 @@ namespace CombatGods
         Transform well;
         ShrineArenaSeal ruinsSeal, shrineSeal;
         bool fighting, shrineFighting;
-        Terrain stillmereTerrain, frostveilTerrain;
+        Terrain stillmereTerrain, frostveilTerrain, stagcrownHill, stagcrownSkirt;
         float nextSearch, oldTimeScale, shownAt;
         GameObject card, panelObject;
         // The opening also asks for a difficulty, then shows the controls guide.
@@ -165,6 +168,8 @@ namespace CombatGods
                     if (seal.name == "Arena Entry") { shrineSeal = seal; shrineFighting = false; }
             if (!stillmereTerrain) stillmereTerrain = NewAreaSetup.FindTerrain("Stillmere Terrain");
             if (!frostveilTerrain) frostveilTerrain = NewAreaSetup.FindTerrain("Frostveil Terrain");
+            if (!stagcrownHill) stagcrownHill = NewAreaSetup.FindTerrain("Stagcrown Hill");
+            if (!stagcrownSkirt) stagcrownSkirt = NewAreaSetup.FindTerrain("Stagcrown Skirt");
 
             var head = GameObject.Find("Old Stone Head");
             if (head && !head.GetComponent<RuneStone>()) head.AddComponent<RuneStone>().story = this;
@@ -185,9 +190,10 @@ namespace CombatGods
             {
                 if (OnTerrain(stillmereTerrain)) Tell(Stillmere, 1f);
                 if (OnTerrain(frostveilTerrain)) Tell(Frostveil, 1f);
+                if (OnTerrain(stagcrownHill) || OnTerrain(stagcrownSkirt)) Tell(Stagcrown, 1f);
             }
-            if (FrostveilArena.Current == FrostveilArena.Phase.Boss) Tell(UsurperAppears, 1.5f);
-            else if (FrostveilArena.Current == FrostveilArena.Phase.Won) Tell(Ending, 1.5f);
+            if (FrostveilArena.Current == FrostveilArena.Phase.Boss) Tell(UsurperAppears, 2f);
+            else if (FrostveilArena.Current == FrostveilArena.Phase.Won) Tell(Ending, 3f);
 
             // The shrine's guardian is the Corrupted Knight: Corwin's reveal.
             if (shrineSeal)

@@ -86,7 +86,13 @@ namespace CombatGods
             if (area == null)
                 return;
 
-            if (bannerShownAt.TryGetValue(area, out float shownAt) && Time.unscaledTime - shownAt < BannerRepeatSeconds)
+            // The first visit is told by the story card (MossgateStory), so the banner would only repeat it.
+            if (!bannerShownAt.TryGetValue(area, out float shownAt))
+            {
+                bannerShownAt[area] = Time.unscaledTime;
+                return;
+            }
+            if (Time.unscaledTime - shownAt < BannerRepeatSeconds)
                 return;
             bannerShownAt[area] = Time.unscaledTime;
             InteractPrompt.ShowMessage($"<b>{area}</b>\n{description}", BannerSeconds);
