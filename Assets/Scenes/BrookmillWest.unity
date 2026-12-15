@@ -34738,6 +34738,7 @@ Transform:
   - {fileID: 519869446}
   - {fileID: 453091536}
   - {fileID: 840464917}
+  - {fileID: 1836525869}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &667627498
@@ -95441,6 +95442,88 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4597607235236926981, guid: adab95a8ea059ea4cb5c7a5a6ad62515, type: 3}
   m_PrefabInstance: {fileID: 1836448473}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1836525868
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 667280881}
+    m_Modifications:
+    - target: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_Name
+      value: West Soul Eater Dragon
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -43
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.9636114
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.38268346
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.92387956
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1836525871}
+  m_SourcePrefab: {fileID: 100100000, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+--- !u!4 &1836525869 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6976605069040900012, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+  m_PrefabInstance: {fileID: 1836525868}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1836525870 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+  m_PrefabInstance: {fileID: 1836525868}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1836525871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1836525870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97acec9cd89694368b1c825cdbf9bd15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.KeepOnNavMesh
 --- !u!1 &1837317139
 GameObject:
   m_ObjectHideFlags: 0

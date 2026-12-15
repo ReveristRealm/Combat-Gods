@@ -28353,28 +28353,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aeffc4c0124e545019d13ce4a32b3e88, type: 3}
---- !u!114 &772658826 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7207660302566461176, guid: aeffc4c0124e545019d13ce4a32b3e88, type: 3}
-  m_PrefabInstance: {fileID: 772658825}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
---- !u!114 &772658827 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7589493524203344971, guid: aeffc4c0124e545019d13ce4a32b3e88, type: 3}
-  m_PrefabInstance: {fileID: 772658825}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecd6b320d4f794b3f97306bd3efb3d86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyBrain
 --- !u!1001 &772666859
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32678,7 +32656,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.ArenaWaves
   seal: {fileID: 1295768461}
-  boss: {fileID: 772658827}
+  boss: {fileID: 1825290440}
   waves:
   - label: Scouts
     spawns:
@@ -32686,12 +32664,24 @@ MonoBehaviour:
       point: {fileID: 2062325568}
     - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
       point: {fileID: 1392768534}
+    - prefab: {fileID: 4745713409524041847, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}
+      point: {fileID: 1385044472}
   - label: Wardens
+    spawns:
+    - prefab: {fileID: 2681619490598170908, guid: 7a93371fa92ed42ecb39ebde1fcf7a99, type: 3}
+      point: {fileID: 1313670377}
+    - prefab: {fileID: 5427313798762956810, guid: cdd5c2c8f9426450f91056d2ea0a50d5, type: 3}
+      point: {fileID: 1385044472}
+  - label: Last Stand
     spawns:
     - prefab: {fileID: 1156716288138000697, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
       point: {fileID: 1313670377}
     - prefab: {fileID: 3269073053702593192, guid: 09abecfe3ed9a44c097fd6d5c18a28e7, type: 3}
       point: {fileID: 1385044472}
+    - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
+      point: {fileID: 2062325568}
+    - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
+      point: {fileID: 1392768534}
   firstWaveDelay: 1.5
   telegraphSeconds: 1.2
   breatherSeconds: 2.5
@@ -45072,7 +45062,7 @@ MonoBehaviour:
   entranceGrille: {fileID: 1932809334}
   mountainPassGate: {fileID: 32120404}
   passGrille: {fileID: 1283788935}
-  bossHealth: {fileID: 772658826}
+  bossHealth: {fileID: 1825290441}
 --- !u!54 &1295768462
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -63561,6 +63551,89 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.8, y: 20, z: 5.406682}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1001 &1825290439
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1650685803043967948, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_Name
+      value: Ruins Usurper Dragon
+      objectReference: {fileID: 0}
+    - target: {fileID: 1650685803043967948, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 51.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6498088343710565538, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+--- !u!114 &1825290440 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3739930161398161745, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+  m_PrefabInstance: {fileID: 1825290439}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecd6b320d4f794b3f97306bd3efb3d86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EnemyBrain
+--- !u!114 &1825290441 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8406175102394142199, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+  m_PrefabInstance: {fileID: 1825290439}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b51f3e26d683042fe9b47a8afd5ef09f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.Health
 --- !u!1001 &1825702334
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74646,3 +74719,4 @@ SceneRoots:
   - {fileID: 900940401}
   - {fileID: 98670982}
   - {fileID: 422019423}
+  - {fileID: 1825290439}

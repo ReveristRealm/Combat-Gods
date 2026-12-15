@@ -13,6 +13,11 @@ namespace CombatGods
     /// </summary>
     public sealed class EastLoopAddOn : MonoBehaviour
     {
+        // Saved switched off and switched on, in this order, once the scene is in place:
+        // navigation data stays where it was added, and an enemy takes the spot where it
+        // wakes up as its post.
+        [SerializeField] private GameObject[] activateAfterPlacement;
+
         private const string VillageScene = "BrookmillVillage";
         private const string AddOnScene = "BrookmillEast";
 
@@ -93,6 +98,14 @@ namespace CombatGods
             // gaps where its wooden crossings are. Nothing visible in the village changes.
             eastEdge.gameObject.SetActive(false);
             Physics.SyncTransforms();
+
+            if (activateAfterPlacement == null)
+                yield break;
+            foreach (GameObject item in activateAfterPlacement)
+            {
+                if (item)
+                    item.SetActive(true);
+            }
         }
 
         private static Transform FindRoot(Scene scene, string rootName)
