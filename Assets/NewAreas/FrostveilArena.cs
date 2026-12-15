@@ -43,6 +43,9 @@ namespace CombatGods
             boss = bossPrefab;
             iceMaterial = ice;
             Current = Phase.Waiting;
+            // The girl the story is about, held at the back of the arena until the Usurper falls.
+            if (!GetComponent<WinterGateCaptive>())
+                gameObject.AddComponent<WinterGateCaptive>().Setup(ice);
         }
 
         private void Update()
