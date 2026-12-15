@@ -425,7 +425,7 @@ namespace CombatGods
             if (totalMinutes != shownMinute) // build the clock string only when the minute changes
             {
                 shownMinute = totalMinutes;
-                clockLabelText.text = hh.ToString("00") + ":" + mm.ToString("00") + "   [T]";
+                clockLabelText.text = hh.ToString("00") + ":" + mm.ToString("00") + "   [Shift+T]";
             }
 
             if (dialBgImg)

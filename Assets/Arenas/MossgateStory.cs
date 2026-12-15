@@ -88,7 +88,7 @@ namespace CombatGods
             veilImage.raycastTarget = false;
 
             var panel = NewRect("Opening Panel", veil);
-            panel.sizeDelta = new Vector2(780f, 365f);
+            panel.sizeDelta = new Vector2(780f, 430f);
             var background = panel.gameObject.AddComponent<Image>();
             background.color = new Color32(42, 28, 23, 255);
             background.raycastTarget = false;
@@ -104,7 +104,11 @@ namespace CombatGods
             var body = NewLabel("Opening Story", panel, 25f, new Vector2(60f, -112f), new Vector2(660f, 170f));
             body.text = Intro;
             body.alignment = TextAlignmentOptions.Top;
-            var advance = NewLabel("Continue Prompt", panel, 22f, new Vector2(45f, -294f), new Vector2(690f, 32f));
+            var keys = NewLabel("Controls Hint", panel, 20f, new Vector2(45f, -302f), new Vector2(690f, 56f));
+            keys.text = "F dash   •   Tab lock on   •   T inventory\nPress Esc at any time to see all controls.";
+            keys.alignment = TextAlignmentOptions.Top;
+
+            var advance = NewLabel("Continue Prompt", panel, 22f, new Vector2(45f, -374f), new Vector2(690f, 32f));
             advance.text = "Continue  [Space]";
             advance.alignment = TextAlignmentOptions.Center;
             advance.fontStyle = FontStyles.Bold;
