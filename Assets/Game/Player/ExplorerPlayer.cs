@@ -14,6 +14,14 @@ public AudioClip walkClip;
 public AudioClip runClip;
         public Transform visual;
         public float walkSpeed = 2.5f, sprintSpeed = 5f, jumpHeight = 1.2f, gravity = -22f;
+        [Header("Dash")]
+        [Min(0)] public float dashSpeed = 14f;
+        [Min(.01f)] public float dashDuration = .2f;
+        [Min(0)] public float dashCooldownSeconds = 5f;
+        public bool IsDashing => dashTimeLeft > 0;
+        public float DashCooldownRemaining => Mathf.Max(0, dashReadyAt - Time.time);
+        float dashTimeLeft, dashReadyAt;
+        Vector3 dashDirection;
         public Camera viewCamera;
         public float distance = 4f, sensitivity = .12f;
         [Header("Target Lock")]
@@ -29,7 +37,7 @@ public AudioClip runClip;
         public bool Grounded { get; private set; }
         public float VerticalSpeed { get; private set; }
         CharacterController controller;
-        InputAction move, look, sprint, jump, release, capture;
+        InputAction move, look, sprint, jump, release, capture, dash;
         float yaw, pitch = 18f;
         Vector3 spawn;
         PlayerCombat combat;
@@ -41,6 +49,7 @@ public AudioClip runClip;
         void Awake()
         {
             controller = GetComponent<CharacterController>();
+            dashTimeLeft = dashReadyAt = 0; // Play restarts the clock, even without a scene reload.
             combat = GetComponent<PlayerCombat>();
             health = GetComponent<Health>();
             spawn = transform.position;
@@ -52,6 +61,7 @@ public AudioClip runClip;
             sprint = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
             sprint.AddBinding("<Keyboard>/rightShift");
             jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            dash = new InputAction("Dash", InputActionType.Button, "<Keyboard>/f");
             release = new InputAction("Release cursor", InputActionType.Button, "<Keyboard>/escape");
             capture = new InputAction("Capture cursor", InputActionType.Button, "<Mouse>/leftButton");
             lockToggle = new InputAction("Lock target", InputActionType.Button, "<Keyboard>/tab");
@@ -61,9 +71,9 @@ public AudioClip runClip;
         }
 
         void OnEnable() { foreach(var action in Actions()) action.Enable(); }
-        void Start() { SetCursor(true); }
-        InputAction[] Actions() => new[]{move, look, sprint, jump, release, capture, lockToggle, nextTarget, previousTarget};
-        void OnDisable() { foreach(var action in Actions()) action?.Disable(); SetCursor(false); }
+        void Start() { SetCursor(true); DashCooldownHUD.Create(this); }
+        InputAction[] Actions() => new[]{move, look, sprint, jump, release, capture, dash, lockToggle, nextTarget, previousTarget};
+        void OnDisable() { dashTimeLeft = 0; foreach(var action in Actions()) action?.Disable(); SetCursor(false); }
         void OnDestroy() { foreach(var action in Actions()) action?.Dispose(); }
         void OnApplicationFocus(bool focus) { if(!focus) SetCursor(false); }
         void SetCursor(bool locked) { Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None; Cursor.visible = !locked; }
@@ -109,23 +119,52 @@ public AudioClip runClip;
             if(Grounded && VerticalSpeed < 0) VerticalSpeed = -2;
             if(canMove && !blocking && Grounded && jump.WasPressedThisFrame() && !MossgateStory.ConsumedJumpThisFrame
                 && (!combat || !combat.enabled || combat.State != "Attack" || (combat.allowJumpCancel && combat.TryCancelAttack())))
-            {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false;}
+            {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false; EndDash("Jump Start");}
+            if(dash.WasPressedThisFrame()) TryDash(canMove && !blocking, direction);
+            // Blocking, attacking, getting hit or stuck in goo cuts the dash short.
+            if(IsDashing && (!canMove || blocking || Slowed || (combat && combat.enabled && combat.State != "Ready"))) EndDash("Locomotion");
             VerticalSpeed += gravity * Time.deltaTime;
-            var flags = controller.Move((direction * speed + Vector3.up * VerticalSpeed) * Time.deltaTime);
+            // Only the part of this frame still inside the dash counts, so a hitch can't stretch its length.
+            Vector3 travel = IsDashing ? dashDirection * dashSpeed * Mathf.Min(1, dashTimeLeft / Mathf.Max(.0001f, Time.deltaTime)) : direction * speed;
+            var flags = controller.Move((travel + Vector3.up * VerticalSpeed) * Time.deltaTime);
             if((flags & CollisionFlags.Above)!=0 && VerticalSpeed>0) VerticalSpeed=0;
             Grounded = (flags & CollisionFlags.Below)!=0;
             // Keep the shield facing the camera's heading while strafing or backing away.
             Vector3 lockDirection = LockedTarget ? Vector3.ProjectOnPlane(LockedTarget.transform.position-transform.position,Vector3.up) : Vector3.zero;
-            if(!(health && health.IsDead) && (lockDirection.sqrMagnitude>.001f || blocking || direction.sqrMagnitude>.001f))
+            if(IsDashing)
+                visual.rotation = Quaternion.LookRotation(dashDirection);
+            else if(!(health && health.IsDead) && (lockDirection.sqrMagnitude>.001f || blocking || direction.sqrMagnitude>.001f))
                 visual.rotation = Quaternion.Slerp(visual.rotation,lockDirection.sqrMagnitude>.001f ? Quaternion.LookRotation(lockDirection) : blocking ? Quaternion.Euler(0,yaw,0) : Quaternion.LookRotation(direction),1-Mathf.Exp(-14*Time.deltaTime));
             var velocity=controller.velocity;velocity.y=0;
             UpdateFootsteps(
                 input && velocity.magnitude > 0.1f,
                 sprint.IsPressed()
             );
-            animator.SetFloat("Speed",velocity.magnitude,.1f,Time.deltaTime);
+            animator.SetFloat("Speed",Mathf.Min(velocity.magnitude,sprintSpeed),.1f,Time.deltaTime);
             animator.SetBool("Grounded",Grounded);
             if(transform.position.y < spawn.y-100) {controller.enabled=false;transform.position=spawn;controller.enabled=true;VerticalSpeed=0;}
+            if(IsDashing && (dashTimeLeft -= Time.deltaTime) <= 0) { dashTimeLeft = 0; animator.CrossFadeInFixedTime("Locomotion", .1f, 0); }
+        }
+
+        bool Slowed => TryGetComponent<PlayerSlow>(out var slowed) && (slowed.IsSlowed || slowed.IsStaggered);
+
+        /// <summary>A short burst the way you're steering, or the way you're facing when standing still.</summary>
+        void TryDash(bool allowed, Vector3 steering)
+        {
+            if(!allowed || !Grounded || IsDashing || Slowed || Time.time < dashReadyAt) return;
+            // Same rule as jumping: a swing can only be dashed out of during its cancel window.
+            if(combat && combat.enabled && combat.State == "Attack" && !combat.TryCancelAttack()) return;
+            dashDirection = steering.sqrMagnitude > .001f ? steering.normalized : Vector3.ProjectOnPlane(visual.forward, Vector3.up).normalized;
+            dashTimeLeft = dashDuration;
+            dashReadyAt = Time.time + dashCooldownSeconds;
+            animator.CrossFadeInFixedTime("Dash", .05f, 0, 0);
+        }
+
+        void EndDash(string nextState)
+        {
+            if(!IsDashing) return;
+            dashTimeLeft = 0;
+            animator.CrossFadeInFixedTime(nextState, .1f, 0);
         }
         void UpdateFootsteps(bool moving, bool running)
 {

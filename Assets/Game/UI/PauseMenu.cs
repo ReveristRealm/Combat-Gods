@@ -571,13 +571,20 @@ if (settings != null)
         static TMP_FontAsset originalDefault;
         static bool isReady;
 
+        // Statics outlive Play mode when domain reload is off, but the font built at runtime doesn't.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetFont() { isReady = false; interSdf = null; }
+
         static void EnsureFont()
         {
             if (isReady) return;
             isReady = true;
             builtIn = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             inter = Resources.Load<Font>("CombatGodsInter");
+            // TMP's default may still point at the font from an earlier Play, so load the stock one if it's gone.
             originalDefault = TMP_Settings.defaultFontAsset;
+            if (!originalDefault)
+                originalDefault = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
             if (!inter) return;
             interSdf = TMP_FontAsset.CreateFontAsset(inter, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024);
             if (interSdf)
