@@ -33,9 +33,9 @@ namespace CombatGods
 
         static string returnScene;
         ExplorerPlayer pausedPlayer;
-        bool enemyPage, audioPage;
+        bool enemyPage, audioPage, controlsPage;
         int spawnCount, enemySpawnCount;
-        GameObject enemyPageObj, audioPageObj, audioButtonObj;
+        GameObject enemyPageObj, audioPageObj, audioButtonObj, controlsPageObj;
         TMP_Text enemyStatsText;
 
         TMP_FontAsset uiFont;
@@ -85,7 +85,7 @@ namespace CombatGods
 
        void Update()
 {
-        if (MossgateStory.OpeningActive) return;
+        if (MossgateStory.OpeningActive || VictoryScreen.IsOpen) return;
 
     if (FindAnyObjectByType<PauseMenuManager>() != null)
         return;
@@ -105,6 +105,7 @@ public void OpenFromSettings()
     IsPaused = true;
     enemyPage = false;
     audioPage = false;
+    controlsPage = false;
 
     RefreshView();
 }
@@ -142,6 +143,7 @@ if (settings != null)
             IsPaused = paused;
             enemyPage = false;
             audioPage = false;
+            controlsPage = false;
             Time.timeScale = paused ? 0f : 1f;
             AudioListener.pause = paused;
 
@@ -167,16 +169,17 @@ if (settings != null)
             if (overlayObj) overlayObj.SetActive(IsPaused);
             if (!IsPaused) return;
 
-            if (titleText) titleText.text = enemyPage ? "Spawn Enemy" : audioPage ? "Audio Settings" : "Paused";
-            if (mainPageObj) mainPageObj.SetActive(!enemyPage && !audioPage);
+            if (titleText) titleText.text = enemyPage ? "Spawn Enemy" : audioPage ? "Audio Settings" : controlsPage ? "Controls" : "Paused";
+            if (mainPageObj) mainPageObj.SetActive(!enemyPage && !audioPage && !controlsPage);
+            if (controlsPageObj) controlsPageObj.SetActive(controlsPage);
             if (audioPageObj) audioPageObj.SetActive(audioPage);
             if (audioButtonObj) audioButtonObj.SetActive(FindAnyObjectByType<AudioSettingsManager>());
             if (enemyPageObj) enemyPageObj.SetActive(enemyPage);
 
-            bool expanded = audioPage || enemyPage;
-            menuFrame.sizeDelta = new Vector2(400f, expanded ? 512f : 258f);
-            menuCard.sizeDelta = new Vector2(376f, expanded ? 488f : 234f);
-            titleText.rectTransform.anchoredPosition = new Vector2(0f, expanded ? 198f : 73f);
+            bool expanded = audioPage || enemyPage || controlsPage;
+            menuFrame.sizeDelta = new Vector2(400f, expanded ? 512f : 322f);
+            menuCard.sizeDelta = new Vector2(376f, expanded ? 488f : 298f);
+            titleText.rectTransform.anchoredPosition = new Vector2(0f, expanded ? 198f : 105f);
 
             if (enemyPage && enemyStatsText)
             {
@@ -380,11 +383,11 @@ if (settings != null)
             titleText.color = InkDark;
 
             // Main page
-            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 135f), new Vector2(0f, -27f));
+            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 199f), new Vector2(0f, -29f));
             mainPageObj = mainRect.gameObject;
             var mainSize = new Vector2(280f, 50f);
             CreateStyledButton("ResumeBtn", mainRect, mainSize,
-    new Vector2(0f, 30f), FindAnyObjectByType<PauseMenuManager>() ? "Back to Settings" : "Resume", 21, () =>
+    new Vector2(0f, 64f), FindAnyObjectByType<PauseMenuManager>() ? "Back to Settings" : "Resume", 21, () =>
 {
     if (FindAnyObjectByType<PauseMenuManager>() != null)
         CloseToSettings();
@@ -392,8 +395,13 @@ if (settings != null)
         SetPaused(false);
 });
 
-            audioButtonObj = CreateStyledButton("AudioSettingsBtn", mainRect, mainSize, new Vector2(0f, -34f),
+            CreateStyledButton("ControlsBtn", mainRect, mainSize, new Vector2(0f, 0f),
+                "Controls", 21, () => { controlsPage = true; RefreshView(); });
+
+            audioButtonObj = CreateStyledButton("AudioSettingsBtn", mainRect, mainSize, new Vector2(0f, -64f),
                 "Audio Settings", 21, () => { audioPage = true; RefreshView(); }).gameObject;
+
+            BuildControlsPage(card, mainSize);
 
             var audioRect = CreateRect("AudioSettingsPage", card, new Vector2(340f, 350f), new Vector2(0f, -24f));
             audioPageObj = audioRect.gameObject;
@@ -479,6 +487,52 @@ if (settings != null)
             int progress = xp % threshold;
             experienceLabel.text = $"Lv {1 + xp / threshold}   •   {progress} / {threshold} XP";
             experienceFill.anchorMax = new Vector2((float)progress / threshold, 1f);
+        }
+
+        // Every binding in the game, so nobody has to ask. Keep in step with the input code.
+        static readonly string[,] Controls =
+        {
+            { "W A S D", "Move" },
+            { "Mouse", "Look" },
+            { "Shift", "Sprint" },
+            { "Space", "Jump" },
+            { "F", "Dash" },
+            { "Left click", "Attack (tap for combo)" },
+            { "Hold right click", "Block" },
+            { "Tab / middle click", "Lock on to an enemy" },
+            { "Q / E", "Switch locked target" },
+            { "E", "Use, read, fish" },
+            { "Q", "Stop fishing" },
+            { "T", "Inventory" },
+            { "Shift + T", "Skip time of day" },
+            { "M", "Mute music" },
+            { "Esc / P", "Pause" },
+        };
+
+        void BuildControlsPage(RectTransform card, Vector2 buttonSize)
+        {
+            var page = CreateRect("ControlsPage", card, new Vector2(350f, 488f), Vector2.zero);
+            controlsPageObj = page.gameObject;
+            for (int i = 0; i < Controls.GetLength(0); i++)
+            {
+                float y = 156f - i * 22f;
+                CreateControlText(page, Controls[i, 0], new Vector2(-95f, y), 150f, FontStyles.Bold);
+                CreateControlText(page, Controls[i, 1], new Vector2(80f, y), 190f, FontStyles.Normal);
+            }
+            CreateStyledButton("ControlsBackBtn", page, new Vector2(buttonSize.x, 40f), new Vector2(0f, -207f), "Back", 18,
+                () => { controlsPage = false; RefreshView(); });
+        }
+
+        void CreateControlText(RectTransform parent, string value, Vector2 position, float width, FontStyles style)
+        {
+            var text = CreateRect(value, parent, new Vector2(width, 22f), position).gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = uiFont;
+            text.text = value;
+            text.fontSize = 15f;
+            text.fontStyle = style;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.color = InkDark;
+            text.raycastTarget = false;
         }
 
         void CreateVolumeSlider(RectTransform parent, string label, string preference, float y, System.Action<AudioSettingsManager, float> apply)

@@ -8,8 +8,8 @@ namespace CombatGods
     // Story presentation on top of the existing sealed court fight. It never spawns or opens gates.
     public sealed class MossgateStory : MonoBehaviour
     {
-        const string Intro = "Mossgate Shrine was peaceful until Zogratis, the King of the North, seized it. His soldiers mean to force the villagers into chains." +
-            "\n\nDrive out his soldiers, defeat Zogratis, and restore peace to Mossgate.";
+        const string Intro = "Zogratis, the King of the North, has seized Mossgate Shrine with help from the Usurper Dragon. His soldiers mean to force the villagers into chains." +
+            "\n\nDefeat Zogratis, then slay the dragon in the Autumn Ruins, beyond Brookmill, to restore peace.";
         static bool openingSeen;
         static MossgateStory openingOwner;
         internal static bool OpeningActive => openingOwner != null;
@@ -33,6 +33,8 @@ namespace CombatGods
             boss.gameObject.name = "King Zogratis";
             kingHealth.maxHealth = Mathf.Ceil(kingHealth.maxHealth * 1.25f);
             kingHealth.ResetHealth();
+            kingHealth.Died += () => InteractPrompt.ShowMessage(
+                "Zogratis has fallen. Now slay the Usurper Dragon in the Autumn Ruins, beyond Brookmill.", 9f);
             boss.attackDamage *= 1.12f;
 
             if (!openingSeen && !OpeningActive)
@@ -88,7 +90,7 @@ namespace CombatGods
             veilImage.raycastTarget = false;
 
             var panel = NewRect("Opening Panel", veil);
-            panel.sizeDelta = new Vector2(780f, 365f);
+            panel.sizeDelta = new Vector2(780f, 430f);
             var background = panel.gameObject.AddComponent<Image>();
             background.color = new Color32(42, 28, 23, 255);
             background.raycastTarget = false;
@@ -104,7 +106,11 @@ namespace CombatGods
             var body = NewLabel("Opening Story", panel, 25f, new Vector2(60f, -112f), new Vector2(660f, 170f));
             body.text = Intro;
             body.alignment = TextAlignmentOptions.Top;
-            var advance = NewLabel("Continue Prompt", panel, 22f, new Vector2(45f, -294f), new Vector2(690f, 32f));
+            var keys = NewLabel("Controls Hint", panel, 20f, new Vector2(45f, -302f), new Vector2(690f, 56f));
+            keys.text = "F dash   •   Tab lock on   •   T inventory\nPress Esc at any time to see all controls.";
+            keys.alignment = TextAlignmentOptions.Top;
+
+            var advance = NewLabel("Continue Prompt", panel, 22f, new Vector2(45f, -374f), new Vector2(690f, 32f));
             advance.text = "Continue  [Space]";
             advance.alignment = TextAlignmentOptions.Center;
             advance.fontStyle = FontStyles.Bold;

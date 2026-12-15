@@ -22,7 +22,7 @@ namespace CombatGods
         public static int SessionExperience { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetExperience() => SessionExperience = 0;
+        internal static void ResetExperience() => SessionExperience = 0;
 
         public Swing[] combo = new Swing[4];
         [SerializeField] AudioSource swordAudio;
