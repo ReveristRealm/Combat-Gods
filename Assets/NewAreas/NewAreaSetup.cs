@@ -302,7 +302,7 @@ namespace CombatGods
             return null;
         }
 
-        private static Terrain FindTerrain(string name)
+        internal static Terrain FindTerrain(string name)
         {
             foreach (Terrain t in Terrain.activeTerrains)
                 if (t && t.name == name)
@@ -318,7 +318,7 @@ namespace CombatGods
             return null;
         }
 
-        private static Vector3 GroundAt(Vector3 at, float fallbackY)
+        internal static Vector3 GroundAt(Vector3 at, float fallbackY)
         {
             if (Physics.Raycast(new Vector3(at.x, at.y + 15f, at.z), Vector3.down, out RaycastHit hit, 40f, ~0, QueryTriggerInteraction.Ignore)
                 && hit.collider is TerrainCollider)
@@ -337,7 +337,7 @@ namespace CombatGods
         /// Flat open terrain between minRadius and maxRadius from near, with clearRadius of free
         /// space, and a clear line from near (so it is not behind an invisible wall).
         /// </summary>
-        private static bool FindOpenSpot(Vector3 near, float minRadius, float maxRadius, float clearRadius, out Vector3 spot, bool requireNavMesh = false)
+        internal static bool FindOpenSpot(Vector3 near, float minRadius, float maxRadius, float clearRadius, out Vector3 spot, bool requireNavMesh = false)
         {
             spot = near;
             // Where the anchor stands on a NavMesh, the spot must be reachable on foot from it.
