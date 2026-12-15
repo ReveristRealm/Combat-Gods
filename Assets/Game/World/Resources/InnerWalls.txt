@@ -1,0 +1,145 @@
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall W 8#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall W 7#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall W 9#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall W 5#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall E 5#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall E 4#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall E 3#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall E 2#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall E 1#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall W 0#0
+BrookmillEast|South Meadow#0/Walls#0/Meadow Edge 1#0
+MossgateShrine|Level Boundaries#0/Perimeter 8 East#0
+MossgateShrine|Mossgate-Brookmill Ridge#0/Ridge Wall E 0#0
+MossgateShrine|Mountain Pass#0/Pass Edge Connector West#0
+MossgateShrine|Mountain Pass#0/Pass Edge Connector East#0
+BrookmillEast|South Meadow#0/Walls#0/Meadow Edge 2#0
+BrookmillVillage|Brookmill Boundaries#0/Brook Bank Barrier#1
+MossgateShrine|Level Boundaries#0/Perimeter 9#0
+MossgateShrine|Level Boundaries#0/Perimeter 7#0
+MossgateShrine|Mountain Pass#0/Protected Pass Edge#1
+MossgateShrine|Mountain Pass#0/Protected Pass Edge#0
+BrookmillVillage|Brookmill Boundaries#0/Brook Bank Barrier#0
+BrookmillWest|West Loop Boundaries#0/Brook Bank West South#0
+BrookmillVillage|Brookmill Boundaries#0/Brook Bank Barrier#3
+BrookmillEast|South Meadow#0/Walls#0/Stream Bank 1#0
+BrookmillVillage|Brookmill Boundaries#0/Brook Bank Barrier#2
+BrookmillEast|South Meadow#0/Walls#0/Meadow Edge 3#0
+BrookmillWest|West Loop Boundaries#0/Brook Spring Cap#0
+BrookmillWest|West Loop Boundaries#0/Brook Bank West North#0
+BrookmillEast|South Meadow#0/Walls#0/Stream Bank 2#0
+BrookmillEast|South Meadow#0/Walls#0/Stream Bank 3#0
+BrookmillEast|South Meadow#0/Walls#0/Stream Bank 4#0
+MossgateShrine|Level Boundaries#0/Perimeter 10#0
+MossgateShrine|Level Boundaries#0/Perimeter 6#0
+MossgateShrine|Level Boundaries#0/Shrine Flank#1
+MossgateShrine|Level Boundaries#0/Shrine Flank#0
+BrookmillEast|South Meadow#0/Walls#0/Meadow Edge 8#0
+AutumnRuins|Ruins Boundaries#0/Edge 43#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 12#0
+AutumnRuins|Ruins Boundaries#0/Edge 4#0
+AutumnRuins|Ruins Boundaries#0/Edge 41#0
+AutumnRuins|Ruins Boundaries#0/Edge 6#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 13#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 15#0
+AutumnRuins|Ruins Boundaries#0/Edge 8#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 14#0
+SpawnScenery|Spring Path Boundaries#0/Spring Wall 6#0
+SpawnScenery|Spring Path Boundaries#0/Spring Wall 4#0
+SpawnScenery|Spring Path Boundaries#0/Spring Wall 2#0
+SpawnScenery|Spring Path Boundaries#0/Spring Wall 3#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 12#0
+AutumnRuins|Ruins Boundaries#0/Edge 36#0
+AutumnRuins|Ruins Boundaries#0/Edge 10#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 10#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 16#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 6#0
+AutumnRuins|Ruins Boundaries#0/Edge 32#0
+AutumnRuins|Ruins Boundaries#0/Edge 14#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 18#0
+AutumnRuins|Ruins Boundaries#0/Edge 31#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 18#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 20#0
+AutumnRuins|Ruins Boundaries#0/Edge 29#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 19#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 3#0
+AutumnRuins|Ruins Boundaries#0/Edge 17#0
+AutumnRuins|Ruins Boundaries#0/Edge 28#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 21#0
+AutumnRuins|Ruins Boundaries#0/Edge 19#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 20#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 1#0
+AutumnRuins|Ruins Boundaries#0/Edge 25#0
+AutumnRuins|Ruins Boundaries#0/Edge 21#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 23#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 21#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 35#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 25#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 22#0
+AutumnRuins|Ruins Boundaries#0/Edge 24#0
+AutumnRuins|Ruins Boundaries#0/Edge 22#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 27#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 26#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 26#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 25#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 24#0
+AutumnRuins|Ruins Boundaries#0/Edge 23#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 25#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 30#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 29#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 20#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 22#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 17#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 9#0
+StagcrownHeights|Stagcrown Fork Walls#0/Fork Wall North#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 8#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 14#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 6#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 7#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 12#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 13#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 3#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 19#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 13#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 5#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 32#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 27#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 7#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 4#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 9#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 10#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 28#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 6#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 15#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 4#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 17#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 24#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 7#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 8#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 23#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 18#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 10#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 23#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 19#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 21#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 16#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 34#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 33#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 9#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 4#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 8#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 11#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 11#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 2#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 14#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 11#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Inner 15#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 26#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 16#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 22#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 5#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 31#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 3#0
+StagcrownHeights|Stagcrown Trail Walls#0/Trail Outer 24#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 17#0
+StagcrownHeights|Stagcrown Trail Walls#0/Crown Rim 5#0
