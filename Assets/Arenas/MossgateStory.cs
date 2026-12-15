@@ -59,9 +59,9 @@ namespace CombatGods
             "\n\nSomething has taken the Gate for its own. Climb.");
         static readonly Card UsurperAppears = new Card("usurper", "The Usurper",
             "The waves break, and the sky darkens. A white dragon descends on the Winter Gate. It has held the year in its claws, and the rot began with it." +
-            "\n\nEnd it.");
+            "\n\nBehind it, a girl lies caged in ice, kept for the Usurper's winter. End it, and free her.");
         static readonly Card Ending = new Card("ending", "The Wheel Turns",
-            "The Usurper falls. The Winter Gate opens, the bells ring out together, and the Fox and the Stag speak at last." +
+            "The Usurper falls. The ice shatters and the girl is free. The Winter Gate opens, the bells ring out together, and the Fox and the Stag speak at last." +
             "\n\nWinter ends. Spring comes to the valley, and Ser Corwin's silence is over. Well rung, Bellbearer.");
 
         const float InputDelay = .5f, VillageRange = 24f;
