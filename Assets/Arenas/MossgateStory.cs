@@ -23,7 +23,8 @@ namespace CombatGods
             openingOwner = null;
             advanceFrame = -1;
         }
-        GameObject openingCard;
+        GameObject openingCard, storyPanel;
+        bool choiceMade;
         float oldTimeScale;
 
         internal void Initialize(ArenaWaves arena, ShrineArenaSeal seal, EnemyBrain boss)
@@ -48,25 +49,33 @@ namespace CombatGods
 
         void Update()
         {
-            if (openingOwner == this)
-            {
-                var keyboard = Keyboard.current;
-                if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-                {
-                    advanceFrame = Time.frameCount;
-                    DismissOpening();
-                }
-                else
-                    Time.timeScale = 0f;
-                return;
-            }
+            if (openingOwner != this) return;
 
+            Time.timeScale = 0f;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            if (!choiceMade)
+            {
+                if (keyboard.digit1Key.wasPressedThisFrame) Pick(Difficulty.Level.Easy);
+                else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Pick(Difficulty.Level.Normal);
+                else if (keyboard.digit3Key.wasPressedThisFrame) Pick(Difficulty.Level.Hard);
+            }
+            else if (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)
+            {
+                advanceFrame = Time.frameCount;
+                DismissOpening();
+            }
         }
 
+        // First screen: the story and the difficulty. Second screen: the picture guide.
         void ShowOpening()
         {
             openingSeen = true;
             openingOwner = this;
+            choiceMade = false;
             oldTimeScale = Time.timeScale;
             Time.timeScale = 0f;
 
@@ -80,41 +89,78 @@ namespace CombatGods
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.65f;
+            openingCard.AddComponent<GraphicRaycaster>();
 
             var veil = NewRect("Opening Backdrop", openingCard.transform);
             veil.anchorMin = Vector2.zero;
             veil.anchorMax = Vector2.one;
             veil.offsetMin = veil.offsetMax = Vector2.zero;
             var veilImage = veil.gameObject.AddComponent<Image>();
-            veilImage.color = new Color32(15, 10, 8, 205);
-            veilImage.raycastTarget = false;
+            veilImage.color = new Color32(15, 10, 8, 215);
 
             var panel = NewRect("Opening Panel", veil);
-            panel.sizeDelta = new Vector2(780f, 430f);
+            storyPanel = panel.gameObject;
+            panel.sizeDelta = new Vector2(860f, 520f);
             var background = panel.gameObject.AddComponent<Image>();
             background.color = new Color32(42, 28, 23, 255);
-            background.raycastTarget = false;
             var trim = panel.gameObject.AddComponent<Outline>();
             trim.effectColor = new Color32(192, 141, 81, 255);
             trim.effectDistance = new Vector2(3f, -3f);
 
-            var title = NewLabel("Story Title", panel, 36f, new Vector2(45f, -34f), new Vector2(690f, 52f));
+            var title = NewLabel("Story Title", panel, 40f, new Vector2(45f, -34f), new Vector2(770f, 56f));
             title.text = "The Chains of Mossgate";
             title.fontStyle = FontStyles.Bold;
             title.alignment = TextAlignmentOptions.Center;
             title.color = new Color32(248, 202, 134, 255);
-            var body = NewLabel("Opening Story", panel, 25f, new Vector2(60f, -112f), new Vector2(660f, 170f));
+            var body = NewLabel("Opening Story", panel, 26f, new Vector2(60f, -112f), new Vector2(740f, 220f));
             body.text = Intro;
             body.alignment = TextAlignmentOptions.Top;
-            var keys = NewLabel("Controls Hint", panel, 20f, new Vector2(45f, -302f), new Vector2(690f, 56f));
-            keys.text = "F dash   •   Tab lock on   •   T inventory\nPress Esc at any time to see all controls.";
-            keys.alignment = TextAlignmentOptions.Top;
+            var ask = NewLabel("Difficulty Prompt", panel, 28f, new Vector2(45f, -350f), new Vector2(770f, 40f));
+            ask.text = "Choose your difficulty";
+            ask.alignment = TextAlignmentOptions.Center;
+            ask.fontStyle = FontStyles.Bold;
+            ask.color = new Color32(248, 202, 134, 255);
+            Choice(panel, "1  Easy", -250f, Difficulty.Level.Easy);
+            Choice(panel, "2  Normal", 0f, Difficulty.Level.Normal);
+            Choice(panel, "3  Hard", 250f, Difficulty.Level.Hard);
+        }
 
-            var advance = NewLabel("Continue Prompt", panel, 22f, new Vector2(45f, -374f), new Vector2(690f, 32f));
-            advance.text = "Continue  [Space]";
-            advance.alignment = TextAlignmentOptions.Center;
-            advance.fontStyle = FontStyles.Bold;
-            advance.color = new Color32(248, 202, 134, 255);
+        void Choice(RectTransform panel, string label, float x, Difficulty.Level level)
+        {
+            var box = NewRect(label, panel);
+            box.sizeDelta = new Vector2(230f, 66f);
+            box.anchoredPosition = new Vector2(x, -185f);
+            var image = box.gameObject.AddComponent<Image>();
+            image.color = new Color32(227, 207, 166, 255);
+            var button = box.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.onClick.AddListener(() => Pick(level));
+            var text = NewLabel("Label", box, 28f, new Vector2(0f, -16f), new Vector2(230f, 40f));
+            text.text = label;
+            text.alignment = TextAlignmentOptions.Center;
+            text.fontStyle = FontStyles.Bold;
+            text.color = new Color32(51, 31, 20, 255);
+        }
+
+        void Pick(Difficulty.Level level)
+        {
+            if (choiceMade || openingOwner != this) return;
+            choiceMade = true;
+            Difficulty.Choose(level);
+            storyPanel.SetActive(false);
+
+            var veil = (RectTransform)storyPanel.transform.parent;
+            ControlsGuide.Build(veil).anchoredPosition = new Vector2(0f, 40f);
+            var start = NewRect("Start Prompt", veil);
+            start.sizeDelta = new Vector2(900f, 50f);
+            start.anchoredPosition = new Vector2(0f, -385f);
+            var text = start.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = GameUIFont.Tmp;
+            text.text = level + " chosen.   Press Space to start.";
+            text.fontSize = 32f;
+            text.fontStyle = FontStyles.Bold;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = new Color32(248, 202, 134, 255);
         }
 
         void DismissOpening()
@@ -122,6 +168,8 @@ namespace CombatGods
             if (openingOwner != this) return;
             openingOwner = null;
             Time.timeScale = oldTimeScale;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
             if (openingCard)
             {
                 openingCard.SetActive(false);
