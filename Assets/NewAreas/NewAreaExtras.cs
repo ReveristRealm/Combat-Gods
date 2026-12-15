@@ -17,6 +17,7 @@ namespace CombatGods
     public sealed class NewAreaExtras : MonoBehaviour
     {
         [SerializeField] private GameObject slime, lich, golem, turtle, beholder, soulEater, usurper, nightmare;
+        [SerializeField] private Material iceMaterial;
 
         private static NewAreaExtras instance;
         private TerrainData seamFixedFor;
@@ -286,7 +287,8 @@ namespace CombatGods
                         new[] { turtle, soulEater },
                         new[] { soulEater, nightmare },
                     },
-                    usurper);
+                    usurper,
+                    iceMaterial);
                 MiniMapMarker marker = MiniMapMarker.Ensure(arenaObject, MiniMapMarker.Kind.Custom, pinToEdge: true);
                 typeof(MiniMapMarker).GetField("customColor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                     ?.SetValue(marker, new Color(1f, 0.35f, 0.3f)); // red: the last fight

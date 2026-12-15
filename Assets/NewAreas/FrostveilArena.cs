@@ -23,7 +23,12 @@ namespace CombatGods
         /// <summary>Where the run is; the objective line reads this.</summary>
         public static Phase Current { get; private set; }
 
+        private const float RingRadius = 17f;
+        private const int RingPieces = 28;
+
         private GameObject[][] waves = new GameObject[0][];
+        private Material iceMaterial;
+        private GameObject ring;
         private GameObject boss;
         private readonly List<Health> alive = new List<Health>();
         private int wave;
@@ -32,10 +37,11 @@ namespace CombatGods
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetState() => Current = Phase.Waiting;
 
-        public void Setup(GameObject[][] waveEnemies, GameObject bossPrefab)
+        public void Setup(GameObject[][] waveEnemies, GameObject bossPrefab, Material ice = null)
         {
             waves = waveEnemies;
             boss = bossPrefab;
+            iceMaterial = ice;
             Current = Phase.Waiting;
         }
 
@@ -57,7 +63,8 @@ namespace CombatGods
                 {
                     wave = 0;
                     Current = Phase.Waves;
-                    InteractPrompt.ShowMessage("<b>The Winter Gate</b>\nHold the gate: three waves, then the Usurper Dragon.", 5f);
+                    InteractPrompt.ShowMessage("<b>The Winter Gate</b>\nThe ice seals you in: three waves, then the Usurper Dragon.", 5f);
+                    RaiseRing();
                     SpawnWave();
                 }
                 return;
@@ -84,6 +91,7 @@ namespace CombatGods
             else if (Current == Phase.Boss)
             {
                 Current = Phase.Won;
+                LowerRing();
                 VictoryScreen.ShowFinalVictory();
             }
         }
@@ -139,6 +147,38 @@ namespace CombatGods
                 if (h) Destroy(h.gameObject);
             alive.Clear();
             Current = Phase.Waiting;
+            LowerRing();
+        }
+
+        /// <summary>A ring of ice walls around the arena while the fight lasts, like the other arenas' gates.</summary>
+        private void RaiseRing()
+        {
+            LowerRing();
+            ring = new GameObject("Winter Gate Ice Ring");
+            ring.transform.SetParent(transform, false);
+            float piece = 2f * Mathf.PI * RingRadius / RingPieces + 0.4f;
+            for (int i = 0; i < RingPieces; i++)
+            {
+                float angle = i * Mathf.PI * 2f / RingPieces;
+                Vector3 at = transform.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * RingRadius;
+                float ground = at.y;
+                if (Physics.Raycast(at + Vector3.up * 20f, Vector3.down, out RaycastHit hit, 60f, ~0, QueryTriggerInteraction.Ignore))
+                    ground = hit.point.y;
+                GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.name = "Ice Wall " + (i + 1);
+                wall.transform.SetParent(ring.transform, true);
+                wall.transform.position = new Vector3(at.x, ground + 1.2f, at.z);
+                wall.transform.rotation = Quaternion.LookRotation(transform.position - at, Vector3.up);
+                wall.transform.localScale = new Vector3(piece, 5f, 0.8f);
+                if (iceMaterial)
+                    wall.GetComponent<Renderer>().sharedMaterial = iceMaterial;
+            }
+        }
+
+        private void LowerRing()
+        {
+            if (ring) Destroy(ring);
+            ring = null;
         }
     }
 }

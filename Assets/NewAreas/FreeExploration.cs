@@ -6,7 +6,7 @@ namespace CombatGods
     /// <summary>
     /// Lets the player walk anywhere the ground goes.
     /// - Every invisible wall (a tall, thin collider with nothing drawn) is checked once when it appears:
-    ///   if there is solid ground on both sides along its whole length, it is switched off. Walls at the true
+    ///   if there is any ground on both sides along its whole length (slopes included), it is switched off. Walls at the true
     ///   edge of the world (nothing underneath on one side) stay, and so do arena gates, bridge railings,
     ///   Stillmere's deep-water edges and the wall behind the Stone Door (Frostveil opens that one itself).
     /// - A fall rescue: if the player ever drops below the ground, or falls for several seconds, they are put
@@ -16,7 +16,7 @@ namespace CombatGods
     public sealed class FreeExploration : MonoBehaviour
     {
         private const float ScanInterval = 1f;
-        private const float MaxDrop = 6f;          // a step down further than this counts as "no ground"
+        private const float MaxDrop = 40f;         // only a fall into nothing counts as "no ground"; slopes and drops are fine
         private const float FallSeconds = 4f;      // falling this long means off the world
         private const float BelowGround = 12f;     // this far under every terrain means off the world
 

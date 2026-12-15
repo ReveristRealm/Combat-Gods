@@ -52,3 +52,4 @@ MonoBehaviour:
   soulEater: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
   usurper: {fileID: 1650685803043967948, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
   nightmare: {fileID: 8161563010958888738, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}
+  iceMaterial: {fileID: 2100000, guid: 1230cec12d4242eeaa5d5e102ab4d55c, type: 2}
