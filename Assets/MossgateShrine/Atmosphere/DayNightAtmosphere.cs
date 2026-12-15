@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace CombatGods
 {
     /// <summary>
-    /// Drives a 6-minute automatic Day -> Golden Hour -> Sunset -> Dusk -> Night -> Dawn cycle:
+    /// Drives a 12-minute automatic Day -> Golden Hour -> Sunset -> Dusk -> Night -> Dawn cycle:
     /// rotates the directional light (sun by day, moonlight by night), updates sky/cloud/fog/ambient
     /// colors, scales & flickers shrine/village point lights, and renders a matching top-left dial.
     /// Press T to preview the next time-of-day phase.
@@ -15,7 +15,7 @@ namespace CombatGods
     public sealed class DayNightAtmosphere : MonoBehaviour
     {
         [Header("Cycle")]
-        [SerializeField] private float cycleDurationSeconds = 360f;
+        [SerializeField] private float cycleDurationSeconds = 720f;
         [Range(0f, 1f)]
         [SerializeField] private float startTimeOfDay = 0.45f; // Every run starts in daylight (10:48)
         [SerializeField] private bool autoAdvance = true;

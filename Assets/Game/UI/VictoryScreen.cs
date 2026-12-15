@@ -19,10 +19,36 @@ namespace CombatGods
         /// <summary>True while the ending is on screen, so the pause menu stays out of the way.</summary>
         public static bool IsOpen => current && current.open;
 
-        public static void Show()
+        const string DefaultTitle = "Victory";
+        const string DefaultBody = "The dragon has fallen.\nPeace returns to Mossgate.";
+        string title = DefaultTitle, body = DefaultBody;
+
+        public static void Show() => Show(DefaultTitle, DefaultBody);
+
+        /// <summary>Shows the card with its own heading and line, e.g. a chapter end or the real ending.</summary>
+        public static void Show(string title, string body)
         {
             if (current) return;
             current = new GameObject("Victory Screen", typeof(RectTransform)).AddComponent<VictoryScreen>();
+            current.title = title;
+            current.body = body;
+        }
+
+        /// <summary>
+        /// The dragon's death. With Frostveil Pass in the game the story goes on through the Stone Door,
+        /// so nothing shows here (the story card and objective line take over); without it, this is the ending.
+        /// </summary>
+        public static void ShowDragonFallen()
+        {
+            // With Frostveil in the game the story card and the objective line carry on; nothing to show here.
+            if (!Application.CanStreamedLevelBeLoaded("FrostveilPass"))
+                Show();
+        }
+
+        /// <summary>The real ending: the Usurper Dragon falls in the arena at the Winter Gate.</summary>
+        public static void ShowFinalVictory()
+        {
+            Show("Victory", "The Usurper Dragon falls and the seasons turn again.\nPeace returns to Mossgate.");
         }
 
         IEnumerator Start()
@@ -91,8 +117,8 @@ namespace CombatGods
             veil.anchorMax = Vector2.one;
 
             int xp = PlayerCombat.SessionExperience;
-            Label(veil, "Victory", 96f, 210f, new Color32(248, 202, 134, 255));
-            Label(veil, "The Usurper Dragon has fallen.\nPeace returns to Mossgate.", 34f, 75f, new Color32(253, 237, 213, 255));
+            Label(veil, title, 96f, 210f, new Color32(248, 202, 134, 255));
+            Label(veil, body, 34f, 75f, new Color32(253, 237, 213, 255));
             Label(veil, $"Level {PlayerCombat.SessionLevel}   •   {xp} XP earned", 26f, -20f, new Color32(192, 141, 81, 255));
 
             Choice(veil, "Play Again", -110f, PlayAgain);

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3449717227161113233
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2889228446436139014}
+  - component: {fileID: 690514327111243750}
+  m_Layer: 0
+  m_Name: NewAreaExtras
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2889228446436139014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3449717227161113233}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &690514327111243750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3449717227161113233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6de0a3d925a624e14850ad862cd9a0ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.NewAreaExtras
+  slime: {fileID: 7514502182670999395, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
+  lich: {fileID: 1909079676408057230, guid: cdd5c2c8f9426450f91056d2ea0a50d5, type: 3}
+  golem: {fileID: 3280371713904430152, guid: 7a93371fa92ed42ecb39ebde1fcf7a99, type: 3}
+  turtle: {fileID: 6233801210805357624, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
+  beholder: {fileID: 1279239765763523805, guid: 09abecfe3ed9a44c097fd6d5c18a28e7, type: 3}
+  soulEater: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+  usurper: {fileID: 1650685803043967948, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
+  nightmare: {fileID: 8161563010958888738, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}
+  iceMaterial: {fileID: 2100000, guid: 1230cec12d4242eeaa5d5e102ab4d55c, type: 2}
