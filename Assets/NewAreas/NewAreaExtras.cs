@@ -19,6 +19,7 @@ namespace CombatGods
         [SerializeField] private GameObject slime, lich, golem, turtle, beholder, soulEater, usurper, nightmare;
 
         private static NewAreaExtras instance;
+        private TerrainData seamFixedFor;
         private float nextCheck;
 
         // Frostveil's layout is stored ruins-local; this is its terrain corner in that space.
@@ -60,6 +61,13 @@ namespace CombatGods
             Terrain lake = NewAreaSetup.FindTerrain("Stillmere Terrain");
             if (lake && lake.gameObject.activeInHierarchy && !Find(lake.gameObject.scene.name, "Stillmere Extras"))
                 BuildStillmere(lake, herb.gameObject, box.gameObject);
+
+            Terrain ruins = NewAreaSetup.FindTerrain("Ruins Terrain");
+            if (lake && ruins && lake.gameObject.activeInHierarchy && lake.terrainData != seamFixedFor)
+            {
+                seamFixedFor = lake.terrainData;
+                TuckUnder(lake, ruins);
+            }
 
             Terrain pass = NewAreaSetup.FindTerrain("Frostveil Terrain");
             if (pass && pass.gameObject.activeInHierarchy && !Find(pass.gameObject.scene.name, "Frostveil Extras"))
@@ -186,6 +194,44 @@ namespace CombatGods
                 var brain = king.GetComponent<EnemyBrain>();
                 if (brain) brain.attackDamage *= 1.4f;
             }
+        }
+
+        /// <summary>
+        /// Stillmere's tile overlaps the ruins along a 6 m strip, where its north-east corner rose up to 12 m
+        /// through the ruins ground. Keep the lake ground just under the ruins there, blended over 2 m, so only
+        /// the ruins surface shows. The lake terrain is a run-time copy, so no asset changes.
+        /// </summary>
+        private static void TuckUnder(Terrain lake, Terrain ruins)
+        {
+            TerrainData data = lake.terrainData;
+#if UNITY_EDITOR
+            // Only touch the run-time copy, never the saved terrain asset.
+            if (!string.IsNullOrEmpty(UnityEditor.AssetDatabase.GetAssetPath(data)))
+                return;
+#endif
+            int res = data.heightmapResolution;
+            Vector3 lp = lake.transform.position, size = data.size;
+            Vector3 rp = ruins.transform.position, rs = ruins.terrainData.size;
+            float[,] heights = data.GetHeights(0, 0, res, res);
+            bool changed = false;
+            for (int j = 0; j < res; j++)
+            {
+                float z = lp.z + size.z * j / (res - 1);
+                if (z < rp.z || z > rp.z + rs.z) continue;
+                for (int i = 0; i < res; i++)
+                {
+                    float x = lp.x + size.x * i / (res - 1);
+                    if (x < rp.x - 2f) continue;
+                    float own = heights[j, i] * size.y + lp.y;
+                    float under = ruins.SampleHeight(new Vector3(x, 0f, z)) + rp.y - 0.15f;
+                    if (own <= under) continue;
+                    float t = Mathf.Clamp01((x - (rp.x - 2f)) / 2f);
+                    heights[j, i] = (Mathf.Lerp(own, under, t) - lp.y) / size.y;
+                    changed = true;
+                }
+            }
+            if (changed)
+                data.SetHeights(0, 0, heights);
         }
 
         private static Vector3 ShoreAt(Vector2 at, Vector3 offset)
