@@ -92,6 +92,8 @@ namespace CombatGods
             sprintCancel.AddBinding("<Keyboard>/rightShift");
             if(layer < 0) { Debug.LogError("Player Combat Animator layer is missing.", this); enabled = false; }
         }
+        void Start() => PlayerWeapons.ApplyEquipped(player);
+
         void OnEnable()
         {
             if(layer < 0) return;
