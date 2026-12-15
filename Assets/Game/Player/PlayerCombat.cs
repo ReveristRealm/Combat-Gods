@@ -304,7 +304,7 @@ namespace CombatGods
             if (!target || target.IsDead) return;
             bool eligible = target.GetComponent<EnemyBrain>() && !target.GetComponent<TrainingDummy>();
             Vector3 origin = transform.position;
-            target.TakeDamage(damage * WeaponDamage * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
+            target.TakeDamage(damage * WeaponDamage * Difficulty.DamageDealt * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
             if (!target || !eligible || !target.IsDead) return;
 
             AwardExperience(10);
