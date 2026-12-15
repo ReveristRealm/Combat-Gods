@@ -18,8 +18,11 @@ namespace CombatGods
             [Tooltip("Normalized recovery window. Cancels never open before the damage window ends.")]
             [Range(0, 1)] public float cancelStart = .65f, cancelEnd = 1f;
         }
-        public const int ExperiencePerLevel = 100;
+        public const int ExperiencePerLevel = 50;
+        const float HealthPerLevel = 5f;
+        const float DamageBonusPerLevel = 0.04f;
         public static int SessionExperience { get; private set; }
+        public static int SessionLevel => 1 + SessionExperience / ExperiencePerLevel;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         internal static void ResetExperience() => SessionExperience = 0;
@@ -66,6 +69,8 @@ namespace CombatGods
         void Awake()
         {
             player = GetComponent<ExplorerPlayer>(); health = GetComponent<Health>(); animator = player.animator;
+            // Health.Awake fills to this maximum after PlayerCombat.Awake runs.
+            health.maxHealth += (SessionLevel - 1) * HealthPerLevel;
             health.armor /= Mathf.Max(0.01f, incomingDamageScale);
             layer = animator.GetLayerIndex("Player Combat");
             attack = new InputAction("Sword attack", InputActionType.Button, "<Mouse>/leftButton");
@@ -187,19 +192,32 @@ namespace CombatGods
                     if(!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(target.transform)) {obstructed=true;break;}
                 if(obstructed) continue;
                 struck.Add(target);
-                ApplyPlayerDamage(target, damage, transform.position, awardExperience: true);
+                ApplyPlayerDamage(target, damage);
                 if(State != "Attack" || health.IsDead) break;
             }
         }
-        internal static void ApplyPlayerDamage(Health target, float damage, Vector3 origin, bool awardExperience)
+        void ApplyPlayerDamage(Health target, float damage)
         {
             if (!target || target.IsDead) return;
             bool eligible = target.GetComponent<EnemyBrain>() && !target.GetComponent<TrainingDummy>();
-            target.TakeDamage(damage, origin);
+            Vector3 origin = transform.position;
+            target.TakeDamage(damage * (1f + (SessionLevel - 1) * DamageBonusPerLevel), origin);
             if (!target || !eligible || !target.IsDead) return;
 
-            if (awardExperience) SessionExperience += 10;
+            AwardExperience(10);
             EnemyHealingOrb.DropOnce(target, origin);
+        }
+
+        void AwardExperience(int amount)
+        {
+            int previousLevel = SessionLevel;
+            SessionExperience += amount;
+            int levelsGained = SessionLevel - previousLevel;
+            if (levelsGained == 0) return;
+
+            float healthGained = levelsGained * HealthPerLevel;
+            health.maxHealth += healthGained;
+            health.Heal(healthGained);
         }
 
         bool TryBlock(float amount, Vector3 from)
