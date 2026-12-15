@@ -121,8 +121,8 @@ public AudioClip runClip;
                 && (!combat || !combat.enabled || combat.State != "Attack" || (combat.allowJumpCancel && combat.TryCancelAttack())))
             {VerticalSpeed = Mathf.Sqrt(jumpHeight * -2 * gravity); Grounded = false; EndDash("Jump Start");}
             if(dash.WasPressedThisFrame()) TryDash(canMove && !blocking, direction);
-            // Blocking, attacking, getting hit or stuck in goo cuts the dash short.
-            if(IsDashing && (!canMove || blocking || Slowed || (combat && combat.enabled && combat.State != "Ready"))) EndDash("Locomotion");
+            // Blocking, attacking, getting hit or being staggered cuts the dash short.
+            if(IsDashing && (!canMove || blocking || Staggered || (combat && combat.enabled && combat.State != "Ready"))) EndDash("Locomotion");
             VerticalSpeed += gravity * Time.deltaTime;
             // Only the part of this frame still inside the dash counts, so a hitch can't stretch its length.
             Vector3 travel = IsDashing ? dashDirection * dashSpeed * Mathf.Min(1, dashTimeLeft / Mathf.Max(.0001f, Time.deltaTime)) : direction * speed;
@@ -146,12 +146,13 @@ public AudioClip runClip;
             if(IsDashing && (dashTimeLeft -= Time.deltaTime) <= 0) { dashTimeLeft = 0; animator.CrossFadeInFixedTime("Locomotion", .1f, 0); }
         }
 
-        bool Slowed => TryGetComponent<PlayerSlow>(out var slowed) && (slowed.IsSlowed || slowed.IsStaggered);
+        // A slow doesn't stop the dash or shorten it (dashSpeed is its own number); a stagger does.
+        bool Staggered => TryGetComponent<PlayerSlow>(out var slow) && slow.IsStaggered;
 
         /// <summary>A short burst the way you're steering, or the way you're facing when standing still.</summary>
         void TryDash(bool allowed, Vector3 steering)
         {
-            if(!allowed || !Grounded || IsDashing || Slowed || Time.time < dashReadyAt) return;
+            if(!allowed || !Grounded || IsDashing || Staggered || Time.time < dashReadyAt) return;
             // Same rule as jumping: a swing can only be dashed out of during its cancel window.
             if(combat && combat.enabled && combat.State == "Attack" && !combat.TryCancelAttack()) return;
             dashDirection = steering.sqrMagnitude > .001f ? steering.normalized : Vector3.ProjectOnPlane(visual.forward, Vector3.up).normalized;
