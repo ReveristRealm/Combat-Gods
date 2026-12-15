@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CombatGods
 {
@@ -28,19 +29,61 @@ namespace CombatGods
 
         private float flashUntil = -1f;
 
+        // A checkpoint made while playing (winning an arena), not tied to an object in a scene.
+        private static bool hasRuntime;
+        private static Vector3 runtimePosition;
+        private static Quaternion runtimeRotation;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Current = null;
+        private static void ResetStatics()
+        {
+            Current = null;
+            hasRuntime = false;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        // Play Again reloads the first scene on its own: start the new run without the old checkpoint.
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Single) hasRuntime = false;
+        }
+
+        /// <summary>
+        /// Makes the player's spot the new checkpoint, e.g. after an arena is won. Replaces the active
+        /// checkpoint until the player touches another one.
+        /// </summary>
+        public static void SetAtPlayer()
+        {
+            var player = FindAnyObjectByType<ExplorerPlayer>();
+            if (!player || (player.TryGetComponent<Health>(out var health) && health.IsDead)) return;
+
+            var previous = Current;
+            Current = null;
+            if (previous) previous.ShowState();
+            hasRuntime = true;
+            runtimePosition = player.transform.position;
+            runtimeRotation = Quaternion.Euler(0f, player.transform.eulerAngles.y, 0f);
+            InteractPrompt.ShowMessage("<b>Checkpoint</b>\nYou will return here if you fall.", 3f);
+        }
 
         /// <summary>The active checkpoint's respawn pose, snapped to the ground below it. False if none is active.</summary>
         public static bool TryGetRespawn(out Vector3 position, out Quaternion rotation)
         {
             position = default;
             rotation = Quaternion.identity;
-            if (!Current) return false; // none touched yet, or its scene was unloaded
-
-            var point = Current.respawnPoint ? Current.respawnPoint : Current.transform;
-            position = point.position;
-            rotation = Quaternion.Euler(0f, point.eulerAngles.y, 0f);
+            if (hasRuntime)
+            {
+                position = runtimePosition;
+                rotation = runtimeRotation;
+            }
+            else
+            {
+                if (!Current) return false; // none touched yet, or its scene was unloaded
+                var point = Current.respawnPoint ? Current.respawnPoint : Current.transform;
+                position = point.position;
+                rotation = Quaternion.Euler(0f, point.eulerAngles.y, 0f);
+            }
             // Same snap as PlayerSpawnPoint: only to a surface just below the marker.
             if (Physics.Raycast(position + Vector3.up * 0.1f, Vector3.down, out var hit, 5f, ~0, QueryTriggerInteraction.Ignore))
                 position = hit.point + Vector3.up * 0.08f;
@@ -71,6 +114,7 @@ namespace CombatGods
         private void OnTriggerEnter(Collider other)
         {
             if (IsActive || !other.TryGetComponent<ExplorerPlayer>(out _)) return;
+            hasRuntime = false; // a checkpoint touched later replaces the arena one
             var previous = Current;
             Current = this;
             if (previous) previous.ShowState();

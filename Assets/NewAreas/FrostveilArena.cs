@@ -92,6 +92,7 @@ namespace CombatGods
             {
                 Current = Phase.Won;
                 LowerRing();
+                Checkpoint.SetAtPlayer();
                 VictoryScreen.ShowFinalVictory();
             }
         }
