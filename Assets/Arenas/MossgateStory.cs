@@ -102,16 +102,37 @@ namespace CombatGods
             DontDestroyOnLoad(host);
             var story = host.AddComponent<MossgateStory>();
             current = story;
+            SceneManager.sceneLoaded += (scene, mode) =>
+            {
+                // Play Again reloads Mossgate on its own: start the story, and the blessings, afresh.
+                if (story && mode == LoadSceneMode.Single && scene.name == "MossgateShrine") story.NewRun();
+            };
             StagcrownBlessing.BlessingGranted += () => story.Tell(Stag, 2.5f);
             FoxBlessing.Granted += () => story.Tell(Fox, 2.5f);
         }
 
-        /// <summary>Tam's words at the spring. Asked for on purpose, so it can be heard again.</summary>
+        /// <summary>Tam's words on the path. Asked for on purpose, so it can be heard again.</summary>
         internal static void TalkToGuide()
         {
             if (!current) return;
             current.seen.Remove(Guide.id);
             current.Tell(Guide, 0f);
+        }
+
+        void NewRun()
+        {
+            Dismiss();
+            seen.Clear();
+            waiting.Clear();
+            player = null;
+            shrineBell = null;
+            well = null;
+            ruinsSeal = shrineSeal = null;
+            stillmereTerrain = frostveilTerrain = stagcrownHill = stagcrownSkirt = null;
+            fighting = shrineFighting = false;
+            nextSearch = 0f;
+            FoxBlessing.ResetRun();
+            StagcrownBlessing.ResetRun();
         }
 
         /// <summary>Queues a card, unless it has been told already.</summary>
