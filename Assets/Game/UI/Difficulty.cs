@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CombatGods
 {
-    /// <summary>Chosen on the opening screen. It changes how hard enemies hit the player, and on Easy how hard the player hits back.</summary>
+    /// <summary>Chosen on the opening screen. It changes how hard enemies hit the player, and how hard the player hits back.</summary>
     public static class Difficulty
     {
         public enum Level { Easy, Normal, Hard }
@@ -10,10 +10,10 @@ namespace CombatGods
         public static Level Current { get; private set; } = Level.Normal;
 
         /// <summary>Multiplies the damage the player takes. Normal is the game's original balance.</summary>
-        public static float DamageTaken => Current == Level.Easy ? 0.65f : Current == Level.Normal ? 1f : 1.5f;
+        public static float DamageTaken => Current == Level.Easy ? 0.5f : Current == Level.Normal ? 1f : 1.2f;
 
-        /// <summary>Multiplies the damage the player deals. Easy gives a boost; Normal and Hard are the original.</summary>
-        public static float DamageDealt => Current == Level.Easy ? 1.3f : 1f;
+        /// <summary>Multiplies the damage the player deals. Easy 2x, Normal 1.3x, Hard 1x.</summary>
+        public static float DamageDealt => Current == Level.Easy ? 2f : Current == Level.Normal ? 1.3f : 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() => Current = Level.Normal;
