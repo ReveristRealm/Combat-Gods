@@ -1,6 +1,6 @@
 # Combat Gods
 
-A single-player, third-person hack and slash game built in Unity, made as a team project for the Final Game Design and Development course. Zogratis, the King of the North, has seized Mossgate Shrine with help from the Usurper Dragon. Defeat Zogratis in the shrine court, then cross Brookmill Village and slay the dragon in the Autumn Ruins to win. Along the way you can explore side areas, fight optional guardians, find a better sword, and watch the day turn to night.
+A single-player, third-person hack and slash game built in Unity, made as a team project for the Final Game Design and Development course. In "The Bells of Mossgate", Ser Corwin, last of the Bellwardens, has silenced the valley's bells, and a year that cannot end has begun to rot. You are the Bellbearer: ring the bells, fight through the Corrupted Knight and the Terror Bringer, climb Frostveil Pass to the Winter Gate, and defeat the Usurper Dragon to turn the year again.
 
 How we responded to playtesting: [Playtest feedback and response](PlaytestFeedback.md).
 
@@ -13,14 +13,16 @@ How we responded to playtesting: [Playtest feedback and response](PlaytestFeedba
 
 ## Features
 
-- **Story and ending:** an opening story, an on-screen objective, and a victory screen after the Usurper Dragon with Play Again.
+- **Story and ending:** "The Bells of Mossgate" told in story cards (opening, bells, Brookmill, the rune, Corwin's reveal, each new area, the Usurper and the ending), an on-screen objective, and a victory screen after the Usurper Dragon with Play Again.
 - **Difficulty:** choose Easy, Normal or Hard at the start.
 - **Combat:** sword combo, shield block, dash, and target lock-on.
-- **Weapons:** the Great Blade waits beside the village well. Take it, then switch swords from the inventory.
+- **Weapons:** the Great Blade waits beside the village well, and the Oblivion keyblade at the Stagcrown summit. Take them, then switch weapons from the inventory.
 - **Progression:** experience from kills; each level adds health and damage.
-- **Enemies:** slimes, turtles, Liches, Beholders, Chest Monsters, a Rock Golem, dragons, King Zogratis and the Usurper Dragon. Two wave arenas, plus optional guardians in the side areas and on the Stagcrown mountain.
+- **Enemies and bosses:** slimes, turtles, Liches, Beholders, Soul Eaters, Nightmares, Chest Monsters and a Rock Golem. The Corrupted Knight guards the shrine, the Terror Bringer guards the Stone Door in the ruins, and the Usurper Dragon is the final boss after three waves at the Winter Gate. Optional: the Mire King (a giant slime) at Stillmere Lake and guardians on Stagcrown.
+- **Blessings:** ring the island bell at Stillmere Lake at night for the Fox's blessing, and the Day Bell on Stagcrown Heights for the Stag's blessing.
+- **Abilities:** Q spin attack and E shield charge.
 - **Survival:** healing well, herbs, supply boxes, healing orbs, checkpoints, and fish you can catch and eat.
-- **World:** a connected route from Mossgate Shrine to the Autumn Ruins, with side loops, a ring route, the Stagcrown mountain, a day and night cycle, bells, a mill lever, guide stones, breakable crates and birds.
+- **World:** a connected route from Mossgate Shrine through Brookmill and the Autumn Ruins to Frostveil Pass, with side loops, Stillmere Lake, the Stagcrown mountain, a 12 minute day and night cycle, bells, a mill lever, guide stones, breakable crates and birds. The arenas must be won to open the way on.
 - **Interface:** health bar, compass, mini map and full map, controls guide with pictures, pause menu with audio settings, and a death message.
 
 ## Requirements
@@ -40,13 +42,14 @@ The other scenes load next to Mossgate while you play, so always start from `Mos
 
 | Area | Scene | What's there |
 |---|---|---|
-| Mossgate Shrine | `MossgateShrine` | Start area, shrine, a bell to ring, spring waterfall and pool (`SpawnScenery` is added behind it) |
-| Brookmill Village | `BrookmillVillage` | Village, mill, brook |
+| Mossgate Shrine | `MossgateShrine` | Start area, shrine, a bell to ring, spring waterfall and pool, and the Corrupted Knight's arena (`SpawnScenery` is added behind it) |
+| Brookmill Village | `BrookmillVillage` | Village, mill, brook, healing well, Great Blade |
 | East loop | `BrookmillEast` | Side loop east of the village, with a hidden bell |
 | West loop | `BrookmillWest` | Spring, footbridge, lookout, stone circle, enemies |
-| Autumn Ruins | `AutumnRuins` | Final arena and the Usurper Dragon |
-| Stagcrown Heights | `StagcrownHeights` | Mountain trail north of the east loop, with a chest at the top |
-| Ring route, wider Mossgate | `RingRoute`, `MossgateWider` | Extra trails and meadows |
+| Stillmere Lake | `StillmereLake` | Dock fishing, the Fox shrine island and bell, the Mire King |
+| Stagcrown Heights | `StagcrownHeights` | Guarded mountain north-east of Brookmill: the Day Bell and beacon (Stag's blessing) and the Oblivion keyblade at the summit |
+| Autumn Ruins | `AutumnRuins` | The Terror Bringer and the Stone Door |
+| Frostveil Pass | `FrostveilPass` | Snowy climb behind the Stone Door to the Winter Gate arena: three waves, then the Usurper Dragon |
 
 Side areas and extra scenery are separate scenes that load when their neighbour loads. To play without one, remove it from the build scene list.
 
@@ -83,7 +86,8 @@ The same controls are shown in the game with pictures, at the start and under Es
 | `Assets/Game/` | Player, enemies, UI, audio and shared game code |
 | `Assets/MossgateShrine/`, `Assets/SpawnScenery/` | Mossgate Shrine, its atmosphere and the spawn scenery |
 | `Assets/BrookmillVillage/`, `Assets/BrookmillEast/`, `Assets/BrookmillWest/` | Village and side areas, with their terrain and navigation data |
-| `Assets/AutumnRuins/` | The ruins arena |
+| `Assets/AutumnRuins/`, `Assets/FrostveilPass/`, `Assets/StillmereLake/`, `Assets/StagcrownHeights/` | The ruins, Frostveil Pass, Stillmere Lake and Stagcrown Heights |
+| `Assets/NewAreas/`, `Assets/Arenas/` | Area setup, progression gates, the Frostveil arena and the story cards (`MossgateStory.cs`) |
 | `Assets/ANGRY MESH/` | The Meadow environment asset pack |
 | `Assets/AutumnVisualTests/`, `Assets/CharacterAnimationTest/`, `Assets/MeadowCharacterComparison/` | Test scenes |
 | `AgentScripts/` | Editor scripts used to set things up |
