@@ -36,13 +36,12 @@ namespace CombatGods
 
         /// <summary>
         /// The dragon's death. With Frostveil Pass in the game the story goes on through the Stone Door,
-        /// so only a short message shows; without it, this is the ending as before.
+        /// so nothing shows here (the story card and objective line take over); without it, this is the ending.
         /// </summary>
         public static void ShowDragonFallen()
         {
-            if (Application.CanStreamedLevelBeLoaded("FrostveilPass"))
-                InteractPrompt.ShowMessage("<b>The Terror Bringer is slain.</b>\nThe Stone Door is open. Climb Frostveil Pass.", 8f);
-            else
+            // With Frostveil in the game the story card and the objective line carry on; nothing to show here.
+            if (!Application.CanStreamedLevelBeLoaded("FrostveilPass"))
                 Show();
         }
 

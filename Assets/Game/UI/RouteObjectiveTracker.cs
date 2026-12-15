@@ -127,9 +127,13 @@ namespace CombatGods
             canvas.enabled = visible;
             if (!visible) return;
 
-            // The opening story names this boss in Start, after the tracker is installed.
-            if (!targets[King] && !defeated[King])
-                Watch(King, FindNamed<Health>(gameObject.scene, "King Zogratis"));
+            // The shrine arena's own boss, whatever it is called.
+            if (!targets[King] && !defeated[King] && shrineWaves)
+            {
+                var field = typeof(ArenaWaves).GetField("boss", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                var boss = field?.GetValue(shrineWaves) as EnemyBrain;
+                if (boss) Watch(King, boss.GetComponent<Health>());
+            }
 
             bool atRuins = false;
             if (stage == Stage.ReachRuins)
@@ -232,7 +236,7 @@ namespace CombatGods
             switch (currentStage)
             {
                 case Stage.ClearWaves: return "Clear the shrine waves";
-                case Stage.DefeatKing: return "Defeat Zogratis";
+                case Stage.DefeatKing: return "Defeat the Corrupted Knight";
                 case Stage.ReachRuins: return "Go to the Autumn Ruins";
                 case Stage.DefeatUsurper: return "Slay the Terror Bringer";
                 case Stage.ReachFrostveil: return "Climb Frostveil Pass";
