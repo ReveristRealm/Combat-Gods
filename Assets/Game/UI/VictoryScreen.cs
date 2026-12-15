@@ -35,21 +35,21 @@ namespace CombatGods
         }
 
         /// <summary>
-        /// The dragon's death. With Frostveil Pass in the game, the story goes on through the Stone Door,
-        /// so this is a chapter card; without it, it is the ending as before.
+        /// The dragon's death. With Frostveil Pass in the game the story goes on through the Stone Door,
+        /// so only a short message shows; without it, this is the ending as before.
         /// </summary>
         public static void ShowDragonFallen()
         {
             if (Application.CanStreamedLevelBeLoaded("FrostveilPass"))
-                Show("The Dragon Falls", "The Usurper Dragon is slain and the Stone Door stands open.\nClimb Frostveil Pass and ring the Winter Bell.");
+                InteractPrompt.ShowMessage("<b>The Usurper Dragon is slain.</b>\nThe Stone Door is open. Climb Frostveil Pass.", 8f);
             else
                 Show();
         }
 
-        /// <summary>The real ending: the Winter Bell rings at the top of Frostveil Pass.</summary>
-        public static void ShowWinterBell()
+        /// <summary>The real ending: the Terror Bringer falls in the arena at the Winter Gate.</summary>
+        public static void ShowFinalVictory()
         {
-            Show("Victory", "The Winter Bell rings and the seasons turn again.\nPeace returns to Mossgate.");
+            Show("Victory", "The Terror Bringer falls and the seasons turn again.\nPeace returns to Mossgate.");
         }
 
         IEnumerator Start()

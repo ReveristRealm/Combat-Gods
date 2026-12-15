@@ -7,16 +7,16 @@ namespace CombatGods
 {
     /// <summary>
     /// What Stillmere Lake and Frostveil Pass need to play like the other areas, made at run time:
-    /// - Stillmere (a calm area, no fights): a fishing spot at the end of the dock, three healing herbs
-    ///   along the shore path and a supply box by the landing.
-    /// - Frostveil (the last climb): a NavMesh for the pass, three enemies on the way up (a slime, a lich
-    ///   and a rock golem in front of the Winter Gate), three herbs and a supply box by the Winter Bell.
+    /// - Stillmere: a fishing spot at the end of the dock, three healing herbs and a supply box, a NavMesh
+    ///   for the lake shore, two slimes and a turtle along the shore and the Mire King (a giant slime).
+    /// - Frostveil (the last climb): a NavMesh for the pass, a slime and a lich on the way up, three herbs,
+    ///   a supply box near the top and the final arena at the Winter Gate (see FrostveilArena).
     /// Herbs and boxes are copies of the East loop's own, so they heal and refill the same way.
     /// Loaded from Resources/NewAreaExtras (which holds the enemy prefabs). Delete both to remove it.
     /// </summary>
     public sealed class NewAreaExtras : MonoBehaviour
     {
-        [SerializeField] private GameObject slime, lich, golem;
+        [SerializeField] private GameObject slime, lich, golem, turtle, beholder, soulEater, terrorBringer, nightmare;
 
         private static NewAreaExtras instance;
         private float nextCheck;
@@ -46,6 +46,16 @@ namespace CombatGods
             if (!herb || !box)
                 return;
 
+            // The two loop dragons fight in the Frostveil arena instead (Soul Eater in the last wave,
+            // Terror Bringer as the final boss), so they are switched off where the scenes placed them.
+            HideLoopDragon("BrookmillWest", "West Soul Eater Dragon");
+            HideLoopDragon("BrookmillEast", "East Terror Bringer Dragon");
+
+            // No dragons in the first arena (its Nightmare becomes a rock golem); the Nightmare moves to
+            // the ruins arena in place of the Terror Bringer, which is saved for the Frostveil finale.
+            SwapArenaDragons("MossgateShrine", "Shrine Court Waves", golem);
+            SwapArenaDragons("AutumnRuins", "Ruins Arena Waves", nightmare);
+
             Terrain lake = NewAreaSetup.FindTerrain("Stillmere Terrain");
             if (lake && lake.gameObject.activeInHierarchy && !Find(lake.gameObject.scene.name, "Stillmere Extras"))
                 BuildStillmere(lake, herb.gameObject, box.gameObject);
@@ -55,9 +65,41 @@ namespace CombatGods
                 BuildFrostveil(pass, herb.gameObject, box.gameObject);
         }
 
+        private static void SwapArenaDragons(string sceneName, string arenaName, GameObject replacement)
+        {
+            Transform arena = Find(sceneName, arenaName);
+            var waves = arena ? arena.GetComponent<ArenaWaves>() : null;
+            var with = replacement ? replacement.GetComponent<EnemyBrain>() : null;
+            if (!waves || !with)
+                return;
+
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var list = typeof(ArenaWaves).GetField("waves", flags)?.GetValue(waves) as ArenaWaves.Wave[];
+            if (list == null)
+                return;
+            foreach (ArenaWaves.Wave wave in list)
+            {
+                if (wave.spawns == null)
+                    continue;
+                for (int i = 0; i < wave.spawns.Length; i++)
+                {
+                    EnemyBrain prefab = wave.spawns[i].prefab;
+                    if (prefab && prefab != with && prefab.name.Contains("Dragon"))
+                        wave.spawns[i].prefab = with;
+                }
+            }
+        }
+
+        private static void HideLoopDragon(string sceneName, string name)
+        {
+            Transform dragon = Find(sceneName, name);
+            if (dragon && dragon.gameObject.activeSelf)
+                dragon.gameObject.SetActive(false);
+        }
+
         // ---------------------------------------------------------------- Stillmere
 
-        private static void BuildStillmere(Terrain lake, GameObject herb, GameObject box)
+        private void BuildStillmere(Terrain lake, GameObject herb, GameObject box)
         {
             Scene scene = lake.gameObject.scene;
             var root = NewRoot("Stillmere Extras", scene);
@@ -94,6 +136,43 @@ namespace CombatGods
             Vector3 landing = NewAreaSetup.GroundAt(new Vector3(shore[1].x, 20f, shore[1].y) + offset, StillmereLayout.MeadowHeight + offset.y);
             if (NewAreaSetup.FindOpenSpot(landing, 2f, 8f, 1f, out Vector3 boxAt))
                 Copy(box, boxAt, root.transform, "Supply Box (Stillmere)");
+
+            // Enemies need walkable ground: a NavMesh over the lake tile only.
+            BuildNavMesh(root, lake);
+            Spawn(slime, ShoreAt(shore[3], offset), root.transform, "Stillmere Slime 1");
+            Spawn(turtle, ShoreAt(shore[4], offset), root.transform, "Stillmere Turtle");
+            Spawn(slime, ShoreAt(shore[5], offset), root.transform, "Stillmere Slime 2");
+
+            // The Mire King: a giant, tougher slime at the far end of the shore path.
+            GameObject king = Spawn(slime, ShoreAt(shore[6], offset), root.transform, "Mire King");
+            if (king)
+            {
+                king.transform.localScale *= 2.2f;
+                Health health = king.GetComponent<Health>();
+                if (health)
+                {
+                    health.maxHealth *= 5f;
+                    health.ResetHealth();
+                }
+                var brain = king.GetComponent<EnemyBrain>();
+                if (brain) brain.attackDamage *= 1.4f;
+            }
+        }
+
+        private static Vector3 ShoreAt(Vector2 at, Vector3 offset)
+        {
+            return NewAreaSetup.GroundAt(new Vector3(at.x, 20f, at.y) + offset, StillmereLayout.MeadowHeight + offset.y);
+        }
+
+        private static void BuildNavMesh(GameObject root, Terrain terrain)
+        {
+            Vector3 size = terrain.terrainData.size;
+            var surface = root.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Volume;
+            surface.center = terrain.transform.position + new Vector3(size.x * 0.5f, size.y * 0.5f, size.z * 0.5f) - root.transform.position;
+            surface.size = size + new Vector3(0f, 10f, 0f);
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
         }
 
         // ---------------------------------------------------------------- Frostveil
@@ -105,24 +184,38 @@ namespace CombatGods
             Vector3 offset = pass.transform.position - FrostveilLayoutOrigin;
 
             // Walkable ground for enemies, over the whole pass.
-            Vector3 size = pass.terrainData.size;
-            var surface = root.AddComponent<NavMeshSurface>();
-            surface.collectObjects = CollectObjects.Volume;
-            surface.center = pass.transform.position + new Vector3(size.x * 0.5f, size.y * 0.5f, size.z * 0.5f) - root.transform.position;
-            surface.size = size + new Vector3(0f, 10f, 0f);
-            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-            surface.BuildNavMesh();
+            BuildNavMesh(root, pass);
 
             Spawn(slime, LayoutPoint(offset, 0f, 122f), root.transform, "Frostveil Slime");
             Spawn(lich, LayoutPoint(offset, 0f, 165f), root.transform, "Frostveil Lich");
-            Spawn(golem, LayoutPoint(offset, 0f, 200f), root.transform, "Frostveil Gate Golem");
 
             foreach (Vector2 at in new[] { new Vector2(2.5f, 110f), new Vector2(-2.5f, 150f), new Vector2(2.5f, 185f) })
                 if (OnNavMesh(LayoutPoint(offset, at.x, at.y), out Vector3 p))
                     Copy(herb, p + Vector3.up * 0.2f, root.transform, "Healing Herb (Frostveil)");
 
-            if (OnNavMesh(LayoutPoint(offset, 3.5f, 214f), out Vector3 boxAt))
-                Copy(box, boxAt, root.transform, "Supply Box (Winter Bell)");
+            if (OnNavMesh(LayoutPoint(offset, 3.5f, 192f), out Vector3 boxAt))
+                Copy(box, boxAt, root.transform, "Supply Box (Frostveil)");
+
+            // The final arena on open, reachable ground in front of the Winter Gate.
+            Vector3 gate = LayoutPoint(offset, 0f, 212f);
+            if (NewAreaSetup.FindOpenSpot(gate, 0f, 30f, 5f, out Vector3 arenaAt, requireNavMesh: true)
+                || OnNavMesh(gate, out arenaAt))
+            {
+                var arenaObject = new GameObject("Winter Gate Arena");
+                arenaObject.transform.SetParent(root.transform, false);
+                arenaObject.transform.position = arenaAt;
+                arenaObject.AddComponent<FrostveilArena>().Setup(
+                    new[]
+                    {
+                        new[] { slime, lich, beholder },
+                        new[] { turtle, soulEater },
+                        new[] { soulEater, nightmare },
+                    },
+                    terrorBringer);
+                MiniMapMarker marker = MiniMapMarker.Ensure(arenaObject, MiniMapMarker.Kind.Custom, pinToEdge: true);
+                typeof(MiniMapMarker).GetField("customColor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    ?.SetValue(marker, new Color(1f, 0.35f, 0.3f)); // red: the last fight
+            }
         }
 
         private static Vector3 LayoutPoint(Vector3 offset, float x, float z)
@@ -130,13 +223,14 @@ namespace CombatGods
             return NewAreaSetup.GroundAt(new Vector3(x, 40f, z) + offset, offset.y);
         }
 
-        private static void Spawn(GameObject prefab, Vector3 around, Transform parent, string name)
+        private static GameObject Spawn(GameObject prefab, Vector3 around, Transform parent, string name)
         {
             if (!prefab || !OnNavMesh(around, out Vector3 at))
-                return;
+                return null;
             GameObject enemy = Instantiate(prefab, at, Quaternion.Euler(0f, 180f, 0f));
             enemy.name = name;
             SceneManager.MoveGameObjectToScene(enemy, parent.gameObject.scene);
+            return enemy;
         }
 
         private static bool OnNavMesh(Vector3 around, out Vector3 point)

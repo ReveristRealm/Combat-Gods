@@ -47,3 +47,8 @@ MonoBehaviour:
   slime: {fileID: 7514502182670999395, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
   lich: {fileID: 1909079676408057230, guid: cdd5c2c8f9426450f91056d2ea0a50d5, type: 3}
   golem: {fileID: 3280371713904430152, guid: 7a93371fa92ed42ecb39ebde1fcf7a99, type: 3}
+  turtle: {fileID: 6233801210805357624, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
+  beholder: {fileID: 1279239765763523805, guid: 09abecfe3ed9a44c097fd6d5c18a28e7, type: 3}
+  soulEater: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
+  terrorBringer: {fileID: 7413822086802447841, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+  nightmare: {fileID: 8161563010958888738, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}

@@ -19,7 +19,7 @@ namespace CombatGods
         readonly Action[] deathHandlers = new Action[2];
         const int King = 0, Usurper = 1;
 
-        internal enum Stage { EnterShrine, ClearWaves, DefeatKing, ReachRuins, DefeatUsurper, ReachFrostveil, RingWinterBell, Victory }
+        internal enum Stage { EnterShrine, ClearWaves, DefeatKing, ReachRuins, DefeatUsurper, ReachFrostveil, WinArena, DefeatWarden, Victory }
         Stage stage = Stage.EnterShrine;
         ArenaWaves shrineWaves;
         ShrineArenaSeal shrineEntry;
@@ -153,7 +153,7 @@ namespace CombatGods
             bool wavesCleared = shrineWaves && shrineWaves.WaveCount > 0 &&
                                 shrineWaves.CurrentWave >= shrineWaves.WaveCount;
             stage = Advance(stage, inShrine, wavesCleared, defeated[King], atRuins, defeated[Usurper]);
-            stage = AdvanceWinter(stage, Application.CanStreamedLevelBeLoaded("FrostveilPass"), atFrostveil, FrostveilPassAddOn.WinterBellRung);
+            stage = AdvanceWinter(stage, Application.CanStreamedLevelBeLoaded("FrostveilPass"), atFrostveil, FrostveilArena.Current);
             string next = GoalText(stage);
             if (goal.text != next) goal.text = next;
             string side = SideText(stage, FoxBlessing.IsGranted, StagcrownBlessing.Granted);
@@ -192,25 +192,29 @@ namespace CombatGods
                 case Stage.ReachRuins:
                     return atRuins ? Stage.DefeatUsurper : currentStage;
                 case Stage.DefeatUsurper:
-                    return usurperDefeated ? Stage.Victory : currentStage;
+                    if (!usurperDefeated) return currentStage;
+                    return Application.CanStreamedLevelBeLoaded("FrostveilPass") ? Stage.ReachFrostveil : Stage.Victory;
                 default:
                     return currentStage;
             }
         }
 
-        /// <summary>After the dragon: through the Stone Door, up Frostveil Pass, ring the Winter Bell.
+        /// <summary>After the dragon: up Frostveil Pass to the arena at the Winter Gate, then its warden.
         /// Without Frostveil in the build, the dragon stays the ending.</summary>
-        internal static Stage AdvanceWinter(Stage currentStage, bool frostveilInGame, bool atFrostveil, bool winterRung)
+        internal static Stage AdvanceWinter(Stage currentStage, bool frostveilInGame, bool atFrostveil, FrostveilArena.Phase arena)
         {
             switch (currentStage)
             {
                 case Stage.Victory:
-                    return frostveilInGame && !winterRung ? Stage.ReachFrostveil : currentStage;
+                    return frostveilInGame && arena != FrostveilArena.Phase.Won ? Stage.ReachFrostveil : currentStage;
                 case Stage.ReachFrostveil:
-                    if (winterRung) return Stage.Victory;
-                    return atFrostveil ? Stage.RingWinterBell : currentStage;
-                case Stage.RingWinterBell:
-                    return winterRung ? Stage.Victory : currentStage;
+                    if (arena == FrostveilArena.Phase.Won) return Stage.Victory;
+                    if (arena == FrostveilArena.Phase.Boss) return Stage.DefeatWarden;
+                    return atFrostveil || arena == FrostveilArena.Phase.Waves ? Stage.WinArena : currentStage;
+                case Stage.WinArena:
+                case Stage.DefeatWarden:
+                    if (arena == FrostveilArena.Phase.Won) return Stage.Victory;
+                    return arena == FrostveilArena.Phase.Boss ? Stage.DefeatWarden : Stage.WinArena;
                 default:
                     return currentStage;
             }
@@ -232,7 +236,8 @@ namespace CombatGods
                 case Stage.ReachRuins: return "Go to the Autumn Ruins";
                 case Stage.DefeatUsurper: return "Slay the Usurper Dragon";
                 case Stage.ReachFrostveil: return "Climb Frostveil Pass";
-                case Stage.RingWinterBell: return "Ring the Winter Bell";
+                case Stage.WinArena: return "Hold the Winter Gate";
+                case Stage.DefeatWarden: return "Defeat the Terror Bringer";
                 case Stage.Victory: return "Victory!";
                 default: return "Enter the shrine";
             }

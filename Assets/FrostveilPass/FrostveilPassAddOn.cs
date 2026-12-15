@@ -449,7 +449,6 @@ namespace CombatGods
             {
                 winterRung = true;
                 WinterBellRung = true;
-                VictoryScreen.ShowWinterBell();
             }
 
             bool snowing = inPass && !winterRung;
