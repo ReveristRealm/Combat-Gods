@@ -55838,7 +55838,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 103cbd8624b9c411784c385368be8fbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.DayNightAtmosphere
-  cycleDurationSeconds: 360
+  cycleDurationSeconds: 720
   startTimeOfDay: 0.45
   autoAdvance: 1
   directionalLight: {fileID: 856900114}
