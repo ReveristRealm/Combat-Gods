@@ -83,7 +83,10 @@ namespace CombatGods
                 if (world.size.y < 0.8f || Mathf.Max(world.size.x, world.size.z) < 0.5f)
                     continue;
 
-                AddCollider(mesh, world, IsTree(root), IsRock(root));
+                // Judge by the model itself: a LOD group can be a container ("Meadow Swap") holding
+                // trees and rocks alike, and its own name says nothing about them.
+                Transform model = mesh.transform;
+                AddCollider(mesh, world, IsTree(model) || IsTree(root), IsRock(model) || IsRock(root));
                 Added++;
             }
         }
@@ -105,7 +108,8 @@ namespace CombatGods
 
         private static bool IsTree(Transform root)
         {
-            string n = root.name.ToLowerInvariant();
+            string n = (root.name + "/" + (root.TryGetComponent(out MeshFilter f) && f.sharedMesh ? f.sharedMesh.name : "")).ToLowerInvariant();
+            if (n.Contains("rock") || n.Contains("stone")) return false;
             return n.Contains("tree") || n.Contains("pine") || n.Contains("birch") || n.Contains("oak") || n.Contains("fir");
         }
 
@@ -138,7 +142,8 @@ namespace CombatGods
 
         private static bool IsRock(Transform root)
         {
-            string n = root.name.ToLowerInvariant();
+            string n = (root.name + "/" + (root.TryGetComponent(out MeshFilter f) && f.sharedMesh ? f.sharedMesh.name : "")).ToLowerInvariant();
+            if (n.Contains("tree")) return false;
             return n.Contains("rock") || n.Contains("boulder") || n.Contains("cliff") || n.Contains("mountain") || n.Contains("stone");
         }
 
