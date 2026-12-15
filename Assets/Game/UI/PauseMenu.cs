@@ -42,6 +42,8 @@ namespace CombatGods
         GameObject experienceHud;
         TMP_Text experienceLabel;
         RectTransform experienceFill;
+        TMP_Text levelUpLabel;
+        float levelUpUntil;
         int shownExperience = -1;
         GameObject overlayObj;
         GameObject mainPageObj;
@@ -470,6 +472,16 @@ if (settings != null)
             var fill = experienceFill.gameObject.AddComponent<Image>();
             fill.color = BronzeTrim;
             fill.raycastTarget = false;
+
+            levelUpLabel = CreateRect("Level Up", frame, new Vector2(216f, 28f), new Vector2(0f, -47f))
+                .gameObject.AddComponent<TextMeshProUGUI>();
+            levelUpLabel.font = uiFont;
+            levelUpLabel.fontSize = 20f;
+            levelUpLabel.fontStyle = FontStyles.Bold;
+            levelUpLabel.color = Parchment;
+            levelUpLabel.alignment = TextAlignmentOptions.Center;
+            levelUpLabel.raycastTarget = false;
+            levelUpLabel.gameObject.SetActive(false);
             UpdateExperienceHud();
         }
 
@@ -481,12 +493,27 @@ if (settings != null)
             bool show = Time.timeScale > 0f;
             if (experienceHud.activeSelf != show) experienceHud.SetActive(show);
             int xp = PlayerCombat.SessionExperience;
-            if (xp == shownExperience) return;
-            shownExperience = xp;
-            int threshold = PlayerCombat.ExperiencePerLevel;
-            int progress = xp % threshold;
-            experienceLabel.text = $"Lv {1 + xp / threshold}   •   {progress} / {threshold} XP";
-            experienceFill.anchorMax = new Vector2((float)progress / threshold, 1f);
+            if (xp != shownExperience)
+            {
+                int threshold = PlayerCombat.ExperiencePerLevel;
+                int level = PlayerCombat.SessionLevel;
+                if (shownExperience >= 0 && level > 1 + shownExperience / threshold)
+                {
+                    levelUpLabel.text = $"Level up!  Lv {level}";
+                    levelUpUntil = Time.time + 3f;
+                }
+                else if (xp < shownExperience)
+                    levelUpUntil = 0f;
+
+                shownExperience = xp;
+                int progress = xp % threshold;
+                experienceLabel.text = $"Lv {level}   •   {progress} / {threshold} XP";
+                experienceFill.anchorMax = new Vector2((float)progress / threshold, 1f);
+            }
+
+            bool showLevelUp = Time.time < levelUpUntil;
+            if (levelUpLabel.gameObject.activeSelf != showLevelUp)
+                levelUpLabel.gameObject.SetActive(showLevelUp);
         }
 
         // Every binding in the game, so nobody has to ask. Keep in step with the input code.

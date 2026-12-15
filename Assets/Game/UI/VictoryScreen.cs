@@ -92,7 +92,7 @@ namespace CombatGods
             int xp = PlayerCombat.SessionExperience;
             Label(veil, "Victory", 96f, 210f, new Color32(248, 202, 134, 255));
             Label(veil, "The Usurper Dragon has fallen.\nPeace returns to Mossgate.", 34f, 75f, new Color32(253, 237, 213, 255));
-            Label(veil, $"Level {1 + xp / PlayerCombat.ExperiencePerLevel}   •   {xp} XP earned", 26f, -20f, new Color32(192, 141, 81, 255));
+            Label(veil, $"Level {PlayerCombat.SessionLevel}   •   {xp} XP earned", 26f, -20f, new Color32(192, 141, 81, 255));
 
             Choice(veil, "Play Again", -110f, PlayAgain);
             Choice(veil, "Keep Exploring", -184f, KeepExploring);

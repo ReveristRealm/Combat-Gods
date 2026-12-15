@@ -32660,11 +32660,11 @@ MonoBehaviour:
   waves:
   - label: Scouts
     spawns:
-    - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
+    - prefab: {fileID: 1156716288138000697, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
       point: {fileID: 2062325568}
     - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
       point: {fileID: 1392768534}
-    - prefab: {fileID: 4745713409524041847, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}
+    - prefab: {fileID: 3269073053702593192, guid: 09abecfe3ed9a44c097fd6d5c18a28e7, type: 3}
       point: {fileID: 1385044472}
   - label: Wardens
     spawns:
@@ -32672,16 +32672,16 @@ MonoBehaviour:
       point: {fileID: 1313670377}
     - prefab: {fileID: 5427313798762956810, guid: cdd5c2c8f9426450f91056d2ea0a50d5, type: 3}
       point: {fileID: 1385044472}
-  - label: Last Stand
+  - label: Ambush
     spawns:
-    - prefab: {fileID: 1156716288138000697, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
+    - prefab: {fileID: 832955372312361144, guid: 0fb550bd5bd08474fa60b2a11af22f22, type: 3}
       point: {fileID: 1313670377}
-    - prefab: {fileID: 3269073053702593192, guid: 09abecfe3ed9a44c097fd6d5c18a28e7, type: 3}
-      point: {fileID: 1385044472}
-    - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
-      point: {fileID: 2062325568}
     - prefab: {fileID: 5097272487689474016, guid: ccf3639bfe56841ef9510406613b49c3, type: 3}
       point: {fileID: 1392768534}
+  - label: Last Stand
+    spawns:
+    - prefab: {fileID: 7695399574457575094, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      point: {fileID: 1385044472}
   firstWaveDelay: 1.5
   telegraphSeconds: 1.2
   breatherSeconds: 2.5
