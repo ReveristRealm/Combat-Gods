@@ -31,7 +31,7 @@ namespace CombatGods
             var kingHealth = boss.GetComponent<Health>();
             if (!kingHealth) return;
             boss.gameObject.name = "King Zogratis";
-            kingHealth.maxHealth = Mathf.Ceil(kingHealth.maxHealth * 1.25f);
+            kingHealth.maxHealth = 250f;
             kingHealth.ResetHealth();
             kingHealth.Died += () => InteractPrompt.ShowMessage(
                 "Zogratis has fallen. Now slay the Usurper Dragon in the Autumn Ruins, beyond Brookmill.", 9f);
