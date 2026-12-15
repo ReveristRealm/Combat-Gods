@@ -8,8 +8,8 @@ namespace CombatGods
     // Story presentation on top of the existing sealed court fight. It never spawns or opens gates.
     public sealed class MossgateStory : MonoBehaviour
     {
-        const string Intro = "Zogratis, King of the North, has silenced the shrine bells and seized Mossgate with the Usurper Dragon. Without the bells, the Fox and the Stag cannot turn the seasons." +
-            "\n\nYou are the Bellbearer. Defeat Zogratis, slay the dragon in the Autumn Ruins, then ring the Winter Bell beyond Frostveil Pass.";
+        const string Intro = "Zogratis, King of the North, has silenced the shrine bells and seized Mossgate, and his dragons hold the ruins and the Winter Gate. Without the bells, the seasons cannot turn." +
+            "\n\nYou are the Bellbearer. Defeat Zogratis, slay the Terror Bringer in the Autumn Ruins, then face the Usurper Dragon at the Winter Gate.";
         static bool openingSeen;
         static MossgateStory openingOwner;
         internal static bool OpeningActive => openingOwner != null;
@@ -35,7 +35,7 @@ namespace CombatGods
             kingHealth.maxHealth = 250f;
             kingHealth.ResetHealth();
             kingHealth.Died += () => InteractPrompt.ShowMessage(
-                "Zogratis has fallen. Now slay the Usurper Dragon in the Autumn Ruins, beyond Brookmill.", 9f);
+                "Zogratis has fallen. Now slay the Terror Bringer in the Autumn Ruins, beyond Brookmill.", 9f);
             boss.attackDamage *= 1.12f;
 
             if (!openingSeen && !OpeningActive)

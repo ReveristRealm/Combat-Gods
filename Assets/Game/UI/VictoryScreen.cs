@@ -20,7 +20,7 @@ namespace CombatGods
         public static bool IsOpen => current && current.open;
 
         const string DefaultTitle = "Victory";
-        const string DefaultBody = "The Usurper Dragon has fallen.\nPeace returns to Mossgate.";
+        const string DefaultBody = "The dragon has fallen.\nPeace returns to Mossgate.";
         string title = DefaultTitle, body = DefaultBody;
 
         public static void Show() => Show(DefaultTitle, DefaultBody);
@@ -41,15 +41,15 @@ namespace CombatGods
         public static void ShowDragonFallen()
         {
             if (Application.CanStreamedLevelBeLoaded("FrostveilPass"))
-                InteractPrompt.ShowMessage("<b>The Usurper Dragon is slain.</b>\nThe Stone Door is open. Climb Frostveil Pass.", 8f);
+                InteractPrompt.ShowMessage("<b>The Terror Bringer is slain.</b>\nThe Stone Door is open. Climb Frostveil Pass.", 8f);
             else
                 Show();
         }
 
-        /// <summary>The real ending: the Terror Bringer falls in the arena at the Winter Gate.</summary>
+        /// <summary>The real ending: the Usurper Dragon falls in the arena at the Winter Gate.</summary>
         public static void ShowFinalVictory()
         {
-            Show("Victory", "The Terror Bringer falls and the seasons turn again.\nPeace returns to Mossgate.");
+            Show("Victory", "The Usurper Dragon falls and the seasons turn again.\nPeace returns to Mossgate.");
         }
 
         IEnumerator Start()

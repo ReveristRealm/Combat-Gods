@@ -50,5 +50,5 @@ MonoBehaviour:
   turtle: {fileID: 6233801210805357624, guid: a4f13d17ace0645a997eebdea5442fbb, type: 3}
   beholder: {fileID: 1279239765763523805, guid: 09abecfe3ed9a44c097fd6d5c18a28e7, type: 3}
   soulEater: {fileID: 5985829647914622085, guid: 3e84eb338a8e74a7a8bc12094fce5982, type: 3}
-  terrorBringer: {fileID: 7413822086802447841, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+  usurper: {fileID: 1650685803043967948, guid: 30df1ad08d0e7409d9fd33189ffcdcc5, type: 3}
   nightmare: {fileID: 8161563010958888738, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}

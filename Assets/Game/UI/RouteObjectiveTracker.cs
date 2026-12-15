@@ -17,7 +17,7 @@ namespace CombatGods
         readonly Health[] targets = new Health[2];
         readonly bool[] defeated = new bool[2];
         readonly Action[] deathHandlers = new Action[2];
-        const int King = 0, Usurper = 1;
+        const int King = 0, Usurper = 1; // Usurper: the ruins dragon (now the Terror Bringer)
 
         internal enum Stage { EnterShrine, ClearWaves, DefeatKing, ReachRuins, DefeatUsurper, ReachFrostveil, WinArena, DefeatWarden, Victory }
         Stage stage = Stage.EnterShrine;
@@ -92,7 +92,7 @@ namespace CombatGods
                 case RuinsScene:
                     ruinsEntry = FindNamed<ShrineArenaSeal>(scene, "Ruins Arena Entry");
                     ruinsTerrain = FindNamed<Terrain>(scene, "Ruins Terrain");
-                    Watch(Usurper, FindNamed<Health>(scene, "Ruins Usurper Dragon"));
+                    Watch(Usurper, FindNamed<Health>(scene, "Ruins Terror Bringer"));
                     break;
             }
         }
@@ -234,10 +234,10 @@ namespace CombatGods
                 case Stage.ClearWaves: return "Clear the shrine waves";
                 case Stage.DefeatKing: return "Defeat Zogratis";
                 case Stage.ReachRuins: return "Go to the Autumn Ruins";
-                case Stage.DefeatUsurper: return "Slay the Usurper Dragon";
+                case Stage.DefeatUsurper: return "Slay the Terror Bringer";
                 case Stage.ReachFrostveil: return "Climb Frostveil Pass";
                 case Stage.WinArena: return "Hold the Winter Gate";
-                case Stage.DefeatWarden: return "Defeat the Terror Bringer";
+                case Stage.DefeatWarden: return "Defeat the Usurper Dragon";
                 case Stage.Victory: return "Victory!";
                 default: return "Enter the shrine";
             }

@@ -16,7 +16,7 @@ namespace CombatGods
     /// </summary>
     public sealed class NewAreaExtras : MonoBehaviour
     {
-        [SerializeField] private GameObject slime, lich, golem, turtle, beholder, soulEater, terrorBringer, nightmare;
+        [SerializeField] private GameObject slime, lich, golem, turtle, beholder, soulEater, usurper, nightmare;
 
         private static NewAreaExtras instance;
         private float nextCheck;
@@ -47,14 +47,15 @@ namespace CombatGods
                 return;
 
             // The two loop dragons fight in the Frostveil arena instead (Soul Eater in the last wave,
-            // Terror Bringer as the final boss), so they are switched off where the scenes placed them.
+            // Terror Bringer as the ruins boss), so they are switched off where the scenes placed them.
             HideLoopDragon("BrookmillWest", "West Soul Eater Dragon");
             HideLoopDragon("BrookmillEast", "East Terror Bringer Dragon");
 
             // No dragons in the first arena (its Nightmare becomes a rock golem); the Nightmare moves to
-            // the ruins arena in place of the Terror Bringer, which is saved for the Frostveil finale.
+            // the ruins arena's last wave. The Usurper Dragon is saved for the Frostveil finale.
             SwapArenaDragons("MossgateShrine", "Shrine Court Waves", golem);
             SwapArenaDragons("AutumnRuins", "Ruins Arena Waves", nightmare);
+            AddToWave("AutumnRuins", "Ruins Arena Waves", 2, lich);
 
             Terrain lake = NewAreaSetup.FindTerrain("Stillmere Terrain");
             if (lake && lake.gameObject.activeInHierarchy && !Find(lake.gameObject.scene.name, "Stillmere Extras"))
@@ -88,6 +89,34 @@ namespace CombatGods
                         wave.spawns[i].prefab = with;
                 }
             }
+        }
+
+        /// <summary>Adds one enemy to a wave (once), at a spawn point the arena already uses.</summary>
+        private static void AddToWave(string sceneName, string arenaName, int waveIndex, GameObject extra)
+        {
+            Transform arena = Find(sceneName, arenaName);
+            var waves = arena ? arena.GetComponent<ArenaWaves>() : null;
+            var brain = extra ? extra.GetComponent<EnemyBrain>() : null;
+            var field = typeof(ArenaWaves).GetField("waves", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var list = waves ? field?.GetValue(waves) as ArenaWaves.Wave[] : null;
+            if (!brain || list == null || waveIndex >= list.Length || list[waveIndex].spawns == null)
+                return;
+
+            ArenaWaves.Spawn[] spawns = list[waveIndex].spawns;
+            ArenaSpawnPoint point = null;
+            foreach (ArenaWaves.Spawn s in spawns)
+                if (s.prefab == brain) return; // already added
+            // A point this wave does not use yet, taken from the other waves.
+            foreach (ArenaWaves.Wave w in list)
+                if (w.spawns != null)
+                    foreach (ArenaWaves.Spawn s in w.spawns)
+                        if (s.point && System.Array.FindIndex(spawns, x => x.point == s.point) < 0) point = s.point;
+            if (!point && spawns.Length > 0) point = spawns[0].point;
+
+            var grown = new ArenaWaves.Spawn[spawns.Length + 1];
+            spawns.CopyTo(grown, 0);
+            grown[spawns.Length] = new ArenaWaves.Spawn { prefab = brain, point = point };
+            list[waveIndex].spawns = grown;
         }
 
         private static void HideLoopDragon(string sceneName, string name)
@@ -211,7 +240,7 @@ namespace CombatGods
                         new[] { turtle, soulEater },
                         new[] { soulEater, nightmare },
                     },
-                    terrorBringer);
+                    usurper);
                 MiniMapMarker marker = MiniMapMarker.Ensure(arenaObject, MiniMapMarker.Kind.Custom, pinToEdge: true);
                 typeof(MiniMapMarker).GetField("customColor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                     ?.SetValue(marker, new Color(1f, 0.35f, 0.3f)); // red: the last fight

@@ -8,8 +8,8 @@ namespace CombatGods
     /// <summary>
     /// The last fight: an arena on open ground in front of Frostveil's Winter Gate. Walk in and three
     /// waves come (a slime, a lich and a beholder; a turtle and a Soul Eater; a Soul Eater and a Nightmare), then
-    /// the Terror Bringer: the dragon from the east loop, made the hardest boss in the game (600 health, more armour and
-    /// damage than the Usurper Dragon). Its death is the end of the game (the Victory card). If the player dies or walks far away,
+    /// the Usurper Dragon, the white dragon, made the hardest boss in the game (600 health, more armour and
+    /// damage than the Terror Bringer in the ruins). Its death is the end of the game (the Victory card). If the player dies or walks far away,
     /// the arena resets. Built and run by NewAreaExtras, which holds the enemy prefabs.
     /// </summary>
     public sealed class FrostveilArena : MonoBehaviour
@@ -57,7 +57,7 @@ namespace CombatGods
                 {
                     wave = 0;
                     Current = Phase.Waves;
-                    InteractPrompt.ShowMessage("<b>The Winter Gate</b>\nHold the gate: three waves, then the Terror Bringer.", 5f);
+                    InteractPrompt.ShowMessage("<b>The Winter Gate</b>\nHold the gate: three waves, then the Usurper Dragon.", 5f);
                     SpawnWave();
                 }
                 return;
@@ -100,17 +100,17 @@ namespace CombatGods
         private void SpawnBoss()
         {
             Current = Phase.Boss;
-            Health wyrm = Spawn(boss, 0, 1, "Terror Bringer", 1.2f);
+            Health wyrm = Spawn(boss, 0, 1, "Usurper Dragon", 1f);
             if (wyrm)
             {
-                // The hardest fight in the game: tougher than the Usurper Dragon (360 health, armour 1.3).
-                wyrm.maxHealth = Mathf.Max(600f, wyrm.maxHealth * 3f);
+                // The hardest fight in the game: tougher than the ruins boss (360 health, armour 1.3).
+                wyrm.maxHealth = 600f;
                 wyrm.armor = Mathf.Max(wyrm.armor, 1.35f);
                 wyrm.ResetHealth();
                 var brain = wyrm.GetComponent<EnemyBrain>();
                 if (brain) brain.attackDamage *= 1.6f;
             }
-            InteractPrompt.ShowMessage("<b>The Terror Bringer</b> descends.", 4f);
+            InteractPrompt.ShowMessage("<b>The Usurper Dragon</b> descends.", 4f);
         }
 
         private Health Spawn(GameObject prefab, int index, int count, string name, float scale)
