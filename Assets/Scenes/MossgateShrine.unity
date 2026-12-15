@@ -40407,6 +40407,8 @@ MonoBehaviour:
       point: {fileID: 1220179333}
     - prefab: {fileID: 5427313798762956810, guid: cdd5c2c8f9426450f91056d2ea0a50d5, type: 3}
       point: {fileID: 928677955}
+  - label: Nightmare
+    spawns:
     - prefab: {fileID: 4745713409524041847, guid: 0fb11fc0758f843d590eb91141c85a85, type: 3}
       point: {fileID: 244914694}
   firstWaveDelay: 1.5
