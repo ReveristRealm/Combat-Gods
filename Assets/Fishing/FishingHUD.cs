@@ -35,7 +35,10 @@ namespace CombatGods
         GameObject inventory, inventoryDetails;
         RectTransform detailsRect;
         bool inventoryOpen;
-        int inventoryVersion = -1, inventoryPage;
+        int inventoryVersion = -1, inventoryPage, weaponVersion = -1;
+        readonly List<KeyValuePair<(string Name, float Heal), int>> fishRows = new List<KeyValuePair<(string Name, float Heal), int>>();
+        // Swords come first in the list once the Great Blade is found: row 0 Knight Sword, row 1 Great Blade.
+        static int WeaponRows => PlayerWeapons.HasGreatBlade ? 2 : 0;
         const int ItemsPerPage = 5;
         readonly Dictionary<(string Name, float Heal), int> stacks =
             new Dictionary<(string, float), int>();
@@ -154,12 +157,16 @@ namespace CombatGods
             inventoryDetails.SetActive(inventoryOpen);
             if (!inventoryOpen) return;
 
-            bool changed = inventoryVersion != FishingLog.InventoryVersion;
+            bool changed = inventoryVersion != FishingLog.InventoryVersion || weaponVersion != PlayerWeapons.Version;
             if (changed)
             {
                 inventoryVersion = FishingLog.InventoryVersion;
+                weaponVersion = PlayerWeapons.Version;
                 FishingLog.GetInventory(stacks);
+                fishRows.Clear();
+                fishRows.AddRange(stacks);
             }
+            int weaponRows = WeaponRows;
 
             int oldIndex = selectedIndex;
             if (keyboard != null)
@@ -167,19 +174,24 @@ namespace CombatGods
                 if (keyboard.upArrowKey.wasPressedThisFrame) selectedIndex--;
                 if (keyboard.downArrowKey.wasPressedThisFrame) selectedIndex++;
             }
-            selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, stacks.Count - 1));
+            selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, weaponRows + fishRows.Count - 1));
             if (changed || oldIndex != selectedIndex || toggled)
             {
                 inventoryPage = selectedIndex / ItemsPerPage;
                 itemText.Clear();
-                int index = -1, rows = 0;
-                foreach (var entry in stacks)
+                int rows = 0;
+                for (int index = inventoryPage * ItemsPerPage; index < weaponRows + fishRows.Count && rows < ItemsPerPage; index++)
                 {
-                    ++index;
-                    if (index < inventoryPage * ItemsPerPage) continue;
-                    if (rows == ItemsPerPage) break;
                     if (rows++ > 0) itemText.AppendLine();
                     itemText.Append(index == selectedIndex ? "▶ " : "    ");
+                    if (index < weaponRows)
+                    {
+                        bool great = index == 1;
+                        itemText.Append(great ? "Great Blade  ·  heavy, longer reach" : "Knight Sword  ·  fast");
+                        if (great == PlayerWeapons.GreatBladeEquipped) itemText.Append("  ·  Equipped");
+                        continue;
+                    }
+                    var entry = fishRows[index - weaponRows];
                     itemText.Append(entry.Key.Name).Append(" ×").Append(entry.Value)
                             .Append("  ·  Restores ").Append(entry.Key.Heal.ToString("0.#")).Append(" HP");
                 }
@@ -188,12 +200,19 @@ namespace CombatGods
                 detailsRect.sizeDelta = new Vector2(detailsRect.sizeDelta.x, 106f + 33f * Mathf.Max(1, rows));
             }
 
-            if (!toggled && keyboard != null && keyboard.eKey.wasPressedThisFrame)
+            if (!toggled && keyboard != null && keyboard.eKey.wasPressedThisFrame && selectedIndex < weaponRows)
+            {
+                bool great = selectedIndex == 1;
+                PlayerWeapons.Equip(great);
+                eatFeedback = great ? "Equipped the Great Blade." : "Equipped the Knight Sword.";
+                eatFeedbackUntil = Time.unscaledTime + 2.5f;
+            }
+            else if (!toggled && keyboard != null && keyboard.eKey.wasPressedThisFrame)
             {
                 eatFeedback = "Nothing to eat yet";
                 eatFeedbackUntil = Time.unscaledTime + 2.5f;
-                int index = 0;
-                foreach (var entry in stacks)
+                int index = weaponRows;
+                foreach (var entry in fishRows)
                 {
                     if (index++ != selectedIndex) continue;
                     if (health.Current >= health.maxHealth)
@@ -211,6 +230,8 @@ namespace CombatGods
             }
 
             string hint = Time.unscaledTime < eatFeedbackUntil ? eatFeedback :
+                          weaponRows > 0 && FishingLog.StoredFish == 0 ? "↑ ↓ Select  ·  E Equip" :
+                          weaponRows > 0 ? "↑ ↓ Select  ·  E Equip or Eat" :
                           FishingLog.StoredFish == 0 ? "Catch fish to fill your inventory" :
                           "↑ ↓ Select  ·  E Eat";
             if (inventoryHint.text != hint || changed || oldIndex != selectedIndex || toggled)

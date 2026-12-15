@@ -174,14 +174,15 @@ if (settings != null)
             if (titleText) titleText.text = enemyPage ? "Spawn Enemy" : audioPage ? "Audio Settings" : controlsPage ? "Controls" : "Paused";
             if (mainPageObj) mainPageObj.SetActive(!enemyPage && !audioPage && !controlsPage);
             if (controlsPageObj) controlsPageObj.SetActive(controlsPage);
+            if (menuFrame) menuFrame.gameObject.SetActive(!controlsPage);
             if (audioPageObj) audioPageObj.SetActive(audioPage);
             if (audioButtonObj) audioButtonObj.SetActive(FindAnyObjectByType<AudioSettingsManager>());
             if (enemyPageObj) enemyPageObj.SetActive(enemyPage);
 
             bool expanded = audioPage || enemyPage || controlsPage;
-            menuFrame.sizeDelta = new Vector2(400f, expanded ? 512f : 322f);
-            menuCard.sizeDelta = new Vector2(376f, expanded ? 488f : 298f);
-            titleText.rectTransform.anchoredPosition = new Vector2(0f, expanded ? 198f : 105f);
+            menuFrame.sizeDelta = new Vector2(400f, expanded ? 512f : 386f);
+            menuCard.sizeDelta = new Vector2(376f, expanded ? 488f : 362f);
+            titleText.rectTransform.anchoredPosition = new Vector2(0f, expanded ? 198f : 137f);
 
             if (enemyPage && enemyStatsText)
             {
@@ -385,11 +386,11 @@ if (settings != null)
             titleText.color = InkDark;
 
             // Main page
-            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 199f), new Vector2(0f, -29f));
+            var mainRect = CreateRect("MainPage", card, new Vector2(340f, 263f), new Vector2(0f, -29f));
             mainPageObj = mainRect.gameObject;
             var mainSize = new Vector2(280f, 50f);
             CreateStyledButton("ResumeBtn", mainRect, mainSize,
-    new Vector2(0f, 64f), FindAnyObjectByType<PauseMenuManager>() ? "Back to Settings" : "Resume", 21, () =>
+    new Vector2(0f, 96f), FindAnyObjectByType<PauseMenuManager>() ? "Back to Settings" : "Resume", 21, () =>
 {
     if (FindAnyObjectByType<PauseMenuManager>() != null)
         CloseToSettings();
@@ -397,13 +398,15 @@ if (settings != null)
         SetPaused(false);
 });
 
-            CreateStyledButton("ControlsBtn", mainRect, mainSize, new Vector2(0f, 0f),
+            CreateStyledButton("ControlsBtn", mainRect, mainSize, new Vector2(0f, 32f),
                 "Controls", 21, () => { controlsPage = true; RefreshView(); });
 
-            audioButtonObj = CreateStyledButton("AudioSettingsBtn", mainRect, mainSize, new Vector2(0f, -64f),
+            CreateStyledButton("QuitBtn", mainRect, mainSize, new Vector2(0f, -96f), "Quit Game", 21, QuitGame);
+
+            audioButtonObj = CreateStyledButton("AudioSettingsBtn", mainRect, mainSize, new Vector2(0f, -32f),
                 "Audio Settings", 21, () => { audioPage = true; RefreshView(); }).gameObject;
 
-            BuildControlsPage(card, mainSize);
+            BuildControlsPage(dimRect, mainSize);
 
             var audioRect = CreateRect("AudioSettingsPage", card, new Vector2(340f, 350f), new Vector2(0f, -24f));
             audioPageObj = audioRect.gameObject;
@@ -516,50 +519,24 @@ if (settings != null)
                 levelUpLabel.gameObject.SetActive(showLevelUp);
         }
 
-        // Every binding in the game, so nobody has to ask. Keep in step with the input code.
-        static readonly string[,] Controls =
+        // The same picture guide as the opening screen, over the whole pause screen.
+        void BuildControlsPage(RectTransform screen, Vector2 buttonSize)
         {
-            { "W A S D", "Move" },
-            { "Mouse", "Look" },
-            { "Shift", "Sprint" },
-            { "Space", "Jump" },
-            { "F", "Dash" },
-            { "Left click", "Attack (tap for combo)" },
-            { "Hold right click", "Block" },
-            { "Tab / middle click", "Lock on to an enemy" },
-            { "Q / E", "Switch locked target" },
-            { "E", "Use, read, fish" },
-            { "Q", "Stop fishing" },
-            { "T", "Inventory" },
-            { "Shift + T", "Skip time of day" },
-            { "M", "Mute music" },
-            { "Esc / P", "Pause" },
-        };
-
-        void BuildControlsPage(RectTransform card, Vector2 buttonSize)
-        {
-            var page = CreateRect("ControlsPage", card, new Vector2(350f, 488f), Vector2.zero);
+            var page = CreateRect("ControlsPage", screen, new Vector2(1500f, 860f), Vector2.zero);
             controlsPageObj = page.gameObject;
-            for (int i = 0; i < Controls.GetLength(0); i++)
-            {
-                float y = 156f - i * 22f;
-                CreateControlText(page, Controls[i, 0], new Vector2(-95f, y), 150f, FontStyles.Bold);
-                CreateControlText(page, Controls[i, 1], new Vector2(80f, y), 190f, FontStyles.Normal);
-            }
-            CreateStyledButton("ControlsBackBtn", page, new Vector2(buttonSize.x, 40f), new Vector2(0f, -207f), "Back", 18,
+            ControlsGuide.Build(page).anchoredPosition = new Vector2(0f, 40f);
+            CreateStyledButton("ControlsBackBtn", page, buttonSize, new Vector2(0f, -385f), "Back", 19,
                 () => { controlsPage = false; RefreshView(); });
+            controlsPageObj.SetActive(false);
         }
 
-        void CreateControlText(RectTransform parent, string value, Vector2 position, float width, FontStyles style)
+        static void QuitGame()
         {
-            var text = CreateRect(value, parent, new Vector2(width, 22f), position).gameObject.AddComponent<TextMeshProUGUI>();
-            text.font = uiFont;
-            text.text = value;
-            text.fontSize = 15f;
-            text.fontStyle = style;
-            text.alignment = TextAlignmentOptions.MidlineLeft;
-            text.color = InkDark;
-            text.raycastTarget = false;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         void CreateVolumeSlider(RectTransform parent, string label, string preference, float y, System.Action<AudioSettingsManager, float> apply)
