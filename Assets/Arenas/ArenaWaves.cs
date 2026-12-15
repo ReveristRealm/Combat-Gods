@@ -96,6 +96,9 @@ namespace CombatGods
         {
             if (gameObject.scene.name == "MossgateShrine" && name == "Shrine Court Waves" && seal && boss)
                 gameObject.AddComponent<MossgateStory>().Initialize(this, seal, boss);
+            // The ruins boss is the last fight: its death ends the game.
+            if (gameObject.scene.name == "AutumnRuins" && boss && boss.TryGetComponent(out Health finalBoss))
+                finalBoss.Died += VictoryScreen.Show;
 
             // Additively loaded scenes are moved and their enemies switched on a frame after Start
             // (ShrinePassage, RuinsSceneSetup). Wait for that, then hold the boss back.

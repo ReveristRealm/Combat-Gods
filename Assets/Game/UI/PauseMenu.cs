@@ -85,7 +85,7 @@ namespace CombatGods
 
        void Update()
 {
-        if (MossgateStory.OpeningActive) return;
+        if (MossgateStory.OpeningActive || VictoryScreen.IsOpen) return;
 
     if (FindAnyObjectByType<PauseMenuManager>() != null)
         return;

@@ -8,8 +8,8 @@ namespace CombatGods
     // Story presentation on top of the existing sealed court fight. It never spawns or opens gates.
     public sealed class MossgateStory : MonoBehaviour
     {
-        const string Intro = "Mossgate Shrine was peaceful until Zogratis, the King of the North, seized it. His soldiers mean to force the villagers into chains." +
-            "\n\nDrive out his soldiers, defeat Zogratis, and restore peace to Mossgate.";
+        const string Intro = "Zogratis, the King of the North, has seized Mossgate Shrine with help from the Usurper Dragon. His soldiers mean to force the villagers into chains." +
+            "\n\nDefeat Zogratis, then slay the dragon in the Autumn Ruins, beyond Brookmill, to restore peace.";
         static bool openingSeen;
         static MossgateStory openingOwner;
         internal static bool OpeningActive => openingOwner != null;
@@ -33,6 +33,8 @@ namespace CombatGods
             boss.gameObject.name = "King Zogratis";
             kingHealth.maxHealth = Mathf.Ceil(kingHealth.maxHealth * 1.25f);
             kingHealth.ResetHealth();
+            kingHealth.Died += () => InteractPrompt.ShowMessage(
+                "Zogratis has fallen. Now slay the Usurper Dragon in the Autumn Ruins, beyond Brookmill.", 9f);
             boss.attackDamage *= 1.12f;
 
             if (!openingSeen && !OpeningActive)
