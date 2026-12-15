@@ -33,6 +33,9 @@ namespace CombatGods
         /// <summary>The interactable whose prompt is on screen, or null.</summary>
         public static Interactable Current => instance ? instance.current : null;
 
+        /// <summary>True while a message panel is showing (E closes it).</summary>
+        public static bool MessageOpen => instance && instance.messagePanel && instance.messagePanel.activeSelf;
+
         // Runs on every entry into Play Mode, also when the project skips the domain reload.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
@@ -92,7 +95,7 @@ namespace CombatGods
 
             // timeScale is 0 while the pause menu is open. The player script is switched off while
             // a mini game (fishing) drives the camera, and then E belongs to that game.
-            // While locked on to an enemy, E and Q switch targets, so E does not interact then.
+            // While locked on to an enemy, R and Z switch targets and E is the shield charge, so E does not interact then.
             bool canAct = player && player.isActiveAndEnabled && Time.timeScale > 0f && !IsLockedOn(player);
             bool messageOpen = messagePanel.activeSelf;
 
