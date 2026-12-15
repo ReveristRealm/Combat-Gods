@@ -7,8 +7,11 @@ namespace CombatGods
     /// <summary>
     /// Makes solid scenery solid. Many pack props (trees, rocks, statues, columns, fences, huts) were placed
     /// without colliders, so the player and enemies walked through them once the invisible walls opened.
-    /// When a scene appears, every such prop with no collider gets one: a trunk capsule for trees and a
-    /// box fitted to the mesh for everything else, plus a carving NavMeshObstacle so enemies path around it.
+    /// When a scene appears, every such prop with no collider gets one: a trunk capsule for trees, a mesh
+    /// collider in the exact shape for rocks, cliffs and mountains (their pack models are imported readable
+    /// for this), and a box fitted to the mesh for everything else, plus a carving NavMeshObstacle so
+    /// enemies path around it. Rocks and mountains that came with a low-detail (LOD1/LOD2) mesh collider get
+    /// their full-detail mesh instead, so their visible cliffs can't be walked into.
     /// Grass, flowers, bushes, reeds and other soft plants stay walk-through, and so do arches (their opening
     /// must stay open). Runs at play time; no scene or prefab changes. Delete this file to undo it.
     /// </summary>
@@ -16,7 +19,7 @@ namespace CombatGods
     {
         private static readonly string[] Solid =
         {
-            "tree", "pine", "birch", "oak", "fir", "rock", "boulder", "stone", "cliff", "house", "hut", "build",
+            "tree", "pine", "birch", "oak", "fir", "rock", "boulder", "stone", "cliff", "mountain", "house", "hut", "build",
             "fence", "wall", "barrel", "crate", "log", "stump", "pillar", "column", "statue", "ruin", "tower",
             "mill", "cart", "door",
         };
@@ -25,7 +28,7 @@ namespace CombatGods
         {
             "grass", "flower", "bush", "fern", "reed", "lily", "plant", "mushroom", "leaf", "leaves", "clover",
             "petal", "weed", "pebble", "firefl", "particle", "vfx", "water", "decal", "moss", "shrub", "ivy",
-            "vine", "snow", "cloud", "sky", "arch", "bridge", "dock", "stair", "floor", "path", "plank", "road",
+            "vine", "snowflake", "cloud", "sky", "arch", "bridge", "dock", "stair", "floor", "path", "plank", "road",
             "tile", "rug", "banner", "flag",
         };
 
@@ -42,6 +45,7 @@ namespace CombatGods
             if (instance)
                 return;
             Added = 0;
+            Upgraded = 0;
             var host = new GameObject("Solid Props");
             DontDestroyOnLoad(host);
             instance = host.AddComponent<SolidProps>();
@@ -65,6 +69,8 @@ namespace CombatGods
                 done.Add(key);
 
                 Transform root = group ? group.transform : renderer.transform;
+                if (group)
+                    UpgradeRockCollider(group);
                 if (!IsSolid(root) || HasCollider(root))
                     continue;
                 if (root.GetComponentInParent<NavMeshAgent>() || root.GetComponentInParent<Rigidbody>() || root.GetComponentInParent<ExplorerPlayer>())
@@ -77,7 +83,7 @@ namespace CombatGods
                 if (world.size.y < 0.8f || Mathf.Max(world.size.x, world.size.z) < 0.5f)
                     continue;
 
-                AddCollider(mesh, world, IsTree(root));
+                AddCollider(mesh, world, IsTree(root), IsRock(root));
                 Added++;
             }
         }
@@ -101,6 +107,39 @@ namespace CombatGods
         {
             string n = root.name.ToLowerInvariant();
             return n.Contains("tree") || n.Contains("pine") || n.Contains("birch") || n.Contains("oak") || n.Contains("fir");
+        }
+
+        /// <summary>Swap each low-detail mesh collider in a LOD group for the matching LOD0 mesh it stands in for.</summary>
+        private static void UpgradeRockCollider(LODGroup group)
+        {
+            LOD[] lods = group.GetLODs();
+            if (lods.Length == 0) return;
+            var full = new Dictionary<string, Mesh>();
+            foreach (Renderer r in lods[0].renderers)
+                if (r && r.TryGetComponent(out MeshFilter f) && f.sharedMesh && f.sharedMesh.isReadable)
+                    full[f.sharedMesh.name] = f.sharedMesh;
+            if (full.Count == 0) return;
+            foreach (MeshCollider collider in group.GetComponentsInChildren<MeshCollider>())
+            {
+                Mesh current = collider.sharedMesh;
+                if (!current || collider.convex) continue;
+                int mark = current.name.LastIndexOf("_LOD");
+                if (mark < 0 || current.name.EndsWith("_LOD0")) continue;
+                if (full.TryGetValue(current.name.Substring(0, mark) + "_LOD0", out Mesh better))
+                {
+                    collider.sharedMesh = better;
+                    Upgraded++;
+                }
+            }
+        }
+
+        /// <summary>How many low-detail rock and mountain colliders were swapped for full detail.</summary>
+        public static int Upgraded { get; private set; }
+
+        private static bool IsRock(Transform root)
+        {
+            string n = root.name.ToLowerInvariant();
+            return n.Contains("rock") || n.Contains("boulder") || n.Contains("cliff") || n.Contains("mountain") || n.Contains("stone");
         }
 
         private static bool HasCollider(Transform root)
@@ -127,13 +166,20 @@ namespace CombatGods
             return fallback.GetComponent<MeshFilter>();
         }
 
-        private static void AddCollider(MeshFilter mesh, Bounds world, bool tree)
+        private static void AddCollider(MeshFilter mesh, Bounds world, bool tree, bool rock)
         {
             GameObject go = mesh.gameObject;
             Bounds local = mesh.sharedMesh.bounds;
             Vector3 scale = go.transform.lossyScale;
 
-            if (tree)
+            if (rock && mesh.sharedMesh.isReadable)
+            {
+                // The rock's own shape, so the player can neither walk into it nor bump into empty air.
+                var shape = go.AddComponent<MeshCollider>();
+                shape.sharedMesh = mesh.sharedMesh;
+                AddObstacle(go, NavMeshObstacleShape.Box, local.center, local.size * 0.9f);
+            }
+            else if (tree)
             {
                 // Just the trunk: thin, from the ground up through the lower canopy.
                 var capsule = go.AddComponent<CapsuleCollider>();
@@ -152,9 +198,10 @@ namespace CombatGods
             else
             {
                 // Rocks and props: the mesh's box, slightly inset so the player can get close.
+                // (A mesh collider would follow the shape better, but most pack meshes are not readable in a build.)
                 var box = go.AddComponent<BoxCollider>();
                 box.center = local.center;
-                box.size = new Vector3(local.size.x * 0.85f, local.size.y, local.size.z * 0.85f);
+                box.size = new Vector3(local.size.x * 0.9f, local.size.y, local.size.z * 0.9f);
                 AddObstacle(go, NavMeshObstacleShape.Box, box.center, box.size);
             }
         }
