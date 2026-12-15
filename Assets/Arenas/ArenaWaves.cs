@@ -94,8 +94,6 @@ namespace CombatGods
 
         private IEnumerator Start()
         {
-            if (gameObject.scene.name == "MossgateShrine" && name == "Shrine Court Waves" && seal && boss)
-                gameObject.AddComponent<MossgateStory>().Initialize(this, seal, boss);
             // The ruins boss is the last fight: its death ends the game.
             if (gameObject.scene.name == "AutumnRuins" && boss && boss.TryGetComponent(out Health finalBoss))
                 finalBoss.Died += VictoryScreen.Show;

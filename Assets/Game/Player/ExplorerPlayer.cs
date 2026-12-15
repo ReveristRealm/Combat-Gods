@@ -66,8 +66,8 @@ public AudioClip runClip;
             capture = new InputAction("Capture cursor", InputActionType.Button, "<Mouse>/leftButton");
             lockToggle = new InputAction("Lock target", InputActionType.Button, "<Keyboard>/tab");
             lockToggle.AddBinding("<Mouse>/middleButton");
-            nextTarget = new InputAction("Next target", InputActionType.Button, "<Keyboard>/e");
-            previousTarget = new InputAction("Previous target", InputActionType.Button, "<Keyboard>/q");
+            nextTarget = new InputAction("Next target", InputActionType.Button, "<Keyboard>/r");
+            previousTarget = new InputAction("Previous target", InputActionType.Button, "<Keyboard>/z");
         }
 
         void OnEnable() { foreach(var action in Actions()) action.Enable(); }
@@ -125,7 +125,8 @@ public AudioClip runClip;
             if(IsDashing && (!canMove || blocking || Staggered || (combat && combat.enabled && combat.State != "Ready"))) EndDash("Locomotion");
             VerticalSpeed += gravity * Time.deltaTime;
             // Only the part of this frame still inside the dash counts, so a hitch can't stretch its length.
-            Vector3 travel = IsDashing ? dashDirection * dashSpeed * Mathf.Min(1, dashTimeLeft / Mathf.Max(.0001f, Time.deltaTime)) : direction * speed;
+            bool charging = combat && combat.enabled && combat.IsCharging;
+            Vector3 travel = IsDashing ? dashDirection * dashSpeed * Mathf.Min(1, dashTimeLeft / Mathf.Max(.0001f, Time.deltaTime)) : charging ? combat.ChargeDirection * combat.chargeRushSpeed : direction * speed;
             var flags = controller.Move((travel + Vector3.up * VerticalSpeed) * Time.deltaTime);
             if((flags & CollisionFlags.Above)!=0 && VerticalSpeed>0) VerticalSpeed=0;
             Grounded = (flags & CollisionFlags.Below)!=0;
@@ -133,6 +134,8 @@ public AudioClip runClip;
             Vector3 lockDirection = LockedTarget ? Vector3.ProjectOnPlane(LockedTarget.transform.position-transform.position,Vector3.up) : Vector3.zero;
             if(IsDashing)
                 visual.rotation = Quaternion.LookRotation(dashDirection);
+            else if(charging)
+                visual.rotation = Quaternion.LookRotation(combat.ChargeDirection);
             else if(!(health && health.IsDead) && (lockDirection.sqrMagnitude>.001f || blocking || direction.sqrMagnitude>.001f))
                 visual.rotation = Quaternion.Slerp(visual.rotation,lockDirection.sqrMagnitude>.001f ? Quaternion.LookRotation(lockDirection) : blocking ? Quaternion.Euler(0,yaw,0) : Quaternion.LookRotation(direction),1-Mathf.Exp(-14*Time.deltaTime));
             var velocity=controller.velocity;velocity.y=0;

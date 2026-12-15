@@ -33,6 +33,26 @@ namespace CombatGods
         public float WeaponReach { get; set; }
         float Reach => range + WeaponReach;
 
+        [Header("Spin ability (Q)")]
+        [Tooltip("How long the spin lasts.")] public float spinSeconds = 5f;
+        [Tooltip("Damage per hit, as a multiple of the first auto attack.")] public float spinDamageScale = 1.2f;
+        [Tooltip("One full turn takes this long and hits every enemy around the player once.")] public float spinRotationSeconds = .5f;
+        [Tooltip("Seconds before the spin can be used again, counted from when it ends.")] public float spinCooldown = 10f;
+        [Range(0, 1)] public float spinMovementMultiplier = .5f;
+        public bool IsSpinning => State == "Spin";
+        public float SpinCooldownRemaining => Mathf.Max(0f, spinReadyAt - Time.time);
+        float spinEndsAt, spinReadyAt;
+
+        [Header("Shield charge (E)")]
+        [Tooltip("Damage, as a multiple of the first auto attack.")] public float chargeDamageScale = 1.5f;
+        [Min(0)] public float chargeRushSpeed = 18f;
+        [Min(.05f)] public float chargeRushSeconds = .5f;
+        [Tooltip("Seconds before the charge can be used again.")] public float chargeCooldown = 8f;
+        public bool IsCharging => State == "Charge";
+        public Vector3 ChargeDirection { get; private set; }
+        public float ChargeCooldownRemaining => Mathf.Max(0f, chargeReadyAt - Time.time);
+        float chargeReadyAt;
+
         public Swing[] combo = new Swing[4];
         [SerializeField] AudioSource swordAudio;
         [SerializeField] AudioClip[] swordSwingClips;
@@ -52,8 +72,8 @@ namespace CombatGods
         public int ComboIndex { get; private set; } = -1;
         public float Progress { get; private set; }
         public bool IsBlocking => State == "Block" || State == "BlockHit";
-        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack" && State != "Block"));
-        public float MovementMultiplier => IsBlocking ? blockMovementMultiplier : State == "Attack" ? attackMovementMultiplier : 1f;
+        public bool LocksMovement => health && (health.IsDead || (State != "Ready" && State != "Attack" && State != "Block" && State != "Spin"));
+        public float MovementMultiplier => IsBlocking ? blockMovementMultiplier : State == "Attack" ? attackMovementMultiplier : State == "Spin" ? spinMovementMultiplier : 1f;
         ExplorerPlayer player;
         [Tooltip("Scales ALL damage the player takes from enemies. 1 = original, 0.75 = 25% less.")]
         [Range(0.1f, 1.5f)] public float incomingDamageScale = 0.75f;
@@ -62,7 +82,7 @@ namespace CombatGods
         int layer;
         float bufferedUntil = -1;
         bool wasDead;
-        InputAction attack, block, sprintCancel;
+        InputAction attack, block, sprintCancel, spin, charge;
         string timeParameter;
         float layerWeight;
         Func<float, Vector3, bool> previousBlocker;
@@ -90,6 +110,8 @@ namespace CombatGods
             block = new InputAction("Shield block", InputActionType.Button, "<Mouse>/rightButton");
             sprintCancel = new InputAction("Sprint cancel", InputActionType.Button, "<Keyboard>/leftShift");
             sprintCancel.AddBinding("<Keyboard>/rightShift");
+            spin = new InputAction("Spin attack", InputActionType.Button, "<Keyboard>/q");
+            charge = new InputAction("Shield charge", InputActionType.Button, "<Keyboard>/e");
             if(layer < 0) { Debug.LogError("Player Combat Animator layer is missing.", this); enabled = false; }
         }
         void Start() => PlayerWeapons.ApplyEquipped(player);
@@ -97,19 +119,19 @@ namespace CombatGods
         void OnEnable()
         {
             if(layer < 0) return;
-            attack.Enable(); block.Enable(); sprintCancel.Enable();
+            attack.Enable(); block.Enable(); sprintCancel.Enable(); spin.Enable(); charge.Enable();
             health.Damaged += OnDamaged; health.Died += OnDied;
             previousBlocker = health.Blocker; health.Blocker = TryBlock;
         }
         void OnDisable()
         {
-            attack?.Disable(); block?.Disable(); sprintCancel?.Disable();
+            attack?.Disable(); block?.Disable(); sprintCancel?.Disable(); spin?.Disable(); charge?.Disable();
             if(health) { health.Damaged -= OnDamaged; health.Died -= OnDied; if(health.Blocker == TryBlock) health.Blocker = previousBlocker; }
             if(animator && layer >= 0) animator.SetLayerWeight(layer, 0);
             State = "Ready"; bufferedUntil = -1;
             layerWeight = 0;
         }
-        void OnDestroy() { attack?.Dispose(); block?.Dispose(); sprintCancel?.Dispose(); }
+        void OnDestroy() { attack?.Dispose(); block?.Dispose(); sprintCancel?.Dispose(); spin?.Dispose(); charge?.Dispose(); }
 
         public bool TryCancelAttack()
         {
@@ -131,6 +153,45 @@ namespace CombatGods
             if(State != "Ready") return false;
             BeginSwing(0); return true;
         }
+        public bool TrySpin()
+        {
+            if(!CanControl || !player.Grounded || State != "Ready" || Time.time < spinReadyAt || MiniGameZone.Active != null) return false;
+            struck.Clear(); bufferedUntil = -1;
+            spinEndsAt = Time.time + spinSeconds;
+            nextSpinHit = 0f;
+            Begin("Spin", "Spin");
+            return true;
+        }
+        float nextSpinHit;
+
+        public bool TryCharge()
+        {
+            if(!CanControl || !player.Grounded || State != "Ready" || Time.time < chargeReadyAt || MiniGameZone.Active != null) return false;
+            Vector3 aim = player.LockedTarget ? player.LockedTarget.transform.position - transform.position : player.visual.forward;
+            aim.y = 0;
+            ChargeDirection = aim.sqrMagnitude > .001f ? aim.normalized : transform.forward;
+            struck.Clear(); bufferedUntil = -1;
+            Begin("Charge", "Charge");
+            return true;
+        }
+        static bool EIsBusy()
+        {
+            if(InteractPrompt.Current != null || InteractPrompt.MessageOpen) return true;
+            foreach(var bell in FindObjectsByType<ShrineBell>(FindObjectsSortMode.None))
+                if(bell.isActiveAndEnabled && bell.PlayerInRange()) return true;
+            return false;
+        }
+        void EndCharge()
+        {
+            chargeReadyAt = Time.time + chargeCooldown;
+            Ready();
+        }
+        void EndSpin()
+        {
+            spinReadyAt = Time.time + spinCooldown;
+            Ready();
+        }
+
         void BeginSwing(int index)
         {
             ComboIndex = index; struck.Clear(); bufferedUntil = -1;
@@ -163,21 +224,48 @@ namespace CombatGods
             layerWeight = Mathf.MoveTowards(layerWeight, State == "Ready" ? 0 : 1, Time.deltaTime / Mathf.Max(.01f, animationBlendSeconds));
             animator.SetLayerWeight(layer, layerWeight);
             if(Staggered && (State == "Attack" || State == "Block" || State == "BlockHit")) Ready();
+            if(Staggered && State == "Spin") EndSpin();
+            if(Staggered && State == "Charge") EndCharge();
             if(!HasFocus) bufferedUntil = -1;
             if(CanControl && HasFocus)
             {
                 if(attack.WasPressedThisFrame()) TryAttack();
+                if(spin.WasPressedThisFrame()) TrySpin();
+                // E also uses things, reads messages and rings bells: the charge only fires when it has nothing else to do.
+                if(charge.WasPressedThisFrame() && !EIsBusy()) TryCharge();
                 if(State == "Attack" && ((allowBlockCancel && block.IsPressed()) || (allowSprintCancel && sprintCancel.WasPressedThisFrame()))) TryCancelAttack();
                 if(State == "Ready" && player.Grounded && block.IsPressed()) Begin("Block", "Defend");
             }
+            if(State == "Spin" && (!player.Grounded || Time.time >= spinEndsAt)) { EndSpin(); return; }
             if(State == "Block" && (!HasFocus || !block.IsPressed() || !player.Grounded)) Ready();
             if(State == "Ready") return;
-            AnimationClip clip = State == "Attack" ? combo[ComboIndex].clip : State == "Hurt" ? hitReaction : State == "BlockHit" ? defendHit : State == "Dead" ? death : defend;
-            if(!clip) { Ready(); return; }
+            if(State == "Charge")
+            {
+                Progress += Time.deltaTime / chargeRushSeconds;
+                animator.SetFloat(timeParameter, Mathf.Min(Progress, .9999f));
+                HitTargets(combo[0].damage * chargeDamageScale);
+                // Bumping something stops the charge on the spot.
+                if(State == "Charge" && (struck.Count > 0 || Progress >= 1 || !player.Grounded)) EndCharge();
+                return;
+            }
+            AnimationClip clip = State == "Spin" ? null : State == "Attack" ? combo[ComboIndex].clip : State == "Hurt" ? hitReaction : State == "BlockHit" ? defendHit : State == "Dead" ? death : defend;
+            if(!clip && State != "Spin") { Ready(); return; }
             float old = Progress;
             float rate = State == "Attack" ? Mathf.Clamp(PlayerSlow.AttackSpeed(player), .05f, 2f) * WeaponSpeed : 1;
-            Progress += Time.deltaTime * rate / Mathf.Max(.01f, clip.length);
-            animator.SetFloat(timeParameter, State == "Block" ? Progress % 1 : Mathf.Min(Progress,.9999f));
+            bool spinning = State == "Spin";
+            Progress += Time.deltaTime * rate / Mathf.Max(.01f, spinning ? spinRotationSeconds : clip.length);
+            animator.SetFloat(timeParameter, State == "Block" || spinning ? Progress % 1 : Mathf.Min(Progress,.9999f));
+            if(spinning)
+            {
+                // One hit on every enemy per full turn; each turn may hit them again.
+                if(Time.time >= nextSpinHit)
+                {
+                    nextSpinHit = Time.time + spinRotationSeconds;
+                    struck.Clear();
+                    HitTargets(combo[0].damage * spinDamageScale, true);
+                }
+                return;
+            }
             if(State == "Attack")
             {
                 var swing = combo[ComboIndex];
@@ -190,7 +278,7 @@ namespace CombatGods
             if(Progress >= 1 && State != "Dead" && State != "Block") Ready();
         }
 
-        void HitTargets(float damage)
+        void HitTargets(float damage, bool allAround = false)
         {
             Vector3 origin = transform.position + Vector3.up * .8f;
             foreach(var col in Physics.OverlapSphere(origin, Reach, ~0, QueryTriggerInteraction.Ignore))
@@ -200,7 +288,7 @@ namespace CombatGods
                 bool enemy = target.GetComponent<EnemyBrain>() || (target.TryGetComponent<TrainingDummy>(out var dummy) && !dummy.isPlayerDummy);
                 if(!enemy) continue;
                 Vector3 aim = col.ClosestPoint(origin), flat = aim - origin; flat.y = 0;
-                if(flat.magnitude > Reach || Vector3.Angle(player.visual.forward,flat) > arc*.5f) continue;
+                if(flat.magnitude > Reach || (!allAround && Vector3.Angle(player.visual.forward,flat) > arc*.5f)) continue;
                 Vector3 delta = aim-origin;
                 bool obstructed = false;
                 foreach(var hit in Physics.RaycastAll(origin,delta.normalized,delta.magnitude,~0,QueryTriggerInteraction.Ignore))
@@ -208,7 +296,7 @@ namespace CombatGods
                 if(obstructed) continue;
                 struck.Add(target);
                 ApplyPlayerDamage(target, damage);
-                if(State != "Attack" || health.IsDead) break;
+                if((State != "Attack" && State != "Spin" && State != "Charge") || health.IsDead) break;
             }
         }
         void ApplyPlayerDamage(Health target, float damage)
