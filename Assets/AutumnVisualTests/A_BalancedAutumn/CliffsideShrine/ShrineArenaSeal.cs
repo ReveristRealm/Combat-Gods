@@ -56,6 +56,7 @@ namespace CombatGods
                 return;
 
             isComplete = true;
+            Checkpoint.SetAtPlayer();
             if (entranceGrille)
                 entranceGrille.SetActive(false);
             mountainPassGate.SetActive(false);
