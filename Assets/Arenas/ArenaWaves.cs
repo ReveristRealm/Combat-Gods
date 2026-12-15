@@ -108,7 +108,10 @@ namespace CombatGods
                 bossHomeRotation = boss.transform.rotation;
                 bossReady = true;
                 if (waves.Length > 0)
+                {
                     boss.gameObject.SetActive(false);
+                    boss.gameObject.AddComponent<KeepOnNavMesh>();
+                }
             }
         }
 
@@ -217,6 +220,7 @@ namespace CombatGods
             }
 
             EnemyBrain enemy = Instantiate(s.prefab, at, facing, transform);
+            enemy.gameObject.AddComponent<KeepOnNavMesh>();
             spawned.Add(enemy.gameObject);
         }
 
@@ -270,6 +274,7 @@ namespace CombatGods
             {
                 // Put the boss back at its post with full health and hide it until the waves are done again.
                 bossHealth.ResetHealth();
+                RecoverBeforeHiding(boss);
                 if (boss.TryGetComponent(out NavMeshAgent agent) && agent.isOnNavMesh)
                     agent.Warp(bossHome);
                 else
@@ -277,6 +282,17 @@ namespace CombatGods
                 boss.transform.rotation = bossHomeRotation;
                 boss.gameObject.SetActive(false);
             }
+        }
+
+        // Switching a boss off stops its move half way. Without this it would come back frozen, or
+        // still hovering with its walking switched off, the next time the last wave is cleared.
+        private static void RecoverBeforeHiding(EnemyBrain enemy)
+        {
+            enemy.EndAbility();
+            if (enemy.TryGetComponent(out FlightController flight))
+                flight.Grounded();
+            if (enemy.TryGetComponent(out NavMeshAgent agent))
+                agent.enabled = true;
         }
 
         // ---- Keeping enemies on the right side of the gate --------------------------------------------

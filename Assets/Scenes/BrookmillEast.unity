@@ -2734,6 +2734,88 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 316054619588458002, guid: ae23d79a3de99aa46a5d433fb2142f9a, type: 3}
   m_PrefabInstance: {fileID: 51143866}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &51205373
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 81247870}
+    m_Modifications:
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 51
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.7992473
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.46174866
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.8870108
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7413822086802447841, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      propertyPath: m_Name
+      value: East Terror Bringer Dragon
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7413822086802447841, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 51205376}
+  m_SourcePrefab: {fileID: 100100000, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+--- !u!4 &51205374 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 43044506558766300, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+  m_PrefabInstance: {fileID: 51205373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &51205375 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7413822086802447841, guid: 8dc9f8c630eb24aa3ab08085a8b246dc, type: 3}
+  m_PrefabInstance: {fileID: 51205373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &51205376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51205375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97acec9cd89694368b1c825cdbf9bd15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatGods.KeepOnNavMesh
 --- !u!1 &52056291
 GameObject:
   m_ObjectHideFlags: 0
@@ -4667,6 +4749,38 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7993975980445670776, guid: 81f157a5d85de0842974f1bef562c53b, type: 3}
   m_PrefabInstance: {fileID: 81202232}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &81247869
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 81247870}
+  m_Layer: 0
+  m_Name: East Enemies
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &81247870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 81247869}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 51205374}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &82861853
 GameObject:
   m_ObjectHideFlags: 0
@@ -10397,6 +10511,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06a8e292e728b438ca88d89766f56851, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CombatGods.EastLoopAddOn
+  activateAfterPlacement:
+  - {fileID: 956468662}
+  - {fileID: 81247869}
 --- !u!4 &165927784
 Transform:
   m_ObjectHideFlags: 0
@@ -63377,6 +63494,70 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 956305705}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &956468662
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 956468664}
+  - component: {fileID: 956468663}
+  m_Layer: 0
+  m_Name: East NavMesh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &956468663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956468662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
+  m_SerializedVersion: 0
+  m_AgentTypeID: 0
+  m_CollectObjects: 1
+  m_Size: {x: 32, y: 18, z: 62}
+  m_Center: {x: 43, y: 5, z: 7}
+  m_LayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_UseGeometry: 1
+  m_DefaultArea: 0
+  m_GenerateLinks: 0
+  m_IgnoreNavMeshAgent: 1
+  m_IgnoreNavMeshObstacle: 1
+  m_OverrideTileSize: 0
+  m_TileSize: 256
+  m_OverrideVoxelSize: 0
+  m_VoxelSize: 0.16666667
+  m_MinRegionArea: 2
+  m_NavMeshData: {fileID: 23800000, guid: 260711880639a418cb3aea03048ddeaa, type: 2}
+  m_BuildHeightMesh: 0
+--- !u!4 &956468664
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 956468662}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &957439414
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -140854,3 +141035,5 @@ SceneRoots:
   - {fileID: 495438266}
   - {fileID: 1409577438}
   - {fileID: 1060359613}
+  - {fileID: 956468664}
+  - {fileID: 81247870}
