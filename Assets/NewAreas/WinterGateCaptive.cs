@@ -109,7 +109,7 @@ namespace CombatGods
                 glow.color = new Color(1f, 0.85f, 0.55f);
                 glow.intensity = 3.5f;
             }
-            InteractPrompt.ShowMessage("<b>The ice shatters.</b>\nThe girl is free.", 4f);
+            InteractPrompt.ShowMessage("<b>The ice shatters.</b>\nLira is free.", 4f);
         }
 
         private void Play(string state)

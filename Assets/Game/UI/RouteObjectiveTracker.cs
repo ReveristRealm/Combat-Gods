@@ -239,9 +239,9 @@ namespace CombatGods
                 case Stage.DefeatKing: return "Defeat the Corrupted Knight";
                 case Stage.ReachRuins: return "Go to the Autumn Ruins";
                 case Stage.DefeatUsurper: return "Slay the Terror Bringer";
-                case Stage.ReachFrostveil: return "Climb Frostveil Pass";
+                case Stage.ReachFrostveil: return "Climb Frostveil Pass to save Lira";
                 case Stage.WinArena: return "Hold the Winter Gate";
-                case Stage.DefeatWarden: return "Defeat the Usurper Dragon";
+                case Stage.DefeatWarden: return "Defeat the Usurper and free Lira";
                 case Stage.Victory: return "Victory!";
                 default: return "Enter the shrine";
             }
