@@ -26,7 +26,8 @@ namespace CombatGods
 
         int toggleFrame = -1, selectedIndex, catchesShown;
         float shortcutRemaining, eatFeedbackUntil;
-        string eatFeedback;
+        string eatFeedback, pickupNotice;
+        TextMeshProUGUI shortcutText;
         bool showedShortcut;
         GameObject inventoryShortcut;
 
@@ -36,8 +37,8 @@ namespace CombatGods
         RectTransform detailsRect;
         bool inventoryOpen;
         int inventoryVersion = -1, inventoryPage, weaponVersion = -1;
-        readonly List<KeyValuePair<(string Name, float Heal), int>> fishRows = new List<KeyValuePair<(string Name, float Heal), int>>();
-        // Owned swords precede fish, regardless of which pickup was found first.
+        readonly List<KeyValuePair<(string Name, float Heal), int>> foodRows = new List<KeyValuePair<(string Name, float Heal), int>>();
+        // Owned swords precede food, regardless of which pickup was found first.
         static int WeaponRows => PlayerWeapons.InventoryCount;
         const int ItemsPerPage = 5;
         readonly Dictionary<(string Name, float Heal), int> stacks =
@@ -71,6 +72,13 @@ namespace CombatGods
             var host = new GameObject("Fishing HUD");
             DontDestroyOnLoad(host);
             instance = host.AddComponent<FishingHUD>();
+        }
+
+        public static void NotifyFoodStored(string item)
+        {
+            Ensure();
+            instance.pickupNotice = item + " stored  ·  T: Inventory";
+            instance.shortcutRemaining = 3f;
         }
 
         void Awake() => Build();
@@ -153,7 +161,12 @@ namespace CombatGods
             }
             bool showShortcut = hintReady && shortcutRemaining > 0f;
             if (inventoryShortcut.activeSelf != showShortcut) inventoryShortcut.SetActive(showShortcut);
-            if (showShortcut) shortcutRemaining -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (showShortcut)
+            {
+                shortcutText.text = pickupNotice ?? "Press T to open Inventory";
+                shortcutRemaining -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                if (shortcutRemaining <= 0f) pickupNotice = null;
+            }
             inventoryDetails.SetActive(inventoryOpen);
             if (!inventoryOpen) return;
 
@@ -163,8 +176,8 @@ namespace CombatGods
                 inventoryVersion = FishingLog.InventoryVersion;
                 weaponVersion = PlayerWeapons.Version;
                 FishingLog.GetInventory(stacks);
-                fishRows.Clear();
-                fishRows.AddRange(stacks);
+                foodRows.Clear();
+                foodRows.AddRange(stacks);
             }
             int weaponRows = WeaponRows;
 
@@ -174,13 +187,13 @@ namespace CombatGods
                 if (keyboard.upArrowKey.wasPressedThisFrame) selectedIndex--;
                 if (keyboard.downArrowKey.wasPressedThisFrame) selectedIndex++;
             }
-            selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, weaponRows + fishRows.Count - 1));
+            selectedIndex = Mathf.Clamp(selectedIndex, 0, Mathf.Max(0, weaponRows + foodRows.Count - 1));
             if (changed || oldIndex != selectedIndex || toggled)
             {
                 inventoryPage = selectedIndex / ItemsPerPage;
                 itemText.Clear();
                 int rows = 0;
-                for (int index = inventoryPage * ItemsPerPage; index < weaponRows + fishRows.Count && rows < ItemsPerPage; index++)
+                for (int index = inventoryPage * ItemsPerPage; index < weaponRows + foodRows.Count && rows < ItemsPerPage; index++)
                 {
                     if (rows++ > 0) itemText.AppendLine();
                     itemText.Append(index == selectedIndex ? "▶ " : "    ");
@@ -193,7 +206,7 @@ namespace CombatGods
                         if (weapon == PlayerWeapons.Equipped) itemText.Append("  ·  Equipped");
                         continue;
                     }
-                    var entry = fishRows[index - weaponRows];
+                    var entry = foodRows[index - weaponRows];
                     itemText.Append(entry.Key.Name).Append(" ×").Append(entry.Value)
                             .Append("  ·  Restores ").Append(entry.Key.Heal.ToString("0.#")).Append(" HP");
                 }
@@ -215,27 +228,27 @@ namespace CombatGods
                 eatFeedback = "Nothing to eat yet";
                 eatFeedbackUntil = Time.unscaledTime + 2.5f;
                 int index = weaponRows;
-                foreach (var entry in fishRows)
+                foreach (var entry in foodRows)
                 {
                     if (index++ != selectedIndex) continue;
                     if (health.Current >= health.maxHealth)
                     {
-                        eatFeedback = "Already at full health. Fish kept.";
+                        eatFeedback = $"Already at full health. Kept {entry.Key.Name}.";
                         break;
                     }
 
                     float before = health.Current;
                     eatFeedback = FishingLog.TryEatStack(health, entry.Key)
                         ? $"Ate {entry.Key.Name}. Restored {health.Current - before:0.#} HP."
-                        : "Couldn't eat that fish. Fish kept.";
+                        : $"Kept {entry.Key.Name}.";
                     break;
                 }
             }
 
             string hint = Time.unscaledTime < eatFeedbackUntil ? eatFeedback :
-                          weaponRows > 0 && FishingLog.StoredFish == 0 ? "↑ ↓ Select  ·  E Equip" :
+                          weaponRows > 0 && FishingLog.StoredFood == 0 ? "↑ ↓ Select  ·  E Equip" :
                           weaponRows > 0 ? "↑ ↓ Select  ·  E Equip or Eat" :
-                          FishingLog.StoredFish == 0 ? "Catch fish to fill your inventory" :
+                          FishingLog.StoredFood == 0 ? "Pick apples or catch fish to store food" :
                           "↑ ↓ Select  ·  E Eat";
             if (inventoryHint.text != hint || changed || oldIndex != selectedIndex || toggled)
             {
@@ -301,7 +314,7 @@ namespace CombatGods
             var shortcutRect = (RectTransform)inventoryShortcut.transform;
             shortcutRect.anchorMin = shortcutRect.anchorMax = shortcutRect.pivot = Vector2.zero;
             shortcutRect.anchoredPosition = new Vector2(0f, 64f);
-            var shortcutText = NewText("Shortcut Label", shortcutRect, 22, TextAlignmentOptions.Center, cream);
+            shortcutText = NewText("Shortcut Label", shortcutRect, 22, TextAlignmentOptions.Center, cream);
             shortcutText.textWrappingMode = TextWrappingModes.NoWrap;
             shortcutText.text = "Press T to open Inventory";
             float shortcutWidth = shortcutText.GetPreferredValues(shortcutText.text, 10000f, 0f).x;

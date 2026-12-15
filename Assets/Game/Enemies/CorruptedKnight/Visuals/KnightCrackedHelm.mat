@@ -25,7 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Bevel: 0.3
+    - _Bevel: 0.18
     - _CellScale: 4
     - _Coverage: 0.3
     - _CrackIntensity: 2.2
@@ -35,7 +35,7 @@ Material:
     - _Pulse: 2.5
     - _Smoothness: 0.45
     - _SpotHeat: 0
-    - _Variation: 0.55
+    - _Variation: 0.32
     m_Colors:
     - _BaseColor: {r: 0.38, g: 0.35, b: 0.52, a: 1}
     - _CrackColor: {r: 0.72, g: 0.07, b: 1, a: 1}

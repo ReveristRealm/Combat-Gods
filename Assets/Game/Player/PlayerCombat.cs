@@ -176,7 +176,7 @@ namespace CombatGods
         }
         static bool EIsBusy()
         {
-            if(InteractPrompt.Current != null || InteractPrompt.MessageOpen) return true;
+            if(FishingHUD.CapturesUse || InteractPrompt.Current != null || InteractPrompt.MessageOpen) return true;
             foreach(var bell in FindObjectsByType<ShrineBell>(FindObjectsSortMode.None))
                 if(bell.isActiveAndEnabled && bell.PlayerInRange()) return true;
             return false;
