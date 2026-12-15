@@ -32,7 +32,9 @@ namespace CombatGods
         IEnumerator Respawn()
         {
             Debug.Log("Player defeated - respawning.");
+            var message = DeathScreen.Show(transform, Checkpoint.TryGetRespawn(out _, out _));
             yield return new WaitForSeconds(respawnDelay);
+            Destroy(message);
             var position = spawnPosition; var rotation = spawnRotation;
             // Last route checkpoint touched, if any (Assets/Checkpoints); otherwise where the player started.
             if (Checkpoint.TryGetRespawn(out var checkpointPosition, out var checkpointRotation))
