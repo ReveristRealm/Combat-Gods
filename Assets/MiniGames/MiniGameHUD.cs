@@ -53,7 +53,7 @@ namespace CombatGods
 
             if (text == null && !active)
                 foreach (MiniGameZone z in zones)
-                    if (z && !(z is FishingSpot) && z.isActiveAndEnabled && z.PlayerInRange()) { text = z.IdlePrompt; break; }
+                    if (z && !(z is FishingSpot) && z.isActiveAndEnabled && z.PlayerInRange()) { text = string.IsNullOrEmpty(z.Description) ? z.IdlePrompt : z.IdlePrompt + "\n<size=22>" + z.Description + "</size>"; break; }
 
             bool show = !string.IsNullOrEmpty(text) && Time.timeScale > 0f;
             if (panel.activeSelf != show) panel.SetActive(show);
@@ -74,7 +74,7 @@ namespace CombatGods
             var frame = (RectTransform)panel.transform;
             frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0f);
             frame.anchoredPosition = new Vector2(0f, 170f);
-            frame.sizeDelta = new Vector2(980f, 84f);
+            frame.sizeDelta = new Vector2(1100f, 104f);
             var inset = (RectTransform)NewImage("Parchment", frame, new Color(0.93f, 0.85f, 0.66f, 0.97f)).transform;
             Stretch(inset, 6f);
 

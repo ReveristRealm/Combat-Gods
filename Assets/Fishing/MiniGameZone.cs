@@ -33,6 +33,9 @@ namespace CombatGods
         /// <summary>Shown while the player is in range and the game is idle.</summary>
         public abstract string IdlePrompt { get; }
 
+        /// <summary>One short line under the start prompt: what the game is and how to win.</summary>
+        public virtual string Description => "";
+
         /// <summary>Shown while the game runs (timer, score, what to do next).</summary>
         public virtual string StatusText => "";
 

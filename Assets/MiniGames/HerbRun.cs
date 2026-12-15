@@ -32,6 +32,7 @@ namespace CombatGods
         int gathered, goal;
 
         public override string IdlePrompt => "Press  E  to start the Herb Run";
+        public override string Description => "Gather the glowing herbs nearby before the timer runs out. Winning fully heals you.";
         public override string StatusText => $"Herbs  {gathered} / {goal}        {Mathf.CeilToInt(timeLeft)} s";
         protected override bool LocksPlayer => false;
 

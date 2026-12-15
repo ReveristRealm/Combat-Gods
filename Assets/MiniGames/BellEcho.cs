@@ -40,6 +40,7 @@ namespace CombatGods
         float timer;
 
         public override string IdlePrompt => Learned ? "Press  E  to play Bell Echo again" : "Press  E  to begin the Bell Echo rite";
+        public override string Description => "Watch which bells glow, then ring them back in the same order (E at each bell). Each round adds one bell.";
         public override string StatusText => step == Step.Answering
             ? $"Round {round + 1} / {rounds}:  ring the bells back in order  ({index} / {sequence.Count})"
             : $"Round {round + 1} / {rounds}:  watch the bells...";

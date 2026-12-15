@@ -40,6 +40,7 @@ namespace CombatGods
         int score;
 
         public override string IdlePrompt => "Press  E  to take the Stag Trial";
+        public override string Description => "Break the wooden targets with your sword before time runs out. Gold targets are worth 3.";
         public override string StatusText => $"Score  {score}        {Mathf.CeilToInt(timeLeft)} s        (gold = 3)";
         protected override bool LocksPlayer => false;
 

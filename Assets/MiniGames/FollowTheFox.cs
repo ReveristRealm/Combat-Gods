@@ -35,6 +35,7 @@ namespace CombatGods
         float behindFor;
 
         public override string IdlePrompt => "Press  E  to follow the fox";
+        public override string Description => "Keep close to the fox wisp as it runs its path. Fall too far behind and it goes back to the start.";
         public override string StatusText => behindFor > 0f
             ? $"Keep up! The fox is fading...  {Mathf.CeilToInt(graceSeconds - behindFor)}"
             : $"Follow the fox   ({target} / {path.Count})";
