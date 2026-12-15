@@ -24,7 +24,11 @@ namespace CombatGods
 
         static readonly Card Opening = new Card("opening", "The Bells Fall Silent",
             "Two guardians keep the valley's year turning: the Fox of night and water, the Stag of day and harvest. Their voices ride the old bells, and Ser Corwin, last of the Bellwardens, has silenced them. A year that cannot end has begun to rot." +
-            "\n\nYou wake beside the spring at Mossgate, remembering nothing. The guardians have called you. Ring the bells, Bellbearer. The wheel must turn.");
+            "\n\nYou wake beside the spring at Mossgate, remembering nothing. The guardians have called you. Ring the bells, Bellbearer. The wheel must turn." +
+            "\n\nSomeone is waiting on the path ahead.");
+        static readonly Card Guide = new Card("guide", "Tam, at the Spring",
+            "A boy in a worn cloak waits on the path. \"You woke, Bellbearer. I'm Tam. I kept the bells with Ser Corwin's daughter, Lira.\"" +
+            "\n\n\"When the bells fell silent, winter came for her. The Usurper Dragon carried her up to the Winter Gate and holds her in the ice. Ring the bells, climb Frostveil Pass, and bring her home.\"");
         static readonly Card Bell = new Card("bell", "The First Bell",
             "The Shrine Bell speaks for the first time since the silence, and the Fox and the Stag stir." +
             "\n\nPast the shrine court the mountain pass leads down to Brookmill. Prove yourself worthy of the next bell.");
@@ -38,8 +42,8 @@ namespace CombatGods
             "The bell rings out by daylight and the beacon catches. The Stag, guardian of strength and harvest, has judged you worthy.");
         static readonly Card Corwin = new Card("corwin", "Corwin Kneels",
             "The Corrupted Knight falls to one knee, and for a moment Ser Corwin looks out again." +
-            "\n\n\"I feared the winter, so I silenced the bells and sealed the Stone Door. I set a dragon to hold it, and I cannot call it off. The door was never meant to be held.\"" +
-            "\n\nThe pass to Brookmill opens.");
+            "\n\n\"I feared the winter, so I silenced the bells and sealed the Stone Door. It was not enough. Winter took my Lira anyway. I set a dragon to hold the door, and I cannot call it off. The door was never meant to be held.\"" +
+            "\n\n\"Bring her home.\" The pass to Brookmill opens.");
         static readonly Card StoneDoor = new Card("stone_door", "The Stone Door",
             "The Terror Bringer coils before the Stone Door, set there by Corwin's fear. It holds the door he sealed, and no longer remembers why." +
             "\n\nBreak its hold.");
@@ -59,14 +63,14 @@ namespace CombatGods
             "\n\nSomething has taken the Gate for its own. Climb.");
         static readonly Card UsurperAppears = new Card("usurper", "The Usurper",
             "The waves break, and the sky darkens. A white dragon descends on the Winter Gate. It has held the year in its claws, and the rot began with it." +
-            "\n\nBehind it, a girl lies caged in ice, kept for the Usurper's winter. End it, and free her.");
+            "\n\nBehind it, Lira lies caged in ice, kept for the Usurper's winter. End it, and free her.");
         static readonly Card Ending = new Card("ending", "The Wheel Turns",
-            "The Usurper falls. The ice shatters and the girl is free. The Winter Gate opens, the bells ring out together, and the Fox and the Stag speak at last." +
+            "The Usurper falls. The ice shatters and Lira is free. The Winter Gate opens, the bells ring out together, and the Fox and the Stag speak at last." +
             "\n\nWinter ends. Spring comes to the valley, and Ser Corwin's silence is over. Well rung, Bellbearer.");
 
         const float InputDelay = .5f, VillageRange = 24f;
 
-        static MossgateStory openingOwner;
+        static MossgateStory openingOwner, current;
         internal static bool OpeningActive => openingOwner != null;
         static int advanceFrame = -1;
         internal static bool ConsumedJumpThisFrame => advanceFrame == Time.frameCount;
@@ -97,8 +101,17 @@ namespace CombatGods
             var host = new GameObject("Mossgate Story");
             DontDestroyOnLoad(host);
             var story = host.AddComponent<MossgateStory>();
+            current = story;
             StagcrownBlessing.BlessingGranted += () => story.Tell(Stag, 2.5f);
             FoxBlessing.Granted += () => story.Tell(Fox, 2.5f);
+        }
+
+        /// <summary>Tam's words at the spring. Asked for on purpose, so it can be heard again.</summary>
+        internal static void TalkToGuide()
+        {
+            if (!current) return;
+            current.seen.Remove(Guide.id);
+            current.Tell(Guide, 0f);
         }
 
         /// <summary>Queues a card, unless it has been told already.</summary>

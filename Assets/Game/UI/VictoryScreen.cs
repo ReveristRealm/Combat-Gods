@@ -48,7 +48,7 @@ namespace CombatGods
         /// <summary>The real ending: the Usurper Dragon falls in the arena at the Winter Gate.</summary>
         public static void ShowFinalVictory()
         {
-            Show("Victory", "The Usurper Dragon falls, the girl is saved and the seasons turn again.\nPeace returns to Mossgate.");
+            Show("Victory", "The Usurper Dragon falls, Lira is saved and the seasons turn again.\nPeace returns to Mossgate.");
         }
 
         IEnumerator Start()
