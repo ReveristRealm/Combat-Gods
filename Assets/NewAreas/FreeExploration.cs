@@ -5,6 +5,7 @@ namespace CombatGods
 {
     /// <summary>
     /// Lets the player walk anywhere the ground goes.
+    /// - Colliders left on props whose model was hidden are switched off too.
     /// - Every invisible wall (a tall, thin collider with nothing drawn) is checked once when it appears:
     ///   if there is any ground on both sides along its whole length (slopes included), it is switched off. Walls at the true
     ///   edge of the world (nothing underneath on one side) stay, and so do arena gates, bridge railings,
@@ -23,7 +24,7 @@ namespace CombatGods
         private static readonly string[] KeepNames =
         {
             "Gate", "Grille", "Wing", "Seal", "Railing", "Deep Water", "Edge 23", "Tower Colliders", "Collisions",
-            "Statue", "Fox Shrine", "Blocker", "Arena",
+            "Statue", "Fox Shrine", "Blocker", "Arena", "Courtyard",
         };
 
         private static FreeExploration instance;
@@ -66,20 +67,43 @@ namespace CombatGods
 
         private void ScanWalls()
         {
+            // Props whose model was hidden but whose collider was left on (e.g. Mossgate's Sage Oaks)
+            // are invisible obstacles too.
+            foreach (MeshRenderer hidden in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (hidden.enabled || !hidden.TryGetComponent(out Collider c) || !c.enabled || c.isTrigger)
+                    continue;
+                if (hidden.GetComponentInParent<LODGroup>())
+                    continue; // LOD levels switch renderers on and off themselves
+                if (MustKeep(hidden.transform))
+                    continue;
+                c.enabled = false;
+                Opened.Add(hidden.gameObject.scene.name + "|" + Path(hidden.transform) + " (hidden prop)");
+            }
+
             foreach (Collider wall in FindObjectsByType<Collider>(FindObjectsSortMode.None))
             {
+                // Walls that never pass (gates, railings...) are checked once. Walls kept for lack of ground
+                // are checked again on later scans: the ground beside them may belong to a scene that loads later.
                 if (!wall.enabled || checkedWalls.Contains(wall))
                     continue;
                 if (!IsInvisibleWall(wall, out Vector3 along, out Vector3 across, out float length))
                     continue;
-                checkedWalls.Add(wall);
 
                 string label = wall.gameObject.scene.name + "|" + Path(wall.transform);
-                if (MustKeep(wall.transform) || !GroundOnBothSides(wall, along, across, length))
+                if (MustKeep(wall.transform))
                 {
-                    Kept.Add(label);
+                    checkedWalls.Add(wall);
+                    if (!Kept.Contains(label)) Kept.Add(label);
                     continue;
                 }
+                if (!GroundOnBothSides(wall, along, across, length))
+                {
+                    if (!Kept.Contains(label)) Kept.Add(label);
+                    continue;
+                }
+                checkedWalls.Add(wall);
+                Kept.Remove(label);
                 wall.enabled = false;
                 Opened.Add(label);
             }
@@ -142,7 +166,8 @@ namespace CombatGods
 
         private static bool Ground(Vector3 at, Collider ignore, float lowest, out float y)
         {
-            y = 0f;
+            y = float.NegativeInfinity;
+            bool found = false;
             Vector3 from = new Vector3(at.x, ignore.bounds.max.y + 20f, at.z);
             foreach (RaycastHit hit in Physics.RaycastAll(from, Vector3.down, 80f, ~0, QueryTriggerInteraction.Ignore))
             {
@@ -150,10 +175,11 @@ namespace CombatGods
                     continue;
                 if (IsWallLike(hit.collider))
                     continue;
-                if (hit.point.y > y || y == 0f)
+                if (!found || hit.point.y > y)
                     y = hit.point.y;
+                found = true;
             }
-            return y != 0f && y >= lowest;
+            return found && y >= lowest;
         }
 
         // Other invisible walls are not ground.
