@@ -4,6 +4,16 @@ A single-player, third-person hack and slash game built in Unity, made as a team
 
 How we responded to playtesting: [Playtest feedback and response](PlaytestFeedback.md).
 
+## Play the game (Windows, no Unity needed)
+
+**[Download Combat Gods for Windows](https://drive.google.com/drive/folders/1ZZBVd2I_lRxXijruvndDKtUKAT7W4puU?usp=sharing)**
+
+1. Download the Windows zip from the folder above, then unzip the **whole folder**.
+2. Open it and double-click `Combat Gods.exe`. Keep the other files next to it.
+3. If Windows says "Windows protected your PC", click **More info > Run anyway** (the game is not signed).
+4. Follow the start screens to choose a difficulty and see the controls.
+5. Press **Esc** for the pause menu, where you can quit.
+
 ## Team
 
 - Daniel Jackson
@@ -14,14 +24,15 @@ How we responded to playtesting: [Playtest feedback and response](PlaytestFeedba
 ## Features
 
 - **Story and ending:** "The Bells of Mossgate" told in story cards (opening, bells, Brookmill, the rune, Corwin's reveal, each new area, the Usurper and the ending), an on-screen objective, and a victory screen after the Usurper Dragon with Play Again.
-- **Difficulty:** choose Easy, Normal or Hard at the start.
+- **Difficulty:** choose Easy, Normal or Hard at the start. It changes how much damage you take and deal.
 - **Combat:** sword combo, shield block, dash, and target lock-on.
 - **Weapons:** the Great Blade waits beside the village well, and the Oblivion keyblade at the Stagcrown summit. Take them, then switch weapons from the inventory.
 - **Progression:** experience from kills; each level adds health and damage.
+- **Characters:** Tam at the start tells the story of saving Lira, and a captive girl at the Winter Gate is freed when the Usurper Dragon falls.
 - **Enemies and bosses:** slimes, turtles, Liches, Beholders, Soul Eaters, Nightmares, Chest Monsters and a Rock Golem. The Corrupted Knight guards the shrine, the Terror Bringer guards the Stone Door in the ruins, and the Usurper Dragon is the final boss after three waves at the Winter Gate. Optional: the Mire King (a giant slime) at Stillmere Lake and guardians on Stagcrown.
 - **Blessings:** ring the island bell at Stillmere Lake at night for the Fox's blessing, and the Day Bell on Stagcrown Heights for the Stag's blessing.
 - **Abilities:** Q spin attack and E shield charge.
-- **Survival:** healing well, herbs, supply boxes, healing orbs, checkpoints, and fish you can catch and eat.
+- **Survival:** healing well, herbs, supply boxes, healing orbs, apples to pick, fish to catch and eat, and checkpoints (a new one after each arena you win).
 - **World:** a connected route from Mossgate Shrine through Brookmill and the Autumn Ruins to Frostveil Pass, with side loops, Stillmere Lake, the Stagcrown mountain, a 12 minute day and night cycle, bells, a mill lever, guide stones, breakable crates and birds. The arenas must be won to open the way on.
 - **Interface:** health bar, compass, mini map and full map, controls guide with pictures, pause menu with audio settings, and a death message.
 
@@ -66,7 +77,7 @@ Side areas and extra scenery are separate scenes that load when their neighbour 
 | **Right mouse button** (hold) | Block with the shield |
 | **Tab** or **middle mouse button** | Lock on to an enemy |
 | **R** | Switch the locked target (**Z** goes back) |
-| **E** | Shield charge when there is nothing to use: a short rush forward that bumps the first enemy for 1.5x a normal attack (8 second cooldown) |
+| **E** | Shield charge when there is nothing to use: a short rush forward that bumps the first enemy for 4x a normal attack (8 second cooldown) |
 | **Q** | Spin attack: spin for 5 seconds, hitting nearby enemies for 1.2x a normal attack each turn (10 second cooldown) |
 | **E** | Use, read, take, fish; equip or eat in the inventory |
 | **Q** | Stop fishing (inside the fishing spot) |
