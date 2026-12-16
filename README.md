@@ -6,9 +6,9 @@ How we responded to playtesting: [Playtest feedback and response](PlaytestFeedba
 
 ## Play the game (Windows, no Unity needed)
 
-**[Download Combat Gods for Windows](https://drive.google.com/file/d/1wAlUb_XcKAnjknWwV9Oh4ic8ZjbwPm3S/view?usp=sharing)**
+**[Download Combat Gods for Windows](https://drive.google.com/drive/folders/1ZZBVd2I_lRxXijruvndDKtUKAT7W4puU?usp=sharing)**
 
-1. Download the zip from the link above, then unzip the **whole folder**.
+1. Download the Windows zip from the folder above, then unzip the **whole folder**.
 2. Open it and double-click `Combat Gods.exe`. Keep the other files next to it.
 3. If Windows says "Windows protected your PC", click **More info > Run anyway** (the game is not signed).
 4. Follow the start screens to choose a difficulty and see the controls.
